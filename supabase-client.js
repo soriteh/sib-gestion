@@ -116,8 +116,94 @@
     });
   }
 
+  function showPasswordRecoveryForm() {
+    const render = () => {
+      if (document.getElementById("sib-password-recovery-overlay")) return;
+      const overlay = document.createElement("div");
+      overlay.id = "sib-password-recovery-overlay";
+      overlay.style.cssText = "position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;background:rgba(7,26,54,.78)";
+      const card = document.createElement("section");
+      card.style.cssText = "width:min(460px,100%);box-sizing:border-box;background:#fff;color:#071A36;border-radius:18px;padding:28px;box-shadow:0 24px 80px rgba(0,0,0,.3);font:14px/1.5 system-ui,sans-serif";
+      const title = document.createElement("h2");
+      title.textContent = "Choisir un nouveau mot de passe";
+      title.style.cssText = "margin:0 0 8px;font-size:22px";
+      const description = document.createElement("p");
+      description.textContent = "Votre demande de réinitialisation a été vérifiée. Définissez un nouveau mot de passe d'au moins 12 caractères.";
+      description.style.cssText = "margin:0 0 20px;color:#526174";
+      const form = document.createElement("form");
+      const makeField = (caption, autocomplete) => {
+        const label = document.createElement("label");
+        label.style.cssText = "display:block;margin:0 0 14px;font-weight:600";
+        const text = document.createElement("span");
+        text.textContent = caption;
+        text.style.display = "block";
+        text.style.marginBottom = "6px";
+        const input = document.createElement("input");
+        input.type = "password";
+        input.autocomplete = autocomplete;
+        input.required = true;
+        input.minLength = 12;
+        input.style.cssText = "display:block;box-sizing:border-box;width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font:inherit";
+        label.append(text, input);
+        return { label, input };
+      };
+      const first = makeField("Nouveau mot de passe", "new-password");
+      const second = makeField("Confirmer le nouveau mot de passe", "new-password");
+      const message = document.createElement("p");
+      message.setAttribute("role", "status");
+      message.style.cssText = "min-height:22px;margin:4px 0 14px;color:#b42318";
+      const submit = document.createElement("button");
+      submit.type = "submit";
+      submit.textContent = "Enregistrer le nouveau mot de passe";
+      submit.style.cssText = "width:100%;padding:12px 16px;border:0;border-radius:9px;background:#0057B9;color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer";
+      form.append(first.label, second.label, message, submit);
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (first.input.value.length < 12) {
+          message.textContent = "Le mot de passe doit contenir au moins 12 caractères.";
+          return;
+        }
+        if (first.input.value !== second.input.value) {
+          message.textContent = "Les deux mots de passe ne correspondent pas.";
+          return;
+        }
+        submit.disabled = true;
+        submit.textContent = "Enregistrement…";
+        message.style.color = "#526174";
+        message.textContent = "Enregistrement sécurisé en cours…";
+        try {
+          const { error } = await client.auth.updateUser({ password: first.input.value });
+          if (error) throw error;
+          first.input.value = "";
+          second.input.value = "";
+          message.style.color = "#067647";
+          message.textContent = "Mot de passe modifié. Retour à la connexion…";
+          clearSessionPolicy();
+          await client.auth.signOut({ scope: "local" });
+          window.setTimeout(() => window.location.reload(), 800);
+        } catch (error) {
+          message.style.color = "#b42318";
+          message.textContent = String(error?.message || "Impossible de modifier le mot de passe. Demandez un nouveau lien à l'administrateur.");
+          submit.disabled = false;
+          submit.textContent = "Enregistrer le nouveau mot de passe";
+        }
+      });
+      card.append(title, description, form);
+      overlay.append(card);
+      document.body.append(overlay);
+      first.input.focus();
+    };
+    if (document.body) render();
+    else document.addEventListener("DOMContentLoaded", render, { once: true });
+  }
+
   if (client) {
     client.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY") {
+        if (session) initializeSessionPolicy(session, true);
+        showPasswordRecoveryForm();
+        return;
+      }
       if (event === "SIGNED_OUT") {
         clearSessionPolicy();
         return;
