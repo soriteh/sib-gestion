@@ -26,4 +26,15 @@ assert.doesNotMatch(migration, /\b(drop table|truncate|delete from)\b/i,
   "The security migration must not remove business data");
 assert.match(migration, /begin;[\s\S]*commit;/i);
 
-console.log("Role-scoped profile, HR, attendance and audit access tests passed.");
+
+const publicCoursePolicy = readFileSync(
+  "supabase/migrations/20261128143730_split_public_course_rls_policy.sql",
+  "utf8"
+);
+assert.match(publicCoursePolicy, /create policy "Public can read published formation courses"[\\s\\S]*to anon[\\s\\S]*using \\(published = true\\)/i);
+assert.match(publicCoursePolicy, /create policy "Authenticated can read published formation courses"[\\s\\S]*to authenticated[\\s\\S]*private\\.sib_is_site_admin\\(\\)/i);
+const anonCoursePolicy = publicCoursePolicy.match(/create policy "Public can read published formation courses"[\\s\\S]*?;/i)?.[0] || "";
+assert.doesNotMatch(anonCoursePolicy, /private\\./i,
+  "Anonymous course reads must not call functions in the private schema");
+
+console.log("Role-scoped profile, HR, attendance, audit and public-course access tests passed.");
