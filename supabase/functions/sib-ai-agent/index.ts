@@ -58,7 +58,7 @@ serve(async (req) => {
       const allowed = ["Administrateur", "Super Administrateur", "Direction", "RH"];
       if (!allowed.includes(membership.role)) return fail(403, "La génération des bulletins par SIB est réservée à un membre actif autorisé.");
       const periodText = typeof body.period === "string" ? body.period : "";
-      if (periodText && !/^\\d{4}-(0[1-9]|1[0-2])$/.test(periodText)) return fail(400, "Période invalide. Utilisez le format AAAA-MM.");
+      if (periodText && !/^\d{4}-(0[1-9]|1[0-2])$/.test(periodText)) return fail(400, "Période invalide. Utilisez le format AAAA-MM.");
       const period = periodText ? periodText + "-01" : new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1).toISOString().slice(0, 10);
       const payrollRes = await fetch(url + "/rest/v1/rpc/sib_generate_monthly_payroll", {
         method: "POST",
