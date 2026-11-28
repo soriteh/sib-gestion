@@ -38,18 +38,25 @@ serve(async (req) => {
     if (!check.ok) return fail(401, "Session invalide. Reconnectez-vous.");
 
     const authUser = await check.json();
+    // Every AI operation (chat, contract drafting, transcription and payroll)
+    // requires an active membership in the SIB organization. Check through the
+    // caller's JWT so the query remains subject to the memberships_read_self RLS policy.
+    const membershipRes = await fetch(url + "/rest/v1/organization_memberships?user_id=eq." + encodeURIComponent(authUser.id) + "&organization_id=eq.6070dc4b-5c5e-402c-911b-735cb754d241&active=eq.true&select=role", {
+      headers: { apikey: anon, Authorization: auth }
+    });
+    if (!membershipRes.ok) {
+      console.error("SIB AI membership check failed", membershipRes.status);
+      return fail(500, "Impossible de vérifier l’appartenance à SIB Gestion.");
+    }
+    const memberships = await membershipRes.json();
+    const membership = Array.isArray(memberships) ? memberships[0] : null;
+    if (!membership) return fail(403, "Un compte SIB actif est nécessaire pour utiliser l’assistant.");
     const body = await req.json();
     if (body?.action === "generate_monthly_payroll") {
       const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
       if (!serviceKey) return fail(503, "La génération de paie par SIB nécessite SUPABASE_SERVICE_ROLE_KEY dans les secrets Supabase.");
-      const membershipRes = await fetch(url + "/rest/v1/organization_memberships?user_id=eq." + encodeURIComponent(authUser.id) + "&organization_id=eq.6070dc4b-5c5e-402c-911b-735cb754d241&active=eq.true&select=organization_id,role", {
-        headers: { apikey: serviceKey, Authorization: "Bearer " + serviceKey }
-      });
-      if (!membershipRes.ok) return fail(500, "Impossible de vérifier les autorisations de paie.");
-      const memberships = await membershipRes.json();
       const allowed = ["Administrateur", "Super Administrateur", "Direction", "RH"];
-      const membership = Array.isArray(memberships) ? memberships.find((m: any) => allowed.includes(m.role)) : null;
-      if (!membership) return fail(403, "La génération des bulletins par SIB est réservée à un membre actif autorisé.");
+      if (!allowed.includes(membership.role)) return fail(403, "La génération des bulletins par SIB est réservée à un membre actif autorisé.");
       const periodText = typeof body.period === "string" ? body.period : "";
       if (periodText && !/^\\d{4}-(0[1-9]|1[0-2])$/.test(periodText)) return fail(400, "Période invalide. Utilisez le format AAAA-MM.");
       const period = periodText ? periodText + "-01" : new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1).toISOString().slice(0, 10);
