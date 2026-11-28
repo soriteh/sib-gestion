@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import nodemailer from "npm:nodemailer@6.9.16";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -82,7 +83,7 @@ Deno.serve(async (req: Request) => {
     if (pendingMembership.active === true) return respond(200, { ok: true, alreadyActive: true });
     const { data: updatedMembership, error: activateError } = await adminClient
       .from("organization_memberships")
-      .update({ active: true })
+      .update({ active: true, deactivated_at: null })
       .eq("organization_id", ORG_ID)
       .eq("user_id", actor.id)
       .eq("active", false)
@@ -171,26 +172,76 @@ Deno.serve(async (req: Request) => {
   // Reset sécurisé : seul un administrateur SIB actif peut changer le mot de passe Auth d'un membre.
   if (payload.action === "reset_password") {
     const targetUserId = typeof payload.user_id === "string" ? payload.user_id.trim() : "";
-    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(targetUserId)) return respond(400, { error: "Identifiant utilisateur invalide." });
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{12}$/i.test(targetUserId)) return respond(400, { error: "Identifiant utilisateur invalide." });
     if (targetUserId === actor.id) return respond(400, { error: "Pour votre propre compte, utilisez la fonction de changement de mot de passe." });
-    const { data: target, error: targetError } = await adminClient.from("organization_memberships").select("user_id, active").eq("organization_id", ORG_ID).eq("user_id", targetUserId).maybeSingle();
+    const { data: target, error: targetError } = await adminClient.from("organization_memberships").select("user_id, active, role").eq("organization_id", ORG_ID).eq("user_id", targetUserId).maybeSingle();
     if (targetError) return respond(500, { error: "Impossible de vérifier l'appartenance SIB de l'utilisateur." });
     if (!target) return respond(404, { error: "Aucune appartenance SIB trouvée pour cet utilisateur." });
     if (target.active !== true) return respond(409, { error: "Cet utilisateur est désactivé. Réactivez son accès avant de réinitialiser son mot de passe." });
     if (target.role === "Super Administrateur" && !actorIsSuperAdmin) return respond(403, { error: "Seul le Super Administrateur peut gérer ce compte." });
     const { data: targetAuth, error: targetAuthError } = await adminClient.auth.admin.getUserById(targetUserId);
     if (targetAuthError || !targetAuth.user) return respond(404, { error: "Le compte Auth Supabase de cet utilisateur est introuvable." });
-    const upper = "ABCDEFGHJKLMNPQRSTUVWXYZ", lower = "abcdefghijkmnpqrstuvwxyz", digits = "23456789", symbols = "!@#$%*-_", all = upper + lower + digits + symbols;
-    const randomChars = (pool: string, count: number) => Array.from(crypto.getRandomValues(new Uint8Array(count)), b => pool[b % pool.length]).join("");
-    const chars = [randomChars(upper, 3), randomChars(lower, 5), randomChars(digits, 4), randomChars(symbols, 2), randomChars(all, 6)].join("").split("");
-    const keys = crypto.getRandomValues(new Uint32Array(chars.length));
-    const temporaryPassword = chars.map((ch, i) => ({ ch, key: keys[i] })).sort((a, b) => a.key - b.key).map(x => x.ch).join("");
-    const { error: passwordError } = await adminClient.auth.admin.updateUserById(targetUserId, { password: temporaryPassword });
-    if (passwordError) {
-      console.error("Réinitialisation Auth du mot de passe impossible:", passwordError.message);
-      return respond(500, { error: "Supabase n'a pas pu enregistrer le nouveau mot de passe. Aucun mot de passe temporaire n'a été communiqué." });
+    const recipient = String(targetAuth.user.email || "").trim();
+    if (!recipient) return respond(409, { error: "Aucune adresse e-mail n'est associée à ce compte. Le mot de passe n'a pas été modifié." });
+    const smtpHost = Deno.env.get("SMTP_HOST");
+    const smtpPort = Number(Deno.env.get("SMTP_PORT") || "587");
+    const smtpUser = Deno.env.get("SMTP_USER");
+    const smtpPass = Deno.env.get("SMTP_PASS");
+    const smtpFrom = Deno.env.get("SMTP_FROM");
+    if (!smtpHost || !smtpUser || !smtpPass || !smtpFrom || !Number.isFinite(smtpPort)) {
+      console.error("Configuration SMTP incomplète pour la réinitialisation.");
+      return respond(500, { error: "L'envoi d'e-mail n'est pas configuré. Le mot de passe n'a pas été modifié." });
     }
-    return respond(200, { ok: true, user_id: targetUserId, temporaryPassword, message: "Le mot de passe a été enregistré dans Supabase Auth." });
+    // Do not generate, store or transmit a temporary password.
+    // The account's current password remains valid until the user follows this
+    // single-use recovery link and chooses a replacement in the application.
+    const { data: recoveryData, error: recoveryError } = await adminClient.auth.admin.generateLink({
+      type: "recovery",
+      email: recipient,
+    });
+    const recoveryLink = recoveryData?.properties?.action_link;
+    if (recoveryError || !recoveryLink) {
+      console.error("Génération du lien de récupération impossible:", recoveryError?.message || "lien absent");
+      return respond(500, { error: "Supabase n'a pas pu générer le lien sécurisé. Le mot de passe actuel n'a pas été modifié." });
+    }
+    const safeRecoveryLink = String(recoveryLink).replace(/[&<>"']/g, (ch) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+    })[ch] || ch);
+    try {
+      const transporter = nodemailer.createTransport({
+        host: smtpHost,
+        port: smtpPort,
+        secure: smtpPort === 465,
+        auth: { user: smtpUser, pass: smtpPass },
+        connectionTimeout: 12000,
+        greetingTimeout: 12000,
+        socketTimeout: 20000,
+      });
+      await transporter.sendMail({
+        from: smtpFrom,
+        to: recipient,
+        subject: "Lien sécurisé de réinitialisation — SIB Gestion",
+        text: [
+          "Bonjour" + (String(targetAuth.user.user_metadata?.full_name || targetAuth.user.user_metadata?.name || "").trim() ? " " + String(targetAuth.user.user_metadata?.full_name || targetAuth.user.user_metadata?.name).trim() : "") + ",",
+          "",
+          "Un administrateur SIB a demandé la réinitialisation du mot de passe de votre compte.",
+          "Ouvrez le lien sécurisé ci-dessous pour choisir un nouveau mot de passe :",
+          "",
+          recoveryLink,
+          "",
+          "Si vous n'êtes pas à l'origine de cette demande, ignorez ce message et contactez l'administrateur SIB.",
+          "",
+          "Soritech Innov Business (SIB)",
+          "INNOVER • DÉVELOPPER • CONNECTER",
+        ].join("\n"),
+        html: `<div style="font-family:Arial,sans-serif;color:#071A36;max-width:600px;margin:auto;padding:24px"><h2 style="color:#0057B9">SIB Gestion</h2><p>Bonjour ${String(targetAuth.user.user_metadata?.full_name || targetAuth.user.user_metadata?.name || "").trim().replace(/[&<>"]/g, "")},</p><p>Un administrateur SIB a demandé la réinitialisation du mot de passe de votre compte.</p><p>Utilisez ce lien sécurisé pour choisir votre nouveau mot de passe :</p><p style="margin:24px 0"><a href="${safeRecoveryLink}" style="display:inline-block;background:#0057B9;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:bold">Choisir un nouveau mot de passe</a></p><p>Si vous n'êtes pas à l'origine de cette demande, ignorez ce message et contactez l'administrateur SIB.</p><hr><p style="color:#0057B9;font-weight:bold">Soritech Innov Business (SIB)</p><small>INNOVER • DÉVELOPPER • CONNECTER</small></div>`,
+      });
+      await transporter.close();
+    } catch (mailError) {
+      console.error("Envoi du lien de récupération SMTP impossible:", mailError instanceof Error ? mailError.message : String(mailError));
+      return respond(502, { error: "Le lien de récupération a été généré mais l'e-mail n'a pas pu être envoyé. Le mot de passe actuel n'a pas été modifié. Vérifiez la configuration SMTP puis recommencez." });
+    }
+    return respond(200, { ok: true, user_id: targetUserId, emailSent: true, message: "Un lien sécurisé de réinitialisation a été envoyé par e-mail." });
   }
 
   // Désactivation réversible : conserver le compte Auth et ses données.
@@ -239,7 +290,7 @@ Deno.serve(async (req: Request) => {
 
     const { data: changed, error: deactivateError } = await adminClient
       .from("organization_memberships")
-      .update({ active: false })
+      .update({ active: false, deactivated_at: new Date().toISOString() })
       .eq("organization_id", ORG_ID)
       .eq("user_id", targetUserId)
       .eq("active", true)
@@ -270,7 +321,7 @@ Deno.serve(async (req: Request) => {
     if (target.active === true) return respond(200, { ok: true, alreadyActive: true, message: "L'utilisateur est déjà actif." });
     const { data: changed, error: reactivateError } = await adminClient
       .from("organization_memberships")
-      .update({ active: true })
+      .update({ active: true, deactivated_at: null })
       .eq("organization_id", ORG_ID)
       .eq("user_id", targetUserId)
       .eq("active", false)
@@ -281,6 +332,44 @@ Deno.serve(async (req: Request) => {
       return respond(500, { error: "Réactivation impossible. Le compte Auth et ses données sont conservés." });
     }
     return respond(200, { ok: true, message: "Accès SIB réactivé. Le compte Auth et ses données sont conservés." });
+  }
+
+  // Renvoyer une invitation uniquement à un compte SIB réellement en attente.
+  if (payload.action === "resend_invitation") {
+    const targetUserId = typeof payload.user_id === "string" ? payload.user_id.trim() : "";
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(targetUserId)) return respond(400, { error: "Identifiant utilisateur invalide." });
+    const { data: target, error: targetError } = await adminClient
+      .from("organization_memberships").select("user_id, role, active")
+      .eq("organization_id", ORG_ID).eq("user_id", targetUserId).maybeSingle();
+    if (targetError) return respond(500, { error: "Impossible de vérifier l'invitation ciblée." });
+    if (!target) return respond(404, { error: "Aucune appartenance SIB trouvée pour cet utilisateur." });
+    if (target.active === true) return respond(409, { error: "Ce compte est déjà actif. Aucun nouvel e-mail n'est nécessaire." });
+    const { data: authTarget, error: authTargetError } = await adminClient.auth.admin.getUserById(targetUserId);
+    if (authTargetError || !authTarget.user) return respond(404, { error: "Compte Auth Supabase introuvable." });
+    const pending = authTarget.user.app_metadata?.sib_invitation_pending === true &&
+      !!authTarget.user.invited_at && !authTarget.user.email_confirmed_at && !authTarget.user.last_sign_in_at;
+    if (!pending) return respond(409, { error: "Ce compte n'est plus une invitation en attente. Utilisez Activer pour un compte désactivé." });
+    const email = String(authTarget.user.email || "").trim().toLowerCase();
+    if (!email) return respond(400, { error: "Aucune adresse e-mail n'est associée à cette invitation." });
+    const { data: org, error: orgError } = await adminClient.from("organizations").select("id, name").eq("id", ORG_ID).maybeSingle();
+    if (orgError || !org) return respond(500, { error: "Organisation SIB introuvable." });
+    const metadata = authTarget.user.user_metadata || {};
+    const redirectTo = Deno.env.get("SIB_AUTH_REDIRECT_URL");
+    const { data: resent, error: resendError } = await adminClient.auth.admin.inviteUserByEmail(email, {
+      data: { ...metadata, organization_id: ORG_ID, organization_name: org.name, sib_invitation_pending: true },
+      ...(redirectTo ? { redirectTo } : {}),
+    });
+    if (resendError || !resent.user) {
+      console.error("Renvoi de l'invitation SIB impossible:", resendError?.message || "aucun compte retourné");
+      return respond(400, { error: "Supabase n'a pas pu renvoyer l'invitation : " + (resendError?.message || "réponse invalide") });
+    }
+    const safeMetadata = { ...(resent.user.app_metadata || {}), organization_id: ORG_ID, sib_invitation_pending: true };
+    const { error: metadataError } = await adminClient.auth.admin.updateUserById(targetUserId, { app_metadata: safeMetadata });
+    if (metadataError) {
+      console.error("Marqueur d'invitation non confirmé après renvoi:", metadataError.message);
+      return respond(500, { error: "L'e-mail a été renvoyé, mais le statut sécurisé de l'invitation n'a pas pu être vérifié." });
+    }
+    return respond(200, { ok: true, message: "Nouvel e-mail d'invitation envoyé." });
   }
 
   if (payload.action === "list") {
