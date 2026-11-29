@@ -21,7 +21,7 @@ assert.match(app, /const restrictedCloudUser=!!\(CU\?\.cloud&&window\.SIBCloud\?
   "Cloud non-admin users must receive the restricted navigation");
 assert.match(app, /!\["prof","com"\]\.includes\(v\)/,
   "Restricted users must not open unsupported business modules");
-assert.match(app, /if\(CU\?\.cloud&&!window\.SIBCloud\.isAdminRole\(RO\)\)\{\s*\/\/ Restricted members must never attempt to save the shared finance\/HR JSON\./,
+assert.match(app, /if\(CU\?\.cloud&&!window\.SIBCloud\.isAdminRole\(RO\)\)return Promise\.resolve\(false\)/,
   "Restricted users must not write the shared finance/HR state");
 assert.match(app, /if\(!navigator\.onLine\)throw new Error\("Connexion Internet requise : la modification du profil n’a pas été enregistrée\."/,
   "Restricted profile updates must use authenticated online persistence");
