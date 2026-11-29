@@ -3,6 +3,7 @@ import fs from "node:fs";
 const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
 assert.ok(html.includes("function safeImageSrc(value)"));
 assert.ok(html.includes("logo=safeImageSrc(s.logo)"));
+assert.ok(html.includes("const logo=safeImageSrc(s.logo),logoMarkup=logo?"));
 assert.ok(html.includes('src="${esc(logo)}"'));
 assert.ok(html.includes('${esc(e.mat||"")}<br>'));
 assert.ok(!html.includes('src="${s.logo}"'));
