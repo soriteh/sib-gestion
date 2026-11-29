@@ -11,8 +11,10 @@ assert.match(client, /getMembership,\s*isAdminRole,/,
 
 assert.match(app, /const currentIsAdmin=window\.SIBCloud\.isAdminRole\(current\.membership\.role\)/,
   "Boot must determine whether the session may access shared state");
-assert.match(app, /if\(!currentIsAdmin\)\s*\{\s*sibPendingConflict=false;\s*S=D0\(\);\s*\}\s*else\s*\{/,
-  "Restricted users must not hydrate from pending/cached administrator data");
+assert.match(app, /const remote=window\.SIBCloud\.isAdminRole\(current\.membership\.role\)\?await window\.SIBCloud\.loadAppState\(\):null/,
+  "Only administrators may load the shared state during boot");
+assert.match(app, /S=currentIsAdmin&&remote\?\.state\?repairState\(remote\.state\):D0\(\);/,
+  "Restricted users must hydrate from a fresh empty state, never administrator data");
 assert.doesNotMatch(app, /localStorage\.setItem\("sib-offline-state-v1"/,
   "Shared JSON state must not be cached for offline access");
 assert.match(app, /const restrictedCloudUser=!!\(CU\?\.cloud&&window\.SIBCloud\?\.ready&&!window\.SIBCloud\.isAdminRole\(RO\)\)/,
