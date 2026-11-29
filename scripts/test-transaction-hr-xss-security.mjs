@@ -9,4 +9,6 @@ assert.ok(html.includes("rw=(a,b)=>`<tr><th>${esc(a)}</th><td>${esc(b==null?\"\"
 assert.ok(html.includes("${esc(e.mat||\"\")}</small></h2>"));
 assert.ok(html.includes("(${esc(e.mat||\"\")})</option>"));
 assert.ok(html.includes("${esc(a.no||\"\")}</td><td>${dt(a.d)}"));
-assert.ok(html.includes('rw("Client",e.c)'));\nassert.ok(html.includes('rw("Catégorie",e.cat)'));\nconsole.log("SIB transaction and HR XSS checks passed.");
+assert.ok(html.includes('rw("Client",e.c)'));
+assert.ok(html.includes('rw("Catégorie",e.cat)'));
+console.log("SIB transaction and HR XSS checks passed.");
