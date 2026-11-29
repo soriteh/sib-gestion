@@ -9,7 +9,6 @@ security definer
 set search_path = ''
 as $function$
 declare
-  v_key text;
   v_recent_count integer;
 begin
   new.full_name := btrim(new.full_name);
@@ -41,8 +40,10 @@ begin
   new.status := 'nouvelle';
   new.created_at := now();
 
-  v_key := coalesce(new.email, new.phone);
-  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(lower(v_key), 0));
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('phone:' || new.phone, 0));
+  if new.email is not null then
+    perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('email:' || new.email, 0));
+  end if;
 
   select count(*) into v_recent_count
     from public.sib_formation_inquiries i
