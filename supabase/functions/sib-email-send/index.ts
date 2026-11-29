@@ -108,6 +108,13 @@ Deno.serve(async (req: Request) => {
     return reply(403, { error: "Votre rôle ne permet pas cet envoi d'e-mail." });
   }
 
+  const { data: mfaAllowed, error: mfaError } = await actorClient.rpc("sib_mfa_aal2_guard");
+  if (mfaError) {
+    console.error("SIB email MFA verification failed:", mfaError.message);
+    return reply(503, { error: "Vérification MFA indisponible. Réessayez." });
+  }
+  if (mfaAllowed !== true) return reply(403, { error: "Une vérification MFA (code TOTP) est requise avant cet envoi." });
+
   if (type === "reminder" && body.metadata && typeof body.metadata === "object") {
     const invoiceId = String((body.metadata as Record<string, unknown>).invoice_id || "");
     const reminderDay = String((body.metadata as Record<string, unknown>).reminder_day || "");
