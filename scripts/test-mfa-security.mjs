@@ -25,9 +25,14 @@ assert.match(index, /async mfamanage\(\)/);
 assert.match(index, /double authentification|second facteur|MFA/);
 
 assert.match(migration, /create policy %I on %I\.%I as restrictive for all to authenticated/i);
+assert.match(migration, /private\.sib_has_verified_mfa_factor/);
 assert.match(migration, /auth\.mfa_factors/);
-assert.match(migration, /f\.status = ''verified''/);
+assert.match(migration, /f\.status = 'verified'/);
 assert.match(migration, /auth\.jwt\(\) ->> ''aal''/);
+assert.match(migration, /grant execute on function private\.sib_has_verified_mfa_factor\(\) to authenticated/i);
+assert.match(migration, /revoke all on function private\.sib_has_verified_mfa_factor\(\) from public, anon/i);
+assert.match(migration, /as \$function\$/);
+assert.match(migration, /do \$policies\$/);
 assert.match(migration, /drop policy if exists %I on %I\.%I/i);
 assert.match(migration, /c\.relrowsecurity/);
 assert.match(migration, /begin;[\s\S]*commit;/i);
