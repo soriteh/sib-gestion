@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 const migration = fs.readFileSync(new URL("../supabase/migrations/20261129006000_audit_central_app_state_changes.sql", import.meta.url), "utf8");
 assert.match(migration, /security definer/i);
-assert.match(migration, /set search_path = '']/i);
+assert.match(migration, /set search_path = ''/i);
 assert.match(migration, /after insert or update or delete on public\.sib_app_state/i);
 assert.match(migration, /state_sha256/i);
 assert.match(migration, /changed_keys/i);
