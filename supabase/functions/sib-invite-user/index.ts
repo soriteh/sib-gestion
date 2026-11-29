@@ -147,6 +147,13 @@ Deno.serve(async (req: Request) => {
     return respond(200, { ok: true, members });
   }
 
+  const { data: mfaAllowed, error: mfaError } = await userClient.rpc("sib_mfa_aal2_guard");
+  if (mfaError) {
+    console.error("SIB user administration MFA verification failed:", mfaError.message);
+    return respond(503, { error: "Vérification MFA indisponible. Réessayez." });
+  }
+  if (mfaAllowed !== true) return respond(403, { error: "Une vérification MFA (code TOTP) est requise pour gérer les utilisateurs." });
+
   if (!isAdminRole(membership.role)) {
     return respond(403, { error: "Seul un administrateur SIB actif peut gérer les utilisateurs." });
   }
