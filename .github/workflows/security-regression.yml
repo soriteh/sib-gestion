@@ -1,0 +1,33 @@
+name: SIB security regression tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  static-security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run security regression tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          tests=(scripts/test-*-security.mjs)
+          if (( ${#tests[@]} == 0 )); then
+            echo "No security regression tests found."
+            exit 1
+          fi
+          for test in "${tests[@]}"; do
+            echo "Running ${test}"
+            node "${test}"
+          done
