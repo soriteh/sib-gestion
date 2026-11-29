@@ -222,6 +222,222 @@
     });
   }
 
+  function requestMfaCode() {
+    return new Promise((resolve) => {
+      const overlay = document.createElement("div");
+      overlay.id = "sib-mfa-challenge-overlay";
+      overlay.style.cssText = "position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;background:rgba(7,26,54,.82)";
+      const card = document.createElement("section");
+      card.style.cssText = "width:min(440px,100%);box-sizing:border-box;background:#fff;color:#071A36;border-radius:18px;padding:26px;box-shadow:0 24px 80px rgba(0,0,0,.3);font:14px/1.5 system-ui,sans-serif";
+      const title = document.createElement("h2");
+      title.textContent = "Vérification en deux étapes";
+      title.style.cssText = "margin:0 0 8px;font-size:21px";
+      const description = document.createElement("p");
+      description.textContent = "Saisissez le code à 6 chiffres affiché dans votre application d’authentification.";
+      description.style.cssText = "margin:0 0 18px;color:#526174";
+      const form = document.createElement("form");
+      const input = document.createElement("input");
+      input.type = "text";
+      input.inputMode = "numeric";
+      input.autocomplete = "one-time-code";
+      input.pattern = "[0-9]{6}";
+      input.maxLength = 6;
+      input.required = true;
+      input.placeholder = "000000";
+      input.setAttribute("aria-label", "Code à six chiffres");
+      input.style.cssText = "display:block;box-sizing:border-box;width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:9px;font:600 22px ui-monospace,monospace;letter-spacing:.3em;text-align:center";
+      const message = document.createElement("p");
+      message.setAttribute("role", "alert");
+      message.style.cssText = "min-height:22px;margin:10px 0;color:#b42318";
+      const actions = document.createElement("div");
+      actions.style.cssText = "display:flex;gap:10px;margin-top:12px";
+      const cancel = document.createElement("button");
+      cancel.type = "button";
+      cancel.textContent = "Annuler";
+      cancel.style.cssText = "flex:1;padding:11px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#071A36;font:600 14px system-ui,sans-serif";
+      const submit = document.createElement("button");
+      submit.type = "submit";
+      submit.textContent = "Vérifier";
+      submit.style.cssText = "flex:1;padding:11px;border:0;border-radius:9px;background:#0057B9;color:#fff;font:600 14px system-ui,sans-serif";
+      let settled = false;
+      const finish = (value) => {
+        if (settled) return;
+        settled = true;
+        overlay.remove();
+        resolve(value);
+      };
+      cancel.addEventListener("click", () => finish(null));
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const code = input.value.replace(/\s+/g, "");
+        if (!/^[0-9]{6}$/.test(code)) {
+          message.textContent = "Le code doit contenir exactement 6 chiffres.";
+          input.focus();
+          return;
+        }
+        finish(code);
+      });
+      actions.append(cancel, submit);
+      form.append(input, message, actions);
+      card.append(title, description, form);
+      overlay.append(card);
+      document.body.append(overlay);
+      input.focus();
+    });
+  }
+
+  async function ensureMfaIfRequired() {
+    if (!client?.auth?.mfa?.getAuthenticatorAssuranceLevel) return;
+    const assurance = await client.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (assurance.error) throw assurance.error;
+    const current = assurance.data?.currentLevel || "aal1";
+    const next = assurance.data?.nextLevel || current;
+    if (next !== "aal2" || current === "aal2") return;
+
+    const listed = await client.auth.mfa.listFactors();
+    if (listed.error) throw listed.error;
+    const factors = (listed.data?.totp || []).filter(factor => factor.status === "verified");
+    if (!factors.length) {
+      throw new Error("Un second facteur est requis pour ce compte, mais aucun authentificateur TOTP vérifié n’est disponible. Contactez l’administrateur.");
+    }
+    const factor = factors[0];
+    const challenge = await client.auth.mfa.challenge({ factorId: factor.id });
+    if (challenge.error) throw challenge.error;
+    const code = await requestMfaCode();
+    if (!code) throw new Error("Vérification à deux facteurs annulée. La connexion n’a pas été finalisée.");
+    const verified = await client.auth.mfa.verify({
+      factorId: factor.id,
+      challengeId: challenge.data.id,
+      code
+    });
+    if (verified.error) throw verified.error;
+    const confirmed = await client.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (confirmed.error) throw confirmed.error;
+    if (confirmed.data?.currentLevel !== "aal2") {
+      throw new Error("La vérification à deux facteurs n’a pas atteint le niveau de sécurité attendu. Recommencez.");
+    }
+  }
+
+  async function manageMfa() {
+    if (!client?.auth?.mfa) throw new Error("La double authentification n’est pas disponible sur cette connexion.");
+    const listed = await client.auth.mfa.listFactors();
+    if (listed.error) throw listed.error;
+    const verified = (listed.data?.totp || []).filter(factor => factor.status === "verified");
+    if (verified.length) {
+      window.alert("La double authentification TOTP est déjà activée sur ce compte. Elle sera demandée lors des connexions nécessitant le niveau AAL2.");
+      return { enabled: true };
+    }
+
+    const enrollment = await client.auth.mfa.enroll({
+      factorType: "totp",
+      friendlyName: "SIB Gestion - " + String((await client.auth.getUser()).data?.user?.email || "Compte SIB")
+    });
+    if (enrollment.error) throw enrollment.error;
+    const factorId = enrollment.data.id;
+    const qrCode = enrollment.data.totp?.qr_code || "";
+    const secret = enrollment.data.totp?.secret || "";
+
+    return new Promise((resolve, reject) => {
+      const overlay = document.createElement("div");
+      overlay.id = "sib-mfa-enroll-overlay";
+      overlay.style.cssText = "position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;background:rgba(7,26,54,.82);overflow:auto";
+      const card = document.createElement("section");
+      card.style.cssText = "width:min(500px,100%);max-height:calc(100vh - 48px);overflow:auto;box-sizing:border-box;background:#fff;color:#071A36;border-radius:18px;padding:26px;box-shadow:0 24px 80px rgba(0,0,0,.3);font:14px/1.5 system-ui,sans-serif";
+      const title = document.createElement("h2");
+      title.textContent = "Activer la double authentification";
+      title.style.cssText = "margin:0 0 8px;font-size:21px";
+      const description = document.createElement("p");
+      description.textContent = "Scannez ce QR code avec Google Authenticator, Microsoft Authenticator, Authy ou une application TOTP compatible. L’activation ne sera confirmée qu’après validation du code.";
+      description.style.cssText = "margin:0 0 16px;color:#526174";
+      const qr = document.createElement("img");
+      qr.alt = "QR code de configuration TOTP";
+      qr.src = qrCode;
+      qr.style.cssText = "display:block;width:210px;height:210px;max-width:100%;margin:12px auto;object-fit:contain";
+      const secretLabel = document.createElement("p");
+      secretLabel.textContent = "Clé de configuration manuelle (à conserver secrètement) :";
+      secretLabel.style.cssText = "margin:14px 0 5px;font-weight:600";
+      const secretValue = document.createElement("code");
+      secretValue.textContent = secret;
+      secretValue.style.cssText = "display:block;padding:10px;background:#f1f5f9;border-radius:8px;overflow-wrap:anywhere;user-select:all";
+      const form = document.createElement("form");
+      const label = document.createElement("label");
+      label.textContent = "Code de vérification à 6 chiffres";
+      label.style.cssText = "display:block;margin:16px 0 6px;font-weight:600";
+      const input = document.createElement("input");
+      input.type = "text";
+      input.inputMode = "numeric";
+      input.autocomplete = "one-time-code";
+      input.pattern = "[0-9]{6}";
+      input.maxLength = 6;
+      input.required = true;
+      input.placeholder = "000000";
+      input.style.cssText = "display:block;box-sizing:border-box;width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font:600 20px ui-monospace,monospace;letter-spacing:.3em;text-align:center";
+      label.append(input);
+      const message = document.createElement("p");
+      message.setAttribute("role", "alert");
+      message.style.cssText = "min-height:22px;margin:8px 0;color:#b42318";
+      const actions = document.createElement("div");
+      actions.style.cssText = "display:flex;gap:10px;margin-top:12px";
+      const cancel = document.createElement("button");
+      cancel.type = "button";
+      cancel.textContent = "Annuler";
+      cancel.style.cssText = "flex:1;padding:11px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#071A36;font:600 14px system-ui,sans-serif";
+      const submit = document.createElement("button");
+      submit.type = "submit";
+      submit.textContent = "Activer";
+      submit.style.cssText = "flex:1;padding:11px;border:0;border-radius:9px;background:#0057B9;color:#fff;font:600 14px system-ui,sans-serif";
+      let settled = false;
+      const close = async (success, error) => {
+        if (settled) return;
+        settled = true;
+        overlay.remove();
+        if (!success) {
+          try { await client.auth.mfa.unenroll({ factorId }); } catch (_) {}
+          if (error) reject(error);
+          else resolve({ enabled: false });
+        } else resolve({ enabled: true });
+      };
+      cancel.addEventListener("click", () => { close(false); });
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const code = input.value.replace(/\s+/g, "");
+        if (!/^[0-9]{6}$/.test(code)) {
+          message.textContent = "Le code doit contenir exactement 6 chiffres.";
+          input.focus();
+          return;
+        }
+        submit.disabled = true;
+        submit.textContent = "Vérification…";
+        message.textContent = "Validation du facteur auprès de Supabase…";
+        try {
+          const challenge = await client.auth.mfa.challenge({ factorId });
+          if (challenge.error) throw challenge.error;
+          const result = await client.auth.mfa.verify({
+            factorId,
+            challengeId: challenge.data.id,
+            code
+          });
+          if (result.error) throw result.error;
+          const refreshed = await client.auth.refreshSession();
+          if (refreshed.error) throw refreshed.error;
+          await close(true);
+        } catch (error) {
+          message.textContent = String(error?.message || "Code incorrect. Vérifiez l’heure de votre téléphone et recommencez.");
+          submit.disabled = false;
+          submit.textContent = "Activer";
+        }
+      });
+      actions.append(cancel, submit);
+      form.append(label, message, actions);
+      card.append(title, description);
+      if (qrCode) card.append(qr);
+      card.append(secretLabel, secretValue, form);
+      overlay.append(card);
+      document.body.append(overlay);
+      input.focus();
+    });
+  }
+
   function isTransientDataApiError(error) {
     const message = String(error?.message || "");
     const code = String(error?.code || "");
@@ -239,6 +455,7 @@
       clearSessionPolicy();
       throw new Error("Session absente. Connectez-vous avec votre compte SIB.");
     }
+    await ensureMfaIfRequired();
     if (!initializeSessionPolicy(data.session, false)) {
       try { await client.auth.signOut({ scope: "local" }); } catch (_) {}
       clearSessionPolicy();
@@ -279,6 +496,13 @@
     if (!client) throw new Error("Connexion centrale non configurée. Renseignez l'URL et la clé publique dans supabase-config.js.");
     const { data, error } = await client.auth.signInWithPassword({ email, password });
     if (error) throw error;
+    try {
+      await ensureMfaIfRequired();
+    } catch (mfaError) {
+      try { await client.auth.signOut({ scope: "local" }); } catch (_) {}
+      clearSessionPolicy();
+      throw mfaError;
+    }
     initializeSessionPolicy(data.session, true);
     // Query the database sequentially to avoid bursting PostgREST immediately
     // after authentication. Preserve the valid Auth session during transient
@@ -693,6 +917,7 @@
     query,
     loadAppState,
     getPublicBranding,
+    manageMfa,
     saveAppState,
     saveUserProfile,
     loadUserProfile,
