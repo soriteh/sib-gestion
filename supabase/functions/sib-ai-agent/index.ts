@@ -51,6 +51,18 @@ serve(async (req) => {
     const memberships = await membershipRes.json();
     const membership = Array.isArray(memberships) ? memberships[0] : null;
     if (!membership) return fail(403, "Un compte SIB actif est nécessaire pour utiliser l’assistant.");
+
+    const mfaRes = await fetch(url + "/rest/v1/rpc/sib_mfa_aal2_guard", {
+      method: "POST",
+      headers: { apikey: anon, Authorization: auth, "Content-Type": "application/json" },
+      body: "{}"
+    });
+    if (!mfaRes.ok) {
+      console.error("SIB AI MFA verification failed", mfaRes.status);
+      return fail(503, "Vérification MFA indisponible. Réessayez.");
+    }
+    const mfaAllowed = await mfaRes.json();
+    if (mfaAllowed !== true) return fail(403, "Une vérification MFA (code TOTP) est requise pour utiliser SIB IA.");
     const body = await req.json();
     if (body?.action === "generate_monthly_payroll") {
       const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");

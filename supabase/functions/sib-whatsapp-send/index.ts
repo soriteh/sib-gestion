@@ -31,6 +31,13 @@ Deno.serve(async (req: Request) => {
   const { data: auth, error: authError } = await userClient.auth.getUser();
   if (authError || !auth.user) return json(401, { error: "Session SIB invalide ou expirée." });
 
+  const { data: mfaAllowed, error: mfaError } = await userClient.rpc("sib_mfa_aal2_guard");
+  if (mfaError) {
+    console.error("SIB WhatsApp MFA verification failed:", mfaError.message);
+    return json(503, { error: "Vérification MFA indisponible. Réessayez." });
+  }
+  if (mfaAllowed !== true) return json(403, { error: "Une vérification MFA (code TOTP) est requise avant cet envoi." });
+
   let body: any;
   try { body = await req.json(); } catch { return json(400, { error: "Corps JSON invalide." }); }
   const organizationId = "6070dc4b-5c5e-402c-911b-735cb754d241";
