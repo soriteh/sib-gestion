@@ -11,19 +11,19 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $function$
   select exists (
     select 1
       from auth.mfa_factors f
      where f.user_id = (select auth.uid())
        and f.status = 'verified'
   );
-$;
+$function$;
 
 revoke all on function private.sib_has_verified_mfa_factor() from public, anon;
 grant execute on function private.sib_has_verified_mfa_factor() to authenticated;
 
-do $
+do $policies$
 declare
   target record;
   policy_name constant text := 'mfa_aal2_for_enrolled_users';
@@ -49,6 +49,6 @@ begin
     );
   end loop;
 end;
-$$;
+$policies$;
 
 commit;
