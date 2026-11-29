@@ -1,0 +1,5 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
+assert.ok(html.includes('const bx=(t,f,b)=>`<div class="box"><b>${esc(t)}</b>'));
+console.log("SIB box-title XSS check passed.");
