@@ -1,15 +1,34 @@
 -- Require AAL2 for users who opted into TOTP MFA.
 -- Users without a verified factor keep their existing AAL1 access.
--- The restrictive policy composes with existing role- and organization-scoped RLS.
+-- A private SECURITY DEFINER helper checks auth.mfa_factors without granting
+-- authenticated users direct SELECT access to Supabase's internal auth schema.
 
 begin;
 
-do $$
+create or replace function private.sib_has_verified_mfa_factor()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select exists (
+    select 1
+      from auth.mfa_factors f
+     where f.user_id = (select auth.uid())
+       and f.status = 'verified'
+  );
+$;
+
+revoke all on function private.sib_has_verified_mfa_factor() from public, anon;
+grant execute on function private.sib_has_verified_mfa_factor() to authenticated;
+
+do $
 declare
   target record;
   policy_name constant text := 'mfa_aal2_for_enrolled_users';
   policy_expr constant text :=
-    '(not exists (select 1 from auth.mfa_factors f where f.user_id = (select auth.uid()) and f.status = ''verified'') or (select auth.jwt() ->> ''aal'') = ''aal2'')';
+    '((not (select private.sib_has_verified_mfa_factor())) or (select auth.jwt() ->> ''aal'') = ''aal2'')';
 begin
   for target in
     select n.nspname as schema_name, c.relname as table_name
