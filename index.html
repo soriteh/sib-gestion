@@ -2579,7 +2579,7 @@ function draw2(){
  const rows=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<tr><td>${esc(n)}</td><td class="r">${fm(v)}</td></tr>`),sR=Object.values(bs).reduce((a,b)=>a+b,0),sD=Object.values(bc).reduce((a,b)=>a+b,0);
  $("rap").innerHTML=`<h2>Rapports</h2>${nb("in","",sR+sD?"Les données affichées correspondent au mois sélectionné : "+RM+".":"Aucune donnée disponible pour cette période ("+RM+").")}<div class="box" style="max-width:240px"><label for="rm">Mois</label><input id="rm" type="month" value="${RM}"></div><div class="row" style="margin-bottom:14px"><div class="k"><span>Recettes</span><b class="in">${fm(sR)}</b></div><div class="k"><span>Dépenses</span><b class="out">${fm(sD)}</b></div><div class="k"><span>Résultat</span><b>${fm(sR-sD)}</b></div><div class="k"><span>Créances clients (total)</span><b>${fm(imp)}</b></div></div>`
  +`<div class="box"><b>Recettes par service</b>${T(["Service","Montant"],rows(bs))}</div><div class="box"><b>Dépenses par catégorie</b>${T(["Catégorie","Montant"],rows(bc))}</div>`;
- $("jr").innerHTML=`<h2>Journal d'activité</h2><div class="box">`+T(["Date et heure","Utilisateur","Action"],S.jr.map(j=>`<tr><td>${new Date(j.d).toLocaleString("fr-FR")}</td><td>${j.u}</td><td>${esc(j.a)}</td></tr>`))+`</div>`;
+ $("jr").innerHTML=`<h2>Journal d'activité</h2><div class="box">`+T(["Date et heure","Utilisateur","Action"],S.jr.map(j=>`<tr><td>${new Date(j.d).toLocaleString("fr-FR")}</td><td>${esc(j.u||"")}</td><td>${esc(j.a||"")}</td></tr>`))+`</div>`;
  if($("vc")&&VC)$("vc").value=VC;dash();drawU();drawSet();drawProf();drawRH()}
 const bad=m=>{toast(m);return 1},nw=()=>Date.now()+Math.random(),iso=()=>new Date().toISOString();
 
