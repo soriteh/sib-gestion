@@ -1,0 +1,8 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
+assert.ok(html.includes('const fld=(id,l,v="",t="text",x="")=>`<div><label for="${esc(id)}">${esc(l)}</label>'));
+assert.ok(html.includes('const sel=(id,l,o,v)=>`<div><label for="${esc(id)}">${esc(l)}</label>'));
+assert.ok(html.includes('const bdg=(t,c)=>`<span class="bd ${esc(c)}">'));
+assert.ok(html.includes('p=(l,v)=>`<div><label>${esc(l)}</label>'));
+console.log("SIB HR form helper XSS checks passed.");
