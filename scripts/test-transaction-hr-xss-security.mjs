@@ -1,0 +1,14 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
+assert.ok(html.includes("${esc(e.no||\"\")}"));
+assert.ok(html.includes("${esc(e.t||\"\")}"));
+assert.ok(html.includes("${esc(det)}"));
+assert.ok(html.includes("${esc(cp)}"));
+assert.ok(html.includes("rw=(a,b)=>`<tr><th>${esc(a)}</th><td>${esc(b==null?\"\":String(b))}</td></tr>`"));
+assert.ok(html.includes("${esc(e.mat||\"\")}</small></h2>"));
+assert.ok(html.includes("(${esc(e.mat||\"\")})</option>"));
+assert.ok(html.includes("${esc(a.no||\"\")}</td><td>${dt(a.d)}"));
+assert.ok(html.includes('rw("Client",e.c)'));
+assert.ok(html.includes('rw("Catégorie",e.cat)'));
+console.log("SIB transaction and HR XSS checks passed.");
