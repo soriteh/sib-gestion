@@ -3072,8 +3072,21 @@ function drawProf(){if(!$("prof")||!CU)return;const u=CU,ph=PP!==undefined?PP:u.
  $("prof").innerHTML=`<h2>Mon profil</h2><div class="hide" id="dty-prof">${nb("in","","Les modifications ne sont pas encore enregistrées.")}</div>
  <div class="box"><h3 class="sh">Photo de profil</h3><p class="sd">PNG, JPG ou WebP · 250 Ko maximum. Sans photo, vos initiales sont utilisées.</p><div class="idc"><span class="avl big" id="pv_ph">${ph?`<img src="${ph}" alt="Photo de profil">`:esc(ini(u))}</span><div><input id="p_ph" type="file" class="vh" accept="image/png,image/jpeg,image/webp" aria-label="Photo de profil"><button class="s" data-a="pick" data-i="p_ph">${ph?"Changer la photo":"Ajouter une photo"}</button> ${u.ph?'<button class="s dg" data-a="phdel">Supprimer la photo</button>':""}<p class="sd" id="pn_ph" style="color:var(--or);margin-top:8px">${PP?"Nouvelle photo prête : cliquez sur « Enregistrer les modifications ».":""}</p></div></div></div>
  <div class="box"><h3 class="sh">Informations personnelles</h3><p class="sd">Ces informations peuvent être modifiées par vous.</p><div class="sg2">${fl("p_pn","Prénom",u.pn)}${fl("p_nm","Nom",u.nm)}${fl("p_tel","Téléphone",u.tel,"tel")}</div></div>
- <div class="box"><h3 class="sh">Compte et sécurité</h3><p class="sd">L'email et le rôle sont gérés par l'administrateur.</p><div class="sg2">${fl("p_mail","Email",u.mail||"","email",1)}${fl("p_role","Rôle",u.role,"text",1)}${fl("p_login","Identifiant",u.login,"text",1)}</div><p class="sd" style="margin:12px 0">Dernière connexion : ${u.last?new Date(u.last).toLocaleString("fr-FR"):"—"}</p><button class="s" data-u="pw">Changer le mot de passe</button></div>
+ <div class="box"><h3 class="sh">Compte et sécurité</h3><p class="sd">L'email et le rôle sont gérés par l'administrateur.</p><div class="sg2">${fl("p_mail","Email",u.mail||"","email",1)}${fl("p_role","Rôle",u.role,"text",1)}${fl("p_login","Identifiant",u.login,"text",1)}</div><p class="sd" style="margin:12px 0">Dernière connexion : ${u.last?new Date(u.last).toLocaleString("fr-FR"):"—"}</p><button class="s" data-u="pw">Changer le mot de passe</button> <button class="s" data-a="mfamanage">Configurer la double authentification (TOTP)</button><p class="sd" style="margin-top:8px">La configuration est individuelle et se fait avec une application d’authentification.</p></div>
  <div class="sbar"><span class="msg" id="pst" role="status"></span><button class="s dg" data-a="profcancel">Annuler</button><button class="p" data-a="profsave">Enregistrer les modifications</button></div>`}
+Object.assign(ACT, {
+ async mfamanage(){
+  if(!window.SIBCloud?.ready||!cloudSessionReady)return pmsg("er","Une session SIB active est nécessaire pour configurer la double authentification.");
+  try{
+   const result=await window.SIBCloud.manageMfa();
+   if(result?.enabled)pmsg("ok","La double authentification TOTP est activée pour ce compte.");
+   else pmsg("in","Aucune modification de la double authentification.");
+  }catch(error){
+   console.error("Configuration MFA impossible:",error);
+   pmsg("er","Configuration MFA impossible : "+String(error?.message||error));
+  }
+ }
+});
 async function saveProfileAndConfirm(){
  if(sibPendingConflict)throw new Error("Un conflit de synchronisation bloque l’enregistrement. Téléchargez la sauvegarde locale avant de reprendre.");
  if(!window.SIBCloud?.ready||!cloudSessionReady)throw new Error("Aucune session Supabase active. Reconnectez-vous avant d’enregistrer le profil.");
