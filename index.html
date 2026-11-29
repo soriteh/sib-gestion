@@ -2163,7 +2163,7 @@ function toast(m,t,o={}){t=t||kind(m);if(t==="ok"&&cloudCommitPending){cloudSucc
  e.innerHTML=`${ic(t)}<div class="tx">${esc(m)}</div>${o.act?`<button class="s">${esc(o.act.label)}</button>`:""}<button class="cl" aria-label="Fermer">×</button>`;
  const rm=()=>{if(!e.isConnected)return;e.classList.add("out");setTimeout(()=>e.remove(),220)};e.querySelector(".cl").onclick=rm;if(o.act)e.querySelector(".s").onclick=()=>{rm();o.act.fn()};
  c.appendChild(e);while(c.children.length>4)c.firstChild.remove();if(!o.sticky)setTimeout(rm,o.ms||{ok:3200,in:4800,wa:7000,er:7000}[t]);return rm}
-const nb=(t,title,txt,o={})=>`<div class="nb ${t=="in"?"inf":t}"${o.id?` id="${o.id}"`:""} role="${t=="er"?"alert":"status"}">${ic(t)}<div class="tx">${title?`<b>${esc(title)}</b> `:""}${esc(txt)}</div>${o.go?`<button class="s" data-go="${o.go}"${o.f?` data-f="${o.f}"`:""}>${esc(o.label||"Voir")}</button>`:""}${o.dis?`<button class="cl" data-dis="${esc(o.dis)}" aria-label="Fermer ce message">×</button>`:""}</div>`;
+const nb=(t,title,txt,o={})=>`<div class="nb ${t=="in"?"inf":esc(t)}"${o.id?` id="${esc(o.id)}"`:""} role="${t=="er"?"alert":"status"}">${ic(t)}<div class="tx">${title?`<b>${esc(title)}</b> `:""}${esc(txt)}</div>${o.go?`<button class="s" data-go="${esc(o.go)}"${o.f?` data-f="${esc(o.f)}"`:""}>${esc(o.label||"Voir")}</button>`:""}${o.dis?`<button class="cl" data-dis="${esc(o.dis)}" aria-label="Fermer ce message">×</button>`:""}</div>`;
 const dk=k=>(CU?CU.id:"")+":"+k,isDis=(k,s)=>S.dis[dk(k)]==String(s);
 let CUR="",AK=null,AX=null,LNOTE="",IDLE_MS=18e5,WARN_MS=168e4,LA=Date.now(),SW=null;
 function ask(t,cb,o={}){AK=cb;AX=o.extra||null;$("mdc").innerHTML=`<h2>${esc(o.title||"Confirmation")}</h2>${o.warn?nb("wa","",o.warn):""}<p>${esc(t)}</p><div class="acts"><button class="s" data-u="no">${esc(o.no||"Annuler")}</button>${o.extra?`<button class="s" data-u="ex">${esc(o.extra.label)}</button>`:""}<button class="p${o.danger?" dg":""}" data-u="yes">${esc(o.ok||"Confirmer")}</button></div>`;$("mdl").classList.remove("hide");const b=$("mdc").querySelector(o.danger?'[data-u=no]':'[data-u=yes]');if(b)b.focus()}
@@ -2519,7 +2519,7 @@ const T=function(h,r){
  setTimeout(function(){_sibTableDraw(id);},0);
  let head="";
  if(!numbered)head='<th class="r">N°</th>';
- head+=h.map(function(x){return "<th>"+x+"</th>";}).join("");
+ head+=h.map(function(x){return "<th>"+esc(x)+"</th>";}).join("");
  return '<div class="tw"><table><thead><tr>'+head+'</tr></thead><tbody id="'+id+'-body"></tbody></table><div id="'+id+'-pager"></div></div>';
 };
 const bx=(t,f,b)=>`<div class="box"><b>${t}</b><div class="row" style="margin-top:8px">${f}<div style="flex:0 0 auto;align-self:end">${b}</div></div></div>`;
