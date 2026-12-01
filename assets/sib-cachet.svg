@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
+<defs>
+ <path id="topArc" d="M 145,500 A 355,355 0 0 1 855,500"/>
+ <path id="bottomArc" d="M 855,500 A 355,355 0 0 1 145,500"/>
+ <style>
+  .ink{fill:#0736d8;stroke:#0736d8}
+  .ring{fill:none;stroke:#0736d8;stroke-width:9}
+  .outer{font-family:Arial,sans-serif;font-size:67px;font-weight:800;letter-spacing:1px;fill:#0736d8}
+  .inner{font-family:Arial,sans-serif;font-weight:800;fill:#0736d8}
+ </style>
+</defs>
+<g class="ink">
+ <circle cx="500" cy="500" r="475" fill="none" stroke="#0736d8" stroke-width="18"/>
+ <circle cx="500" cy="500" r="454" fill="none" stroke="#0736d8" stroke-width="7"/>
+ <circle cx="500" cy="500" r="350" fill="none" stroke="#0736d8" stroke-width="9"/>
+ <text class="outer"><textPath href="#topArc" startOffset="50%" text-anchor="middle">SORITECH INNOV BUSINESS</textPath></text>
+ <text class="outer" font-size="58"><textPath href="#bottomArc" startOffset="50%" text-anchor="middle">INNOVER • CONNECTER • DÉVELOPPER</textPath></text>
+ <path d="M105 500 l25 -14 25 14 -25 14z" transform="translate(0,-2)"/>
+ <path d="M870 500 l25 -14 25 14 -25 14z" transform="translate(0,-2)"/>
+ <circle cx="500" cy="500" r="5"/>
+</g>
+<g fill="#0736d8">
+ <path d="M500 302 C520 280 543 278 560 292 C585 315 577 354 548 370 L520 389 L520 570 L495 570 L495 390 L468 370 C440 350 438 318 460 298 C474 285 488 286 500 302Z"/>
+ <path d="M260 410 Q260 355 330 355 H438 L397 397 H335 Q315 397 315 415 Q315 431 339 431 H395 Q450 431 450 480 Q450 533 391 533 H295 Q270 533 250 520 L277 480 Q290 493 311 493 H389 Q409 493 409 478 Q409 463 390 463 H330 Q260 463 260 410Z"/>
+ <path d="M555 355 H675 Q746 355 746 421 Q746 450 723 466 Q755 482 755 518 Q755 585 681 585 H555 Z M607 397 V447 H672 Q697 447 697 422 Q697 397 672 397 Z M607 489 V543 H678 Q704 543 704 516 Q704 489 678 489 Z"/>
+ <path d="M235 600 H765" fill="none" stroke="#0736d8" stroke-width="10" stroke-linecap="round"/>
+ <text x="500" y="655" text-anchor="middle" class="inner" font-size="42">SORITECH INNOV BUSINESS</text>
+ <text x="500" y="710" text-anchor="middle" class="inner" font-size="26">INNOVER • CONNECTER • DÉVELOPPER</text>
+ <path d="M270 735 H730" stroke="#0736d8" stroke-width="7" fill="none" stroke-linecap="round"/>
+</g>
+</svg>
