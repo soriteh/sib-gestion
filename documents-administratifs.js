@@ -50,9 +50,11 @@
  }
  function printDoc(d){
   if(!d)return;
+  const stampEnabled=window.confirm("Souhaitez-vous ajouter le cachet officiel SORITECH INNOV BUSINESS sur ce document ?\\n\\nOK : avec cachet\\nAnnuler : sans cachet");
   let p=document.getElementById("docPrint");if(!p){p=document.createElement("div");p.id="docPrint";document.body.appendChild(p);}
   const label=TYPES.find(t=>t[0]===d.type)?.[1]||"Document";
   p.innerHTML='<div class="doc-print-head"><strong style="font-size:20pt;color:#0057B9">SIB</strong><br><b>SORITECH INNOV BUSINESS</b><br><span>INNOVER • DÉVELOPPER • CONNECTER</span><br><small>Kipé, Ratoma · Conakry, Guinée</small></div><div class="doc-ref">Réf. : '+esc(d.ref)+' <span style="float:right">Conakry, le '+fmt(d.date)+'</span></div><h1>'+esc(label.toUpperCase())+'</h1><p><b>À l’attention de :</b> '+esc(d.to||"")+'</p><p><b>Objet :</b> '+esc(d.subject)+'</p>'+(d.person?'<p><b>Personne concernée :</b> '+esc(d.person)+(d.role?' — '+esc(d.role):"")+'</p>':"")+'<div class="doc-body">'+esc(d.body)+'</div><div class="doc-sign"><div></div><div style="text-align:center"><b>'+esc(d.signer||"Soriba Camara")+'</b><br>'+esc(d.signerRole||"Gérant")+'<br><br><br><span>Signature et cachet</span></div></div>';
+  if(stampEnabled)p.insertAdjacentHTML("beforeend",'<div style="display:flex;justify-content:flex-end;align-items:center;margin-top:18mm;padding-right:8mm;break-inside:avoid;page-break-inside:avoid"><img src="./assets/sib-cachet.svg" alt="Cachet Soritech Innov Business" style="display:block;width:35mm;height:35mm;object-fit:contain;opacity:.92"></div>');
   window.print();
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
