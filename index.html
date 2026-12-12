@@ -2692,7 +2692,8 @@ pjdel(i){const p=S.pj[i];if(!p)return;ask("Supprimer le projet "+p.no+" et ses t
 const Vset=(i,v)=>{const el=$(i);if(el)el.value=v};
 function refreshServiceSelects(){
  const sale=$("sv"),salePrev=sale?sale.value:"0";
- if(sale){sale.innerHTML=SV.map((s,i)=>`<option value="${i}">${esc(s[0])}</option>`).join("")+`<option value="__other__">Autres — saisir un service</option>`;if([...sale.options].some(o=>o.value===salePrev))sale.value=salePrev;}\n const other=$("svOther");if(other)other.classList.toggle("hide",sale?.value!=="__other__");
+ if(sale){sale.innerHTML=SV.map((s,i)=>`<option value="${i}">${esc(s[0])}</option>`).join("")+`<option value="__other__">Autres — saisir un service</option>`;if([...sale.options].some(o=>o.value===salePrev))sale.value=salePrev;}
+ const other=$("svOther");if(other)other.classList.toggle("hide",sale?.value!=="__other__");
  if(sale?.value!=="__other__"){if(SV.length)$("pu").value=SV[+$("sv").value]?.[1]??"";else $("pu").value="";}
  const vs=$("vs"),vsPrev=vs?vs.value:"";
  if(vs){vs.innerHTML=SV.map(s=>`<option value="${esc(s[0])}">${esc(s[0])}</option>`).join("");if(SV.some(s=>s[0]===vsPrev))vs.value=vsPrev;}
