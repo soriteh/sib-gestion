@@ -2,7 +2,7 @@
   "id": "./",
   "name": "SIB Gestion",
   "short_name": "SIB Gestion",
-  "description": "Application de gestion d’entreprise SIB, avec prise en charge hors ligne sur cet appareil.",
+  "description": "Application de gestion Soritech Innov Business (SIB), installable sur ordinateur et mobile. Connexion Internet obligatoire ; aucune donnée métier n’est disponible hors ligne.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
@@ -14,7 +14,7 @@
       "src": "./icons/sib-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
