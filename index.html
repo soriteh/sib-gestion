@@ -2579,8 +2579,9 @@ function renderInvoices(){
  +(PK=="fac"?PD:"");
 }
 function draw2(){
- renderInvoices();
- renderFormation();
+ // Ne reconstruire les grands tableaux que lorsque leur module est affiché.
+ if(CUR==="fac")renderInvoices();
+ if(CUR==="formation")renderFormation();
   // Factures encore ouvertes, utilisées dans le formulaire d’encaissement.
   const op=S.fa.filter(f=>f&&!f.x&&Math.max(0,(Number(f.m)||0)-paid(f))>0);
   // Répare les états anciens ou distants qui ne contiennent pas le catalogue des services.
