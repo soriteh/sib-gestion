@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- SIB Gestion fonctionne en ligne uniquement : manifeste PWA désactivé. -->
+<!-- SIB Gestion installable (PWA), avec données métier exclusivement en ligne. -->
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/sib-icon.svg">
 <script>window.SIB_AUTH_INVITATION_LINK=/(?:^|[&#])type=invite(?:&|$)/i.test(window.location.hash||"")||/(?:^|[?&])type=invite(?:&|$)/i.test(window.location.search||"");</script>
 <meta name="theme-color" content="#0057b9">
 <meta name="apple-mobile-web-app-capable" content="yes">
