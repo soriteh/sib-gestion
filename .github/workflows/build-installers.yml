@@ -17,8 +17,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
       - run: npm install
-      - run: npm run desktop:build
+      - name: Build Windows x64 installer
+        run: npm run desktop:build
       - uses: actions/upload-artifact@v4
         with:
           name: SIB-Gestion-Windows-x64
@@ -34,13 +36,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "21"
       - uses: android-actions/setup-android@v3
       - run: npm install
-      - run: npx cap add android
+      - name: Initialize Capacitor Android project
+        run: |
+          if [ ! -f android/gradlew ]; then npx cap add android; fi
       - name: Build online-only APK
         run: |
           npx cap sync android
