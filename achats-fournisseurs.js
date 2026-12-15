@@ -142,7 +142,7 @@
     var overdue = invoices().filter(function (inv) { return invoiceDue(inv) > 0 && inv.dueDate && inv.dueDate < today(); }).reduce(function (a, inv) { return a + invoiceDue(inv); }, 0);
     var monthOrders = orders().filter(function (o) { return String(o.date || "").slice(0, 7) === today().slice(0, 7); });
     root().innerHTML =
-      '<div class="sib-purchase-top"><div><h2>Achats & fournisseurs</h2><p>Suivez les fournisseurs, commandes, réceptions, factures et règlements. Les réceptions mettent à jour le stock et les paiements alimentent la caisse ou la banque.</p></div></div>' +
+      '<div class="sib-purchase-top"><div><h2>Achats & fournisseurs</h2><p>Suivez les fournisseurs, commandes, réceptions, factures et règlements. Les réceptions mettent à jour le stock et les paiements alimentent la caisse ou la banque.</p></div></div>' + '<div class="box sib-purchase-workflow"><h3>Parcours recommandé d’un achat</h3><p><b>1. Fournisseur</b> → <b>2. Commande fournisseur (BCF)</b> → <b>3. Livraison fournisseur (BL)</b> → <b>4. Réception SIB (BR)</b> → <b>5. Facture</b> → <b>6. Règlement</b>.</p><small>Le BL est le document remis par le fournisseur. Le BR est le contrôle effectué par SIB ; seule la validation du BR augmente le stock.</small></div>' +
       '<div class="sib-purchase-kpis"><div class="k"><span>Fournisseurs actifs</span><b>' + suppliers().filter(function (s) { return s.active !== false; }).length + '</b></div><div class="k"><span>Commandes ce mois</span><b>' + monthOrders.length + '</b></div><div class="k"><span>Dettes fournisseurs</span><b>' + money(unpaid) + '</b></div><div class="k"><span>Échéances dépassées</span><b class="out">' + money(overdue) + '</b></div></div>' +
       '<div class="sib-purchase-tabs"><button type="button" class="s on" data-sp-tab="suppliers">Fournisseurs</button><button type="button" class="s" data-sp-tab="orders">Commandes</button><button type="button" class="s" data-sp-tab="receipts">Réceptions</button><button type="button" class="s" data-sp-tab="invoices">Factures & règlements</button></div>' +
       '<section class="sib-purchase-pane" data-sp-pane="suppliers"><div class="box"><h3>Ajouter un fournisseur</h3><div class="sib-purchase-form"><div><label>Raison sociale / nom</label><input id="sp-s-name" placeholder="Nom du fournisseur"></div><div><label>Téléphone</label><input id="sp-s-phone" placeholder="Téléphone"></div><div><label>E-mail</label><input id="sp-s-mail" type="email" placeholder="Adresse e-mail"></div><div><label>Adresse</label><input id="sp-s-address" placeholder="Adresse"></div><div><label>NIF / RCCM</label><input id="sp-s-tax" placeholder="Identifiant fiscal / RCCM"></div></div><button type="button" class="p" id="sp-s-save">Enregistrer le fournisseur</button></div><div class="box"><h3>Répertoire fournisseurs</h3><div class="tw"><table><thead><tr><th>N°</th><th>Fournisseur</th><th>Téléphone</th><th>E-mail</th><th>Adresse</th><th>État</th><th>Action</th></tr></thead><tbody>' + (supplierRows || '<tr><td colspan="7">Aucun fournisseur enregistré.</td></tr>') + '</tbody></table></div></div></section>' +
@@ -195,6 +195,14 @@
       if (typeof lg === "function") lg("Commande fournisseur créée : " + ref + " · " + supplier.n + " · " + money(total(lines)));
       saveState(); render(); toastMsg("Commande fournisseur enregistrée.");
     };
+    var invoiceSupplierSelect = $("sp-i-supplier"), invoiceOrderSelect = $("sp-i-order");
+    if (invoiceSupplierSelect && invoiceOrderSelect) {
+      invoiceSupplierSelect.onchange = function () {
+        var supplierId = invoiceSupplierSelect.value;
+        var options = '<option value="">Sans commande liée</option>' + orders().filter(function (o) { return !supplierId || String(o.supplierId) === String(supplierId); }).map(function (o) { return '<option value="' + esc(o.id) + '">' + esc(o.ref + " — " + o.supplierName) + '</option>'; }).join("");
+        invoiceOrderSelect.innerHTML = options;
+      };
+    }
     var orderSelect = $("sp-r-order");
     if (orderSelect) orderSelect.onchange = function () {
       var o = orders().find(function (x) { return String(x.id) === String(orderSelect.value); });
@@ -256,6 +264,7 @@
       if (!ref || invoices().some(function (x) { return x.ref === ref; })) return toastMsg("La référence de facture est obligatoire et unique.", "wa");
       if (!Number.isFinite(amount) || amount <= 0) return toastMsg("Le montant de la facture doit être positif.", "wa");
       if (order && String(order.supplierId) !== String(supplier.id)) return toastMsg("Le fournisseur ne correspond pas à la commande sélectionnée.", "wa");
+      if (order && !receipts().some(function (rec) { return String(rec.orderId) === String(order.id); })) return toastMsg("Enregistrez d’abord le bon de réception SIB (BR) de cette commande avant sa facture.", "wa");
       invoices().push({id:uid("inv"),ref:ref,supplierId:supplier.id,supplierName:supplier.n,orderId:order ? order.id : "",orderRef:order ? order.ref : "",date:$("sp-i-date").value || today(),dueDate:$("sp-i-due").value,amount:Math.round(amount),status:"À payer",createdAt:new Date().toISOString()});
       if (typeof lg === "function") lg("Facture fournisseur enregistrée : " + ref + " · " + supplier.n + " · " + money(amount));
       saveState(); render(); toastMsg("Facture fournisseur enregistrée.");
