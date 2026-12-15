@@ -19,6 +19,8 @@ jobs:
         with:
           node-version: 22
       - run: npm install
+      - name: Generate official SIB application icon
+        run: npm run icons:generate
       - name: Build Windows x64 installer
         run: npm run desktop:build
       - uses: actions/upload-artifact@v4
@@ -48,6 +50,8 @@ jobs:
       - name: Initialize Capacitor Android project
         run: |
           if [ ! -f android/gradlew ]; then npx cap add android; fi
+      - name: Generate official SIB Android launcher icon
+        run: npm run icons:generate
       - name: Build online-only APK
         run: |
           npx cap sync android
