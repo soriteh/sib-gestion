@@ -215,16 +215,24 @@
       var ref = $("sp-r-ref").value.trim();
       if (!ref || receipts().some(function (x) { return x.ref === ref; })) return toastMsg("La référence de réception est obligatoire et unique.", "wa");
       var lines = [];
+      var invalidLine = false;
       Array.prototype.forEach.call(($("sp-r-lines") || document).querySelectorAll("tr[data-order-line]"), function (tr) {
-        var i = Number(tr.dataset.orderLine), qty = Number(tr.querySelector(".sp-receive-qty").value), source = o.lines[i];
+        var i = Number(tr.dataset.orderLine), input = tr.querySelector(".sp-receive-qty");
+        var raw = input ? input.value.trim() : "", qty = raw === "" ? 0 : Number(raw), source = o.lines[i];
+        if (!source || !Number.isInteger(i) || i < 0 || i >= o.lines.length || !Number.isFinite(qty) || qty < 0) {
+          invalidLine = true; return;
+        }
         if (qty > 0) lines.push({name:source.name,qty:qty,price:Number(source.price)||0,orderLineIndex:i});
       });
+      if (invalidLine) return toastMsg("Une quantité de réception est invalide. Vérifiez les lignes saisies.", "wa");
       if (!lines.length) return toastMsg("Saisissez au moins une quantité à réceptionner.", "wa");
       for (var j = 0; j < lines.length; j++) {
         var l = lines[j];
         var already = receipts().filter(function (rec) { return String(rec.orderId) === String(o.id); })
-          .reduce(function (sum, rec) { return sum + (rec.lines || []).filter(function (x) { return x.orderLineIndex === l.orderLineIndex; }).reduce(function (a, x) { return a + Number(x.qty || 0); }, 0); }, 0);
-        if (already + l.qty > Number(o.lines[l.orderLineIndex].qty)) return toastMsg("La quantité réceptionnée dépasse la quantité commandée pour « " + l.name + " ».", "wa");
+          .reduce(function (sum, rec) { return sum + (rec.lines || []).filter(function (x) { return Number(x.orderLineIndex) === l.orderLineIndex; }).reduce(function (a, x) { return a + Number(x.qty || 0); }, 0); }, 0);
+        var ordered = Number(o.lines[l.orderLineIndex].qty) || 0;
+        var remaining = Math.max(0, ordered - already);
+        if (!Number.isFinite(l.qty) || l.qty <= 0 || l.qty > remaining) return toastMsg("La quantité réceptionnée dépasse le reliquat disponible pour « " + l.name + " ». Quantité restante : " + remaining + ".", "wa");
       }
       lines.forEach(function (l) {
         var stock = S.st.find(function (x) { return String(x.n || "").toLowerCase() === l.name.toLowerCase(); });
