@@ -1,0 +1,10 @@
+{
+  "name": "sib-gestion-installers",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Installateurs officiels SIB Gestion — client en ligne uniquement",
+  "main": "desktop/main.cjs",
+  "scripts": {"desktop:build": "electron-builder --win nsis", "android:init": "cap add android", "android:sync": "cap sync android"},
+  "devDependencies": {"@capacitor/android": "^7.4.3", "@capacitor/cli": "^7.4.3", "@capacitor/core": "^7.4.3", "electron": "^35.7.5", "electron-builder": "^26.0.12"},
+  "build": {"appId": "com.soritech.sibgestion", "productName": "SIB Gestion", "directories": {"output": "release"}, "files": ["desktop/**/*", "package.json"], "win": {"target": [{"target": "nsis", "arch": ["x64"]}]}, "nsis": {"oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "createStartMenuShortcut": true, "shortcutName": "SIB Gestion"}}
+}
