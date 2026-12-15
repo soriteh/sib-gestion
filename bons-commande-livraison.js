@@ -159,10 +159,14 @@
   @page sibA4{size:A4 portrait;margin:12mm}
   @media print{
     @page{size:A4 portrait;margin:12mm}
-    html,body{width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important;background-image:none!important;color:#111!important}
+    html,body{width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important;background-image:none!important;color:#111!important;color-scheme:light!important}
+    body::before,body::after{display:none!important;content:none!important;background:none!important}
     body> *:not(#sibDocPrint){display:none!important}
     body *{visibility:hidden!important}
     #sibDocPrint,#sibDocPrint *{visibility:visible!important}
+    #sibDocPrint,#sibDocPrint *{color:#111!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;text-shadow:none!important;color-scheme:light!important}
+    #sibDocPrint table,#sibDocPrint tr,#sibDocPrint td{background:#fff!important}
+    #sibDocPrint th{background:#f2f5fa!important}
     #sibDocPrint{
       display:block!important;position:absolute!important;left:0!important;top:0!important;
       box-sizing:border-box!important;width:100%!important;max-width:none!important;min-width:0!important;
