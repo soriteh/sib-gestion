@@ -380,8 +380,18 @@
     }).join("");
     var node = $("sib-purchase-print");
     if (!node) { node = document.createElement("div"); node.id = "sib-purchase-print"; document.body.appendChild(node); }
-    node.innerHTML = '<div class="head"><img src="./assets/sib-logo-complet.webp" alt="Logo officiel Soritech Innov Business" style="display:block;width:62mm;max-height:34mm;object-fit:contain;margin:0 0 4mm"><b>SORITECH INNOV BUSINESS</b><br><span>INNOVER • CONNECTER • DÉVELOPPER</span><br><small>Kipé, Ratoma · Conakry, Guinée<br>Tél. : +224 624 89 52 98 / +224 613 14 89 64<br>E-mail : sib.innovbuss@gmail.com</small></div><h1>' + esc(title) + '</h1><p><b>Référence :</b> ' + esc(ref) + ' <span style="float:right"><b>Date :</b> ' + dateLabel(date) + '</span></p><p><b>Fournisseur :</b> ' + esc(party) + '</p><table><thead><tr><th>N°</th><th>Désignation</th><th>Quantité</th><th>Prix unitaire</th><th>Total</th></tr></thead><tbody>' + rows + '</tbody></table><h2 class="sum">TOTAL : ' + money(amount) + '</h2>' + (notes ? '<p><b>Observations :</b><br>' + esc(notes) + '</p>' : '') + '<div class="sign">Établi par SIB<br><br><br>Signature et cachet</div>';
-    window.print();
+    node.innerHTML = '<div class="head"><img class="sib-purchase-print-logo" alt="Logo officiel Soritech Innov Business" style="display:block;width:62mm;max-width:62mm;height:auto;max-height:34mm;object-fit:contain;margin:0 0 4mm"></div><b>SORITECH INNOV BUSINESS</b><br><span>INNOVER • CONNECTER • DÉVELOPPER</span><br><small>Kipé, Ratoma · Conakry, Guinée<br>Tél. : +224 624 89 52 98 / +224 613 14 89 64<br>E-mail : sib.innovbuss@gmail.com</small><h1>' + esc(title) + '</h1><p><b>Référence :</b> ' + esc(ref) + ' <span style="float:right"><b>Date :</b> ' + dateLabel(date) + '</span></p><p><b>Fournisseur :</b> ' + esc(party) + '</p><table><thead><tr><th>N°</th><th>Désignation</th><th>Quantité</th><th>Prix unitaire</th><th>Total</th></tr></thead><tbody>' + rows + '</tbody></table><h2 class="sum">TOTAL : ' + money(amount) + '</h2>' + (notes ? '<p><b>Observations :</b><br>' + esc(notes) + '</p>' : '') + '<div class="sign">Établi par SIB<br><br><br>Signature et cachet</div>';
+    var logo = node.querySelector(".sib-purchase-print-logo");
+    if (logo) {
+      logo.src = new URL("./assets/sib-logo-complet.webp", document.baseURI).href;
+      logo.loading = "eager";
+      var launch = function () { window.print(); };
+      if (logo.complete && logo.naturalWidth > 0) launch();
+      else {
+        logo.addEventListener("load", launch, {once:true});
+        logo.addEventListener("error", launch, {once:true});
+      }
+    } else window.print();
   };
   var style = document.createElement("style");
   style.textContent =
