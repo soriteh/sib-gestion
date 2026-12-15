@@ -11,7 +11,7 @@
   "theme_color": "#0057b9",
   "icons": [
     {
-      "src": "./icons/sib-icon.svg",
+      "src": "./assets/sib-mark.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
