@@ -159,7 +159,8 @@
   @page sibA4{size:A4 portrait;margin:12mm}
   @media print{
     @page{size:A4 portrait;margin:12mm}
-    html,body{width:100%!important;min-width:0!important;height:auto!important;margin:0!important;padding:0!important;overflow:visible!important}
+    html,body{width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important;background-image:none!important;color:#111!important}
+    body> *:not(#sibDocPrint){display:none!important}
     body *{visibility:hidden!important}
     #sibDocPrint,#sibDocPrint *{visibility:visible!important}
     #sibDocPrint{
