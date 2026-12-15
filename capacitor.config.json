@@ -1,0 +1,7 @@
+{
+  "appId": "com.soritech.sibgestion",
+  "appName": "SIB Gestion",
+  "webDir": "www",
+  "server": {"url": "https://sib-gestion.vercel.app/", "cleartext": false, "androidScheme": "https"},
+  "android": {"allowMixedContent": false, "webContentsDebuggingEnabled": false}
+}
