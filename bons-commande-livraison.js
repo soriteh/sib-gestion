@@ -148,6 +148,8 @@
     #blEditor .sib-lines-table{min-width:680px}
     .sib-bl-detail .sib-lines-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
   }@media(max-width:760px){.sib-bl-stats{grid-template-columns:1fr}.sib-bl-detail-meta{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.sib-bl-detail-meta{grid-template-columns:1fr}.sib-bl-detail-head{align-items:flex-start;flex-direction:column}}
+  /* Le document PDF reste masqué dans l’interface et n’apparaît qu’à l’impression. */
+  #sibDocPrint{display:none!important}
   @page sibA4{size:A4 portrait;margin:12mm}
   @media print{
     @page{size:A4 portrait;margin:12mm}
