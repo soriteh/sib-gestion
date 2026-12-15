@@ -3,6 +3,7 @@ name: Build SIB Gestion installers
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     tags: ["desktop-v*", "mobile-v*"]
 
 permissions:
