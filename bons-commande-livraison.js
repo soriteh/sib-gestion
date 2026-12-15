@@ -30,7 +30,46 @@
   ensureSection("bc");ensureSection("bl");
   const style=document.createElement("style");style.textContent=`
   #bc,#bl{max-width:1250px;margin:auto}#bc .doc-head,#bl .doc-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}#bc .doc-head p,#bl .doc-head p{margin:4px 0;color:var(--mu)}.sib-lines-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}.sib-lines-scroll{overflow-x:auto}.sib-lines-table{width:100%;min-width:650px;border-collapse:collapse}.sib-lines-table th,.sib-lines-table td{padding:8px;border-bottom:1px solid var(--ln);text-align:left}.sib-lines-table input{width:100%;min-width:90px;padding:9px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--tx)}.sib-lines-table .line-name{min-width:200px}.sib-lines-table .line-total{white-space:nowrap;font-weight:600}.sib-lines-table tfoot th{border-top:2px solid var(--ln);font-weight:700}.sib-doc-tools{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.sib-doc-tools input,.sib-doc-tools select{flex:1;min-width:180px}.sib-doc-form{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:18px;margin:14px 0}.sib-doc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.sib-doc-grid .wide{grid-column:1/-1}.sib-doc-grid textarea{width:100%;min-height:125px;padding:10px;border:1px solid var(--ln);border-radius:9px;background:var(--bg);color:var(--tx);font:inherit}.sib-doc-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.sib-doc-card{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px;margin:10px 0;background:var(--sf);border:1px solid var(--ln);border-radius:12px}.sib-doc-card p{margin:4px 0;color:var(--mu)}.sib-doc-card .actions{display:flex;gap:7px;flex-wrap:wrap}.sib-doc-empty{text-align:center;padding:30px;color:var(--mu)}@media(max-width:650px){.sib-doc-grid{grid-template-columns:1fr}.sib-doc-grid .wide{grid-column:auto}}
-  @page sibA4{size:A4 portrait;margin:12mm}@media print{@page{size:A4 portrait;margin:12mm}html,body{width:100%!important;height:auto!important;margin:0!important;padding:0!important;overflow:visible!important}body *{visibility:hidden!important}#sibDocPrint,#sibDocPrint *{visibility:visible!important}#sibDocPrint{display:block!important;position:static!important;inset:auto!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important;transform:none!important;color:#111!important;background:#fff!important;font:10pt/1.4 Arial,sans-serif!important}#sibDocPrint .head{display:flex;align-items:center;justify-content:flex-start;gap:14px;width:100%;box-sizing:border-box;border-bottom:3px solid #0057B9;padding:0 0 10px;margin:0 0 18px;break-inside:avoid}#sibDocPrint .sib-official-print-logo{display:block;width:auto;max-width:180px;height:auto;max-height:68px;object-fit:contain}#sibDocPrint .sib-print-company{line-height:1.45}#sibDocPrint .sib-print-company b{font-size:12pt;color:#071A36}#sibDocPrint .sib-print-company span{font-size:8.5pt;color:#0057B9}#sibDocPrint .sib-print-company small{font-size:8pt;color:#333}#sibDocPrint h1{text-align:center;font-size:18pt;margin:20px 0 18px;color:#071A36}#sibDocPrint p{margin:8px 0;overflow-wrap:anywhere}#sibDocPrint p span[style*="float:right"]{float:none!important;display:inline-block;margin-left:24px}#sibDocPrint table{display:table!important;width:100%!important;max-width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;margin:16px 0!important;font-size:9pt!important}#sibDocPrint th,#sibDocPrint td{box-sizing:border-box;border:1px solid #bbb!important;padding:7px 6px!important;text-align:left;white-space:normal!important;overflow-wrap:anywhere!important}#sibDocPrint th:nth-child(1),#sibDocPrint td:nth-child(1){width:7%}#sibDocPrint th:nth-child(2),#sibDocPrint td:nth-child(2){width:37%}#sibDocPrint th:nth-child(3),#sibDocPrint td:nth-child(3){width:10%}#sibDocPrint th:nth-child(4),#sibDocPrint td:nth-child(4){width:23%}#sibDocPrint th:nth-child(5),#sibDocPrint td:nth-child(5){width:23%}#sibDocPrint .sum{text-align:right;font-weight:bold;font-size:12pt;margin-top:14px}#sibDocPrint .sign{display:flex;justify-content:space-between;gap:24px;margin-top:48px;break-inside:avoid}#sibDocPrint .sign>div{width:50%}#sibDocPrint .foot{margin-top:22px;padding-top:8px;border-top:1px solid #bbb;text-align:center;font-size:8pt}#sibDocPrint h1,#sibDocPrint h2,#sibDocPrint h3,#sibDocPrint h4{font-weight:800!important}#sibDocPrint.sib-order-a4{page:sibA4}}
+  @page sibA4{size:A4 portrait;margin:12mm}
+  @media print{
+    @page{size:A4 portrait;margin:12mm}
+    html,body{width:100%!important;min-width:0!important;height:auto!important;margin:0!important;padding:0!important;overflow:visible!important}
+    body *{visibility:hidden!important}
+    #sibDocPrint,#sibDocPrint *{visibility:visible!important}
+    #sibDocPrint{
+      display:block!important;position:absolute!important;left:0!important;top:0!important;
+      box-sizing:border-box!important;width:100%!important;max-width:none!important;min-width:0!important;
+      margin:0!important;padding:0!important;overflow:visible!important;transform:none!important;
+      color:#111!important;background:#fff!important;font:10pt/1.4 Arial,sans-serif!important;
+      -webkit-print-color-adjust:exact;print-color-adjust:exact
+    }
+    #sibDocPrint .head{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:14px!important;width:100%!important;box-sizing:border-box!important;border-bottom:3px solid #0057B9!important;padding:0 0 10px!important;margin:0 0 18px!important;break-inside:avoid}
+    #sibDocPrint .sib-official-print-logo{display:block!important;width:auto!important;max-width:180px!important;height:auto!important;max-height:68px!important;object-fit:contain!important;flex:0 0 auto!important}
+    #sibDocPrint .sib-print-company{line-height:1.45!important;min-width:0!important}
+    #sibDocPrint .sib-print-company b{font-size:12pt!important;color:#071A36!important}
+    #sibDocPrint .sib-print-company span{font-size:8.5pt!important;color:#0057B9!important}
+    #sibDocPrint .sib-print-company small{font-size:8pt!important;color:#333!important}
+    #sibDocPrint h1{text-align:center!important;font-size:18pt!important;margin:20px 0 18px!important;color:#071A36!important;white-space:normal!important}
+    #sibDocPrint p{display:block!important;width:100%!important;margin:8px 0!important;overflow-wrap:anywhere!important}
+    #sibDocPrint p span[style*="float:right"]{float:right!important;display:inline-block!important;margin-left:12px!important}
+    #sibDocPrint table{display:table!important;width:100%!important;min-width:100%!important;max-width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;margin:16px 0!important;font-size:9pt!important}
+    #sibDocPrint thead{display:table-header-group!important}
+    #sibDocPrint tbody{display:table-row-group!important}
+    #sibDocPrint tr{break-inside:avoid!important}
+    #sibDocPrint th,#sibDocPrint td{display:table-cell!important;box-sizing:border-box!important;border:1px solid #bbb!important;padding:8px 7px!important;text-align:left!important;white-space:normal!important;word-break:normal!important;overflow-wrap:break-word!important;hyphens:none!important;vertical-align:middle!important}
+    #sibDocPrint th{font-size:8pt!important;line-height:1.2!important;font-weight:700!important;background:#f2f5fa!important}
+    #sibDocPrint th:nth-child(1),#sibDocPrint td:nth-child(1){width:7%!important;text-align:center!important}
+    #sibDocPrint th:nth-child(2),#sibDocPrint td:nth-child(2){width:43%!important}
+    #sibDocPrint th:nth-child(3),#sibDocPrint td:nth-child(3){width:10%!important;text-align:center!important}
+    #sibDocPrint th:nth-child(4),#sibDocPrint td:nth-child(4){width:20%!important}
+    #sibDocPrint th:nth-child(5),#sibDocPrint td:nth-child(5){width:20%!important}
+    #sibDocPrint .sum{text-align:right!important;font-weight:bold!important;font-size:12pt!important;margin-top:14px!important;white-space:normal!important}
+    #sibDocPrint .sign{display:flex!important;justify-content:space-between!important;gap:24px!important;margin-top:48px!important;break-inside:avoid!important}
+    #sibDocPrint .sign>div{width:50%!important;min-width:0!important}
+    #sibDocPrint .foot{margin-top:22px!important;padding-top:8px!important;border-top:1px solid #bbb!important;text-align:center!important;font-size:8pt!important}
+    #sibDocPrint h1,#sibDocPrint h2,#sibDocPrint h3,#sibDocPrint h4{font-weight:800!important}
+    #sibDocPrint.sib-order-a4,#sibDocPrint.sib-delivery-a4{page:sibA4!important}
+  }
   `;document.head.appendChild(style);
   renderOrders();renderDeliveries();
   const old=window.nav;if(!window.__sibOrdersNavWrapped&&typeof old==="function"){window.__sibOrdersNavWrapped=true;window.nav=function(v){old(v);if(v==="bc")renderOrders();if(v==="bl")renderDeliveries();};}
