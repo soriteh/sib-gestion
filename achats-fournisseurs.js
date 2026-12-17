@@ -129,14 +129,14 @@
     }).join("");
     var orderRows = orders().slice().reverse().map(function (o, i) {
       var st = orderStatus(o);
-      return '<tr><td>' + (orders().length - i) + '</td><td><b>' + esc(o.ref) + '</b></td><td>' + esc(o.supplierName) + '</td><td>' + dateLabel(o.date) + '</td><td>' + dateLabel(o.expectedDate) + '</td><td class="r">' + money(total(o.lines)) + '</td><td>' + statusBadge(st) + '</td><td class="sib-purchase-actions"><button class="s" data-sp-receive="' + esc(o.id) + '">Réceptionner</button> <button class="s" data-sp-invoice-from-order="' + esc(o.id) + '">Facture</button> <button class="s" data-sp-print-order="' + esc(o.id) + '">PDF</button></td></tr>';
+      return '<tr><td>' + (orders().length - i) + '</td><td><b>' + esc(o.ref) + '</b></td><td>' + esc(o.supplierName) + '</td><td>' + dateLabel(o.date) + '</td><td>' + dateLabel(o.expectedDate) + '</td><td class="r">' + money(total(o.lines)) + '</td><td>' + statusBadge(st) + '</td><td class="sib-purchase-actions"><button class="s" data-sp-receive="' + esc(o.id) + '">Réceptionner</button> <button class="s" data-sp-invoice-from-order="' + esc(o.id) + '">Facture</button> <button type="button" class="s" data-sp-print-order="' + esc(o.id) + '">PDF</button></td></tr>';
     }).join("");
     var receiptRows = receipts().slice().reverse().map(function (r, i) {
-      return '<tr><td>' + (receipts().length - i) + '</td><td><b>' + esc(r.ref) + '</b></td><td>' + esc(r.supplierName) + '</td><td>' + esc(r.orderRef || "Sans commande") + '</td><td>' + dateLabel(r.date) + '</td><td>' + (r.lines || []).map(function (l) { return esc(l.name) + " × " + esc(l.qty); }).join("<br>") + '</td><td class="sib-purchase-actions"><button class="s" data-sp-print-receipt="' + esc(r.id) + '">PDF</button></td></tr>';
+      return '<tr><td>' + (receipts().length - i) + '</td><td><b>' + esc(r.ref) + '</b></td><td>' + esc(r.supplierName) + '</td><td>' + esc(r.orderRef || "Sans commande") + '</td><td>' + dateLabel(r.date) + '</td><td>' + (r.lines || []).map(function (l) { return esc(l.name) + " × " + esc(l.qty); }).join("<br>") + '</td><td class="sib-purchase-actions"><button type="button" class="s" data-sp-print-receipt="' + esc(r.id) + '">PDF</button></td></tr>';
     }).join("");
     var invoiceRows = invoices().slice().reverse().map(function (inv, i) {
       var due = invoiceDue(inv), st = due <= 0 ? "Payée" : (inv.dueDate && inv.dueDate < today() ? "En retard" : "À payer");
-      return '<tr><td>' + (invoices().length - i) + '</td><td><b>' + esc(inv.ref) + '</b></td><td>' + esc(inv.supplierName) + '</td><td>' + dateLabel(inv.date) + '</td><td>' + dateLabel(inv.dueDate) + '</td><td class="r">' + money(inv.amount) + '</td><td class="r">' + money(invoicePaid(inv)) + '</td><td class="r"><b>' + money(due) + '</b></td><td>' + statusBadge(st) + '</td><td class="sib-purchase-actions">' + (due > 0 ? '<button class="s" data-sp-pay="' + esc(inv.id) + '">Régler</button>' : '') + ' <button class="s" data-sp-print-invoice="' + esc(inv.id) + '">PDF</button></td></tr>';
+      return '<tr><td>' + (invoices().length - i) + '</td><td><b>' + esc(inv.ref) + '</b></td><td>' + esc(inv.supplierName) + '</td><td>' + dateLabel(inv.date) + '</td><td>' + dateLabel(inv.dueDate) + '</td><td class="r">' + money(inv.amount) + '</td><td class="r">' + money(invoicePaid(inv)) + '</td><td class="r"><b>' + money(due) + '</b></td><td>' + statusBadge(st) + '</td><td class="sib-purchase-actions">' + (due > 0 ? '<button class="s" data-sp-pay="' + esc(inv.id) + '">Régler</button>' : '') + ' <button type="button" class="s" data-sp-print-invoice="' + esc(inv.id) + '">PDF</button></td></tr>';
     }).join("");
     var unpaid = invoices().reduce(function (a, inv) { return a + invoiceDue(inv); }, 0);
     var overdue = invoices().filter(function (inv) { return invoiceDue(inv) > 0 && inv.dueDate && inv.dueDate < today(); }).reduce(function (a, inv) { return a + invoiceDue(inv); }, 0);
@@ -297,16 +297,25 @@
       b.onclick = function () { openPaymentForm(b.dataset.spPay); };
     });
     r.querySelectorAll("[data-sp-print-order]").forEach(function (b) {
-      b.onclick = function () { var o = orders().find(function (x) { return String(x.id) === String(b.dataset.spPrintOrder); }); if (o) printDocument("Commande fournisseur", o.ref, o.supplierName, o.date, o.lines, total(o.lines), o.notes); };
+      b.onclick = function (event) {
+        if (event) { event.preventDefault(); event.stopImmediatePropagation(); }
+        var o = orders().find(function (x) { return String(x.id) === String(b.dataset.spPrintOrder); });
+        if (o) printDocument("Commande fournisseur", o.ref, o.supplierName, o.date, o.lines, total(o.lines), o.notes);
+      };
     });
     r.querySelectorAll("[data-sp-print-receipt]").forEach(function (b) {
-      b.onclick = function () {
+      b.onclick = function (event) {
+        if (event) { event.preventDefault(); event.stopImmediatePropagation(); }
         var x = receipts().find(function (z) { return String(z.id) === String(b.dataset.spPrintReceipt); });
         if (x) printDocument("Bon de réception fournisseur", x.ref, x.supplierName, x.date, x.lines, total(x.lines), x.orderRef ? "Commande liée : " + x.orderRef : "");
       };
     });
     r.querySelectorAll("[data-sp-print-invoice]").forEach(function (b) {
-      b.onclick = function () { var x = invoices().find(function (z) { return String(z.id) === String(b.dataset.spPrintInvoice); }); if (x) printDocument("Facture fournisseur", x.ref, x.supplierName, x.date, [{name:"Facture fournisseur",qty:1,price:x.amount}], x.amount, "Échéance : " + (x.dueDate || "Non précisée")); };
+      b.onclick = function (event) {
+        if (event) { event.preventDefault(); event.stopImmediatePropagation(); }
+        var x = invoices().find(function (z) { return String(z.id) === String(b.dataset.spPrintInvoice); });
+        if (x) printDocument("Facture fournisseur", x.ref, x.supplierName, x.date, [{name:"Facture fournisseur",qty:1,price:x.amount}], x.amount, "Échéance : " + (x.dueDate || "Non précisée"));
+      };
     });
   };
   var openPaymentForm = function (id) {
