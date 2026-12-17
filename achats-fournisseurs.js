@@ -387,7 +387,7 @@
     var logoUrl = new URL("/assets/sib-logo-complet.webp", window.location.origin).href;
     var html = '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(title) + ' — ' + esc(ref) + '</title><style>' +
       '@page{size:A4 portrait;margin:14mm}*{box-sizing:border-box}html,body{margin:0;background:#fff;color:#111;font:10pt/1.5 Arial,sans-serif}.document{width:100%;}header{border-bottom:3px solid #0057B9;padding-bottom:10px;margin-bottom:22px;display:flex;align-items:center;gap:18px}header img{display:block;width:52mm;max-height:28mm;object-fit:contain}header .identity{font-size:10pt}header b{font-size:15pt;color:#071A36}header small{display:block;margin-top:5px;color:#333}h1{text-align:center;font-size:19pt;margin:24px 0;color:#071A36}p{margin:10px 0}.meta{display:flex;justify-content:space-between;gap:12px}table{width:100%;border-collapse:collapse;margin:18px 0}th,td{border:1px solid #aaa;padding:8px;text-align:left;vertical-align:top}th{background:#eef3f9;color:#071A36}.sum{text-align:right;margin-top:22px;font-size:15pt}.sign{margin-top:55px;text-align:right}.notes{white-space:pre-wrap}@media screen{body{padding:18mm;max-width:210mm;margin:auto;box-shadow:0 0 8px #bbb;min-height:297mm}.toolbar{position:fixed;top:12px;right:12px}.toolbar button{padding:10px 16px;background:#0057B9;color:white;border:0;border-radius:6px;cursor:pointer}}@media print{.toolbar{display:none!important}body{padding:0;box-shadow:none}}' +
-      '</style></head><body><div class="toolbar"><button onclick="window.print()">Imprimer / Enregistrer en PDF</button></div><main class="document"><header><img src="' + logoUrl + '" alt="Logo SIB"><div class="identity"><b>SORITECH INNOV BUSINESS</b><br><strong>INNOVER • CONNECTER • DÉVELOPPER</strong><small>Kipé, Ratoma · Conakry, Guinée<br>Tél. : +224 624 89 52 98 / +224 613 14 89 64<br>E-mail : sib.innovbuss@gmail.com</small></div></header><h1>' + esc(title) + '</h1><p class="meta"><span><b>Référence :</b> ' + esc(ref) + '</span><span><b>Date :</b> ' + dateLabel(date) + '</span></p><p><b>Fournisseur :</b> ' + esc(party) + '</p><table><thead><tr><th>N°</th><th>Désignation</th><th>Quantité</th><th>Prix unitaire</th><th>Total</th></tr></thead><tbody>' + rows + '</tbody></table><h2 class="sum">TOTAL : ' + money(amount) + '</h2>' + (notes ? '<p class="notes"><b>Observations :</b><br>' + esc(notes) + '</p>' : '') + '<div class="sign">Établi par SIB<br><br><br>Signature et cachet</div></main><script>window.addEventListener("load",function(){var img=document.querySelector("header img");var go=function(){setTimeout(function(){window.focus();window.print();},250);};if(!img||img.complete)go();else{img.onload=go;img.onerror=go;setTimeout(go,1800);}});<\/script></body></html>';
+      '</style></head><body><div class="toolbar"><button onclick="window.print()">Imprimer / Enregistrer en PDF</button></div><main class="document"><header><img src="' + logoUrl + '" alt="Logo SIB"><div class="identity"><b>SORITECH INNOV BUSINESS</b><br><strong>INNOVER • CONNECTER • DÉVELOPPER</strong><small>Kipé, Ratoma · Conakry, Guinée<br>Tél. : +224 624 89 52 98 / +224 613 14 89 64<br>E-mail : sib.innovbuss@gmail.com</small></div></header><h1>' + esc(title) + '</h1><p class="meta"><span><b>Référence :</b> ' + esc(ref) + '</span><span><b>Date :</b> ' + dateLabel(date) + '</span></p><p><b>Fournisseur :</b> ' + esc(party) + '</p><table><thead><tr><th>N°</th><th>Désignation</th><th>Quantité</th><th>Prix unitaire</th><th>Total</th></tr></thead><tbody>' + rows + '</tbody></table><h2 class="sum">TOTAL : ' + money(amount) + '</h2>' + (notes ? '<p class="notes"><b>Observations :</b><br>' + esc(notes) + '</p>' : '') + '<div class="sign">Établi par SIB<br><br><br>Signature et cachet</div></main></body></html>';
     printWindow.document.open();
     printWindow.document.write(html);
     printWindow.document.close();
@@ -395,17 +395,17 @@
     var launchPrint = function () {
       if (launched || printWindow.closed) return;
       launched = true;
-      try { printWindow.focus(); printWindow.print(); }
-      catch (error) { console.error("SIB: ouverture impression fournisseur impossible", error); }
+      try {
+        printWindow.focus();
+        printWindow.print();
+      } catch (error) {
+        console.error("SIB: impression fournisseur impossible", error);
+        toastMsg("Impossible d’ouvrir l’impression. Vérifiez les fenêtres contextuelles.", "wa");
+      }
     };
-    var logo = printWindow.document.querySelector("header img");
-    if (logo && !logo.complete) {
-      logo.addEventListener("load", function () { window.setTimeout(launchPrint, 180); }, { once: true });
-      logo.addEventListener("error", function () { window.setTimeout(launchPrint, 180); }, { once: true });
-    } else {
-      window.setTimeout(launchPrint, 450);
-    }
-    window.setTimeout(launchPrint, 1800);
+    // Le contenu HTML est entièrement écrit avant de lancer l'impression.
+    window.setTimeout(launchPrint, 700);
+    window.setTimeout(launchPrint, 2200);
   };
   var style = document.createElement("style");
   style.textContent =
