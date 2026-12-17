@@ -17,7 +17,7 @@
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"></noscript>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-config.js"></script>
-<script src="./supabase-client.js?v=20261129-totp-mfa-1"></script>
+<script src="./supabase-client.js?v=20261217-session-restore-retry-1"></script>
 <script>
 /* SIB startup guard: keep a JavaScript parse/runtime failure from trapping the user behind the splash screen. */
 (function () {
@@ -2965,7 +2965,28 @@ async function boot(){applyLogo();loadSibPublicBranding();
  if(window.SIBCloud?.ready){
   cloudSessionReady=false;
   try{
-   const onlineData=await Promise.race([(async()=>{const current=await window.SIBCloud.currentUser();const remote=window.SIBCloud.isAdminRole(current.membership.role)?await window.SIBCloud.loadAppState():null;let dedicatedProfile=null;try{dedicatedProfile=await window.SIBCloud.loadUserProfile()}catch(profileLoadError){console.warn("SIB: profil dédié indisponible au démarrage; utilisation du profil central en cache.",profileLoadError)}return [current,remote,dedicatedProfile]})(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Délai de connexion dépassé. Vérifiez votre connexion Internet puis réessayez.")),12000))]);const current=onlineData[0],remote=onlineData[1],dedicatedProfile=onlineData[2];
+   const restoreCloudSession=async()=>{
+    let lastError=null;
+    for(let attempt=1;attempt<=3;attempt++){
+     try{
+      const current=await window.SIBCloud.currentUser();
+      const remote=window.SIBCloud.isAdminRole(current.membership.role)?await window.SIBCloud.loadAppState():null;
+      let dedicatedProfile=null;
+      try{dedicatedProfile=await window.SIBCloud.loadUserProfile()}
+      catch(profileLoadError){console.warn("SIB: profil dédié indisponible au démarrage; utilisation du profil central en cache.",profileLoadError)}
+      return [current,remote,dedicatedProfile];
+     }catch(error){
+      lastError=error;
+      const detail=String(error?.message||error||"");
+      const transient=/PGRST00[23]|HTTP\\s*5\\d\\d|\\b50[023]\\b|failed to fetch|networkerror|fetch failed|timed out|timeout|temporarily unavailable|rate.?limit|too many requests|délai.*dépassé/i.test(detail);
+      if(!transient||attempt===3)throw error;
+      console.warn("SIB: restauration de session temporairement indisponible; nouvelle tentative",attempt,detail);
+      await new Promise(resolve=>setTimeout(resolve,attempt*1800));
+     }
+    }
+    throw lastError||new Error("Impossible de restaurer la session SIB.");
+   };
+   const onlineData=await Promise.race([restoreCloudSession(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Le service SIB met trop de temps à répondre. Votre session n'est pas supprimée : actualisez de nouveau dans quelques instants.")),35000))]);const current=onlineData[0],remote=onlineData[1],dedicatedProfile=onlineData[2];
    const currentIsAdmin=window.SIBCloud.isAdminRole(current.membership.role);
    // Supabase est l’unique source de données métier : aucune copie locale n’est chargée.
    S=currentIsAdmin&&remote?.state?repairState(remote.state):D0();
