@@ -391,6 +391,21 @@
     printWindow.document.open();
     printWindow.document.write(html);
     printWindow.document.close();
+    var launched = false;
+    var launchPrint = function () {
+      if (launched || printWindow.closed) return;
+      launched = true;
+      try { printWindow.focus(); printWindow.print(); }
+      catch (error) { console.error("SIB: ouverture impression fournisseur impossible", error); }
+    };
+    var logo = printWindow.document.querySelector("header img");
+    if (logo && !logo.complete) {
+      logo.addEventListener("load", function () { window.setTimeout(launchPrint, 180); }, { once: true });
+      logo.addEventListener("error", function () { window.setTimeout(launchPrint, 180); }, { once: true });
+    } else {
+      window.setTimeout(launchPrint, 450);
+    }
+    window.setTimeout(launchPrint, 1800);
   };
   var style = document.createElement("style");
   style.textContent =
