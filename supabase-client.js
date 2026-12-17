@@ -100,6 +100,21 @@
     scheduleSessionExpiry(policy);
   }
 
+  // Garantir l'enregistrement de la dernière activité avant une actualisation ou un changement d'onglet.
+  function persistActivityBeforeLeave() {
+    const now = Date.now();
+    const policy = readSessionPolicy();
+    if (!policy || sessionPolicyExpired(policy, now)) return;
+    policy.lastActivityAt = now;
+    lastActivityWrite = now;
+    writeSessionPolicy(policy);
+  }
+  window.addEventListener("pagehide", persistActivityBeforeLeave);
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") recordSessionActivity();
+    else persistActivityBeforeLeave();
+  });
+
   ["pointerdown", "keydown", "touchstart", "scroll"].forEach(type => {
     window.addEventListener(type, recordSessionActivity, { passive: true });
   });
