@@ -2995,7 +2995,7 @@ async function boot(){applyLogo();loadSibPublicBranding();
       lastError=error;
       const detail=String(error?.message||error||"");
       if(/AbortError|TimeoutError|dépassé 20 secondes/i.test(detail))throw error;
-      const transient=/PGRST00[23]|HTTP\\s*5\\d\\d|\\b50[023]\\b|failed to fetch|networkerror|fetch failed|timed out|timeout|temporarily unavailable|rate.?limit|too many requests|délai.*dépassé/i.test(detail);
+      const transient=/PGRST00[23]|HTTP\s*5\d\d|\b50[023]\b|failed to fetch|networkerror|fetch failed|timed out|timeout|temporarily unavailable|rate.?limit|too many requests|délai.*dépassé/i.test(detail);
       if(!transient||attempt===3)throw error;
       console.warn("SIB: restauration de session temporairement indisponible; nouvelle tentative",attempt,detail);
       await new Promise(resolve=>setTimeout(resolve,attempt*1800));
