@@ -119,9 +119,33 @@
     window.addEventListener(type, recordSessionActivity, { passive: true });
   });
 
+  // Borne les appels réseau Supabase : un appel Auth bloqué ne doit pas figer le démarrage.
+  const SIB_SUPABASE_FETCH_TIMEOUT_MS = 20000;
+  let verifiedMfaAccessToken = "";
+  function sibSupabaseFetch(input, init = {}) {
+    const controller = new AbortController();
+    const sourceSignal = init.signal || (input && input.signal) || null;
+    let abortFromSource = null;
+    if (sourceSignal) {
+      abortFromSource = () => controller.abort(sourceSignal.reason);
+      if (sourceSignal.aborted) abortFromSource();
+      else sourceSignal.addEventListener("abort", abortFromSource, { once: true });
+    }
+    const timer = window.setTimeout(() => {
+      const timeoutError = new Error("La requête Supabase a dépassé 20 secondes. Vérifiez la connexion puis réessayez.");
+      timeoutError.name = "TimeoutError";
+      controller.abort(timeoutError);
+    }, SIB_SUPABASE_FETCH_TIMEOUT_MS);
+    return window.fetch(input, { ...init, signal: controller.signal }).finally(() => {
+      window.clearTimeout(timer);
+      if (sourceSignal && abortFromSource) sourceSignal.removeEventListener("abort", abortFromSource);
+    });
+  }
+
   let client = null;
   if (ready) {
     client = window.supabase.createClient(config.url, config.publishableKey, {
+      global: { fetch: sibSupabaseFetch },
       auth: {
         persistSession: true,
         autoRefreshToken: true,
@@ -220,6 +244,7 @@
         return;
       }
       if (event === "SIGNED_OUT") {
+        verifiedMfaAccessToken = "";
         clearSessionPolicy();
         return;
       }
@@ -301,13 +326,18 @@
     });
   }
 
-  async function ensureMfaIfRequired() {
-    if (!client?.auth?.mfa?.getAuthenticatorAssuranceLevel) return;
+  async function ensureMfaIfRequired(session) {
+    const accessToken = String(session?.access_token || "");
+    if (accessToken && accessToken === verifiedMfaAccessToken) return;
+    if (!client?.auth?.mfa?.getAuthenticatorAssuranceLevel) {
+      if (accessToken) verifiedMfaAccessToken = accessToken;
+      return;
+    }
     const assurance = await client.auth.mfa.getAuthenticatorAssuranceLevel();
     if (assurance.error) throw assurance.error;
     const current = assurance.data?.currentLevel || "aal1";
     const next = assurance.data?.nextLevel || current;
-    if (next !== "aal2" || current === "aal2") return;
+    if (next !== "aal2" || current === "aal2") { if (accessToken) verifiedMfaAccessToken = accessToken; return; }
 
     const listed = await client.auth.mfa.listFactors();
     if (listed.error) throw listed.error;
@@ -331,6 +361,7 @@
     if (confirmed.data?.currentLevel !== "aal2") {
       throw new Error("La vérification à deux facteurs n’a pas atteint le niveau de sécurité attendu. Recommencez.");
     }
+    if (accessToken) verifiedMfaAccessToken = accessToken;
   }
 
   async function manageMfa() {
@@ -470,7 +501,7 @@
       clearSessionPolicy();
       throw new Error("Session absente. Connectez-vous avec votre compte SIB.");
     }
-    await ensureMfaIfRequired();
+    await ensureMfaIfRequired(data.session);
     if (!initializeSessionPolicy(data.session, false)) {
       try { await client.auth.signOut({ scope: "local" }); } catch (_) {}
       clearSessionPolicy();
@@ -512,7 +543,7 @@
     const { data, error } = await client.auth.signInWithPassword({ email, password });
     if (error) throw error;
     try {
-      await ensureMfaIfRequired();
+      await ensureMfaIfRequired(data.session);
     } catch (mfaError) {
       try { await client.auth.signOut({ scope: "local" }); } catch (_) {}
       clearSessionPolicy();
