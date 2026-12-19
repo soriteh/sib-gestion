@@ -1974,6 +1974,7 @@ input,select,textarea,button{max-width:100%}
  });
 })();
 </script>
+<script src="./services/number-to-words.js"></script>
 <script>
 const SV0=[["Saisie de texte (page)",500],["Impression noir (page)",300],["Impression couleur (page)",1000],["Scannage simple",1000],["Scannage + envoi",2000],["Flocage de maillot",50000],["Décoration de t-shirt",30000],["Confection de cachet",50000],["Plastification",3000],["Reliure",10000],["Cartes de visite (lot)",100000],["Installation caméra de surveillance",500000],["Déploiement wifi zone",2000000],["Création de site web",3000000],];
 const AC=["Caisse","Banque","Mobile Money"],K="sib-gestion-v1";
@@ -2005,28 +2006,7 @@ S=repairState(S);
 
 const $=i=>document.getElementById(i),fm=n=>Math.round(n).toLocaleString("fr-FR").replace(/\u202f/g," ")+" "+((S.set&&S.set.sym)||"GNF");
 
-function montantEnLettres(value){
- let n=Math.round(Math.abs(Number(value)||0));
- if(n===0)return "zéro";
- const u=["","un","deux","trois","quatre","cinq","six","sept","huit","neuf","dix","onze","douze","treize","quatorze","quinze","seize","dix-sept","dix-huit","dix-neuf"];
- function under100(x){
-  if(x<20)return u[x];
-  if(x<70){const d=Math.floor(x/10),r=x%10;return ["","","vingt","trente","quarante","cinquante","soixante"][d]+(r===0?"":r===1?" et un":"-"+u[r]);}
-  if(x<80)return x===71?"soixante et onze":"soixante-"+u[10+x-70];
-  if(x===80)return "quatre-vingts";
-  return "quatre-vingt-"+u[x-80];
- }
- function under1000(x){
-  if(x<100)return under100(x);
-  const h=Math.floor(x/100),r=x%100;
-  return (h===1?"cent":u[h]+" cent")+(r===0&&h>1?"s":r?" "+under100(r):"");
- }
- const groups=[];
- const scales=["","mille","million","milliard","billion","billiard"];
- let g=0;
- while(n>0&&g<scales.length){const part=n%1000;if(part){let w=under1000(part);if(g===1)w=part===1?"mille":w+" mille";else if(g>1)w+=" "+scales[g]+(part>1?"s":"");groups.unshift(w);}n=Math.floor(n/1000);g++;}
- return groups.join(" ").replace(/\s+/g," ").trim();
-}
+
 function montantEnLettresAvecDevise(value){
  const devise="Francs Guinéens";
  return (Number(value)<0?"moins ":"")+montantEnLettres(value)+" "+devise;
