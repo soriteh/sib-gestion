@@ -2346,16 +2346,33 @@ if($("add"))$("add").onclick=()=>{const q=+($("qt")?.value||0),p=+($("pu")?.valu
 if($("ok"))$("ok").onclick=()=>{if(!cart.length)return toast("Aucun service ajouté");const pm=$("pm"),cl=$("cl");if(!pm||!cl)return toast("Le formulaire d’encaissement est incomplet. Rechargez la page.");const no=num("REC"),m=cart.reduce((s,l)=>s+l.q*l.p,0),a=pm.value,c=cl.value.trim()||"Client comptant",client=sibFindSaleClient();add({t:"recette",no,m,a,lines:cart,c,clientId:client?client.id:null});showReceipt(S.e[S.e.length-1]);cart=[];drawCart();cl.value="";if(saleClientId)saleClientId.value="";toast("Encaissement enregistré")};
  function sibPrintWatermark(){const logo=SIB_PRINT_LOGO_DATA;return '<div class="sib-print-watermark" aria-hidden="true"><img src="'+esc(logo)+'" alt=""></div>'}
 const sibPrintWatermarkCss='.sib-print-watermark{position:fixed;z-index:0;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;overflow:hidden}.sib-print-watermark img{display:block;width:min(118mm,72vw,72vh);height:min(118mm,72vw,72vh);max-width:72%;max-height:72%;object-fit:contain;opacity:.055;filter:grayscale(1)}.sib-print-watermark span{font:bold clamp(34pt,18vw,150pt)/1 Arial,sans-serif;letter-spacing:.06em;color:rgba(0,87,185,.045)}body.sib-print-thermal .sib-print-watermark img{width:min(30mm,52vw,52vh);height:min(30mm,52vw,52vh);max-width:52%;max-height:52%;opacity:.04}body>*:not(.sib-print-watermark){position:relative;z-index:1}@media print{.sib-print-watermark{-webkit-print-color-adjust:exact;print-color-adjust:exact}.sib-print-watermark img{max-width:68vw;max-height:68vh}}@media print and (orientation:portrait){.sib-print-watermark img{width:min(108mm,68vw,68vh);height:min(108mm,68vw,68vh)}}@media print and (orientation:landscape){.sib-print-watermark img{width:min(118mm,58vw,68vh);height:min(118mm,58vw,68vh)}}';
-function sibAskPrintStamp(){return window.confirm("Souhaitez-vous ajouter le cachet officiel SORITECH INNOV BUSINESS sur ce document ?\n\nOK : avec cachet\nAnnuler : sans cachet");}
+function sibAskPrintStamp(){
+ return new Promise(resolve=>{
+  if(!document.getElementById("sib-stamp-style")){
+   const st=document.createElement("style");st.id="sib-stamp-style";
+   st.textContent="#sib-stamp-modal{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:18px;background:rgba(7,26,54,.64);backdrop-filter:blur(7px)}#sib-stamp-modal .card{position:relative;width:min(100%,460px);overflow:hidden;border:1px solid rgba(0,87,185,.18);border-radius:20px;background:var(--card,#fff);color:var(--text,#071A36);box-shadow:0 28px 90px rgba(3,13,31,.32);animation:sibStampIn .2s ease}#sib-stamp-modal .bar{height:5px;background:linear-gradient(90deg,#0057B9 0 62%,#FF7800 62%)}#sib-stamp-modal .inner{padding:28px 30px 24px}#sib-stamp-modal .head{display:flex;align-items:center;gap:14px;margin-bottom:18px}#sib-stamp-modal .seal{display:grid;place-items:center;width:52px;height:52px;flex:0 0 52px;border-radius:15px;background:rgba(0,87,185,.09);color:#0057B9}#sib-stamp-modal .seal svg{width:28px;height:28px}#sib-stamp-modal h2{margin:0;font-size:20px;line-height:1.25;font-weight:800;color:inherit}#sib-stamp-modal .brand{margin:5px 0 0;color:var(--muted,#64748b);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}#sib-stamp-modal .copy{margin:0 0 18px;color:var(--muted,#526176);font-size:14px;line-height:1.65}#sib-stamp-modal .hint{margin:0 0 22px;padding:12px;border:1px solid rgba(0,87,185,.12);border-radius:11px;background:rgba(0,87,185,.045);color:var(--muted,#526176);font-size:12px;line-height:1.5}#sib-stamp-modal .actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}#sib-stamp-modal button{min-height:44px;padding:0 16px;border:1px solid transparent;border-radius:10px;font:700 13px Arial,sans-serif;cursor:pointer}#sib-stamp-modal button:focus-visible{outline:3px solid rgba(255,120,0,.55);outline-offset:3px}#sib-stamp-modal .skip{border-color:var(--border,#d7dfeb);background:transparent;color:var(--text,#071A36)}#sib-stamp-modal .yes{background:#0057B9;color:#fff;box-shadow:0 7px 16px rgba(0,87,185,.2)}#sib-stamp-modal .close{position:absolute;top:12px;right:12px;width:34px;min-height:34px;padding:0;border:0;background:transparent;color:var(--muted,#64748b);font-size:22px}@keyframes sibStampIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}@media(max-width:520px){#sib-stamp-modal .inner{padding:24px 19px 19px}#sib-stamp-modal .actions{flex-direction:column-reverse}#sib-stamp-modal .actions button{width:100%}}@media(prefers-reduced-motion:reduce){#sib-stamp-modal .card{animation:none}}";
+   document.head.appendChild(st);
+  }
+  const overlay=document.createElement("div");overlay.id="sib-stamp-modal";const card=document.createElement("section");card.className="card";card.setAttribute("role","dialog");card.setAttribute("aria-modal","true");card.setAttribute("aria-labelledby","sib-stamp-title");card.setAttribute("aria-describedby","sib-stamp-copy");
+  const bar=document.createElement("div");bar.className="bar";const inner=document.createElement("div");inner.className="inner";const close=document.createElement("button");close.type="button";close.className="close";close.setAttribute("aria-label","Continuer sans cachet");close.textContent="×";
+  const head=document.createElement("div");head.className="head";const seal=document.createElement("div");seal.className="seal";seal.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 14.4 5.4 17.8 5.1 18.9 8.3 21.8 10.1 20.6 13.3 21.4 16.6 18.3 18.1 16.5 21 13.2 20.4 10.1 21.8 7.9 19.1 4.6 18.2 4.5 14.8 2.4 12.2 4.1 9.3 4.1 5.9 7.4 5.1 9.7 2.7 12 3Z"/><path d="m8.5 12.2 2.2 2.2 4.8-5"/></svg>';
+  const labels=document.createElement("div");const title=document.createElement("h2");title.id="sib-stamp-title";title.textContent="Cachet officiel";const brand=document.createElement("p");brand.className="brand";brand.textContent="Soritech Innov Business";labels.append(title,brand);head.append(seal,labels);
+  const copy=document.createElement("p");copy.className="copy";copy.id="sib-stamp-copy";copy.textContent="Souhaitez-vous apposer le cachet officiel SORITECH INNOV BUSINESS sur ce document ?";const hint=document.createElement("div");hint.className="hint";hint.textContent="Le logo et le filigrane du document restent inchangés, avec ou sans cachet.";
+  const actions=document.createElement("div");actions.className="actions";const skip=document.createElement("button");skip.type="button";skip.className="skip";skip.textContent="Continuer sans cachet";const yes=document.createElement("button");yes.type="button";yes.className="yes";yes.textContent="Ajouter le cachet";actions.append(skip,yes);
+  inner.append(head,copy,hint,actions);card.append(bar,close,inner);overlay.append(card);document.body.append(overlay);
+  let done=false;const finish=value=>{if(done)return;done=true;document.removeEventListener("keydown",onKey);overlay.remove();resolve(value)};const onKey=e=>{if(e.key==="Escape"){e.preventDefault();finish(false)}};
+  skip.addEventListener("click",()=>finish(false));close.addEventListener("click",()=>finish(false));yes.addEventListener("click",()=>finish(true));overlay.addEventListener("click",e=>{if(e.target===overlay)finish(false)});document.addEventListener("keydown",onKey);requestAnimationFrame(()=>yes.focus());
+ });
+}
 function sibPrintStampMarkup(enabled,size){if(!enabled)return "";const width=size||"30mm",stampUrl=new URL("/assets/sib-cachet.svg",window.location.origin).href;return '<div class="sib-official-stamp" aria-label="Cachet officiel SIB"><img src="'+stampUrl+'" alt="Cachet Soritech Innov Business" style="width:'+width+';height:'+width+';object-fit:contain"></div>';}
 const sibPrintStampCss='.sib-official-stamp{display:flex;justify-content:flex-end;align-items:center;width:100%;height:auto;min-height:32mm;margin:7mm 0 0;padding-right:3mm;break-inside:avoid;page-break-inside:avoid}.sib-official-stamp img{display:block;max-width:100%;max-height:32mm;opacity:.92;-webkit-print-color-adjust:exact;print-color-adjust:exact}@media print{.sib-official-stamp{break-inside:avoid;page-break-inside:avoid}}';
-function printSibDocument(source,kind,documentTitle){
+async function printSibDocument(source,kind,documentTitle){
  const node=typeof source==="string"?$(source):source;
  if(!node)return toast("Aucun contenu à imprimer : ouvrez d’abord la pièce concernée.","er");
  const w=window.open("","_blank","width=900,height=700");
  if(!w)return toast("Autorisez les fenêtres contextuelles pour afficher l’aperçu avant impression.","wa");
  const isReceipt=kind==="receipt",isThermal=kind==="thermal";
- const stampEnabled=sibAskPrintStamp();
+ const stampEnabled=await sibAskPrintStamp();
  let content=node.innerHTML;
  const printBranding=document.createElement("div");printBranding.innerHTML=content;printBranding.querySelectorAll(".sib-doc-head img").forEach(img=>{img.src=SIB_PRINT_LOGO_DATA;img.alt="";img.removeAttribute("srcset");});content=printBranding.innerHTML;
  if(isThermal){
@@ -2371,7 +2388,7 @@ function printSibDocument(source,kind,documentTitle){
  w.document.close();
  return w;
 }
-function printSibDocumentA4(source){
+async function printSibDocumentA4(source){
  const node=typeof source==="string"?$(source):source;
  if(!node)return toast("Aucune facture à imprimer : ouvrez d’abord la facture.","er");
  const w=window.open("","_blank","width=1100,height=800");
@@ -2387,12 +2404,12 @@ function printSibDocumentA4(source){
  w.addEventListener("load",function(){setTimeout(function(){w.focus();w.print()},350)});
  w.addEventListener("afterprint",function(){setTimeout(function(){w.close()},350)});
 }
-function printFinancialList(sectionId,title){
+async function printFinancialList(sectionId,title){
  const section=$(sectionId),table=section&&section.querySelector(".box table");
  if(!table)return toast("La liste à imprimer est introuvable.","er");
- const stampEnabled=sibAskPrintStamp();
  const w=window.open("","_blank","width=1000,height=750");
  if(!w)return toast("Autorisez les fenêtres contextuelles pour imprimer la liste.","wa");
+ const stampEnabled=await sibAskPrintStamp();
  const copy=table.cloneNode(true);
  copy.querySelectorAll("button,.noprint").forEach(el=>el.remove());
  // Retire la colonne Actions même si son en-tête reste après suppression des boutons.
@@ -2409,7 +2426,7 @@ function printFinancialList(sectionId,title){
  w.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>'+title.replace(/[<>&"]/g,'')+'</title><style>'+css+sibPrintWatermarkCss+sibPrintStampCss+'</style></head><body>'+sibPrintWatermark()+heading+'<h1>'+title+'</h1><p>Imprimé le '+new Date().toLocaleString("fr-FR")+'</p>'+copy.outerHTML+(stampEnabled?sibPrintStampMarkup(true,"26mm"):"")+'<script>window.addEventListener("load",function(){setTimeout(function(){window.focus();window.print()},300)});window.addEventListener("afterprint",function(){setTimeout(function(){window.close()},300)});<\/script></body></html>');
  w.document.close();
 }
-function shareDocumentWhatsApp(kind,id,button){
+async function shareDocumentWhatsApp(kind,id,button){
  const isQuote=kind==="dev";
  const doc=(isQuote?S.dv:S.fa).find(x=>String(x.id)===String(id));
  if(!doc)return toast("Document introuvable. Ouvrez-le à nouveau avant de le partager.","er");
@@ -2427,7 +2444,7 @@ function shareDocumentWhatsApp(kind,id,button){
  const waWindow=window.open("about:blank","_blank");
  if(!waWindow)return toast("Autorisez les fenêtres contextuelles pour préparer le PDF et ouvrir WhatsApp.","wa");
  let printWindow=null;
- try{printWindow=printSibDocument(panel,undefined,fileTitle);}
+ try{printWindow=await printSibDocument(panel,undefined,fileTitle);}
  catch(error){try{waWindow.close()}catch(_){};console.error("Préparation PDF WhatsApp:",error);return toast("Impossible de préparer le PDF. Réessayez depuis l’aperçu du document.","er");}
  if(!printWindow){try{waWindow.close()}catch(_){};return}
  const waUrl="https://wa.me/"+phone+"?text="+encodeURIComponent(message);
@@ -2443,11 +2460,11 @@ function shareDocumentWhatsApp(kind,id,button){
  printWindow.addEventListener("pagehide",continueToWhatsApp,{once:true});
 }
 function printReceipt(){printSibDocument("rc","receipt")}
-function printReceiptA4(){
+async function printReceiptA4(){
  const source=$("rc");if(!source)return toast("Aucun reçu à imprimer.","er");
- const stampEnabled=sibAskPrintStamp();
  const w=window.open("","_blank","width=1100,height=800");
  if(!w)return toast("Autorisez les fenêtres contextuelles pour imprimer le reçu A4.","wa");
+ const stampEnabled=await sibAskPrintStamp();
  const copy=source.querySelector(".box")?.cloneNode(true);
  if(!copy)return toast("Contenu du reçu introuvable.","er");
  copy.querySelectorAll("button,.noprint").forEach(el=>el.remove());
@@ -2685,7 +2702,7 @@ const ACT={
  tr_att_add(){const studentId=V("tr_att_student"),sessionId=V("tr_att_session"),student=S.etudiants.find(x=>String(x.id)===String(studentId));if(!student||!sessionId)return toast("Choisissez l’apprenant et la session.");const date=V("tr_att_date")||new Date().toISOString().slice(0,10),status=V("tr_att_status")||"Présent";if(S.trainingAttendance.some(x=>String(x.studentId)===String(studentId)&&String(x.sessionId)===String(sessionId)&&x.date===date))return toast("La présence de cet apprenant est déjà enregistrée pour cette session et cette date.");S.trainingAttendance.push({id:trainingId("PRES"),studentId,sessionId,date,status});save();draw();toast("Présence enregistrée.");},
  tr_ass_add(){const studentId=V("tr_ass_student"),courseId=V("tr_ass_course"),label=V("tr_ass_label").trim(),score=Number(V("tr_ass_score")),maxScore=Number(V("tr_ass_max"));if(!studentId||!courseId||!label||!(maxScore>0)||score<0||score>maxScore)return toast("Vérifiez l’apprenant, la formation et les notes.");S.trainingAssessments.push({id:trainingId("NOTE"),studentId,courseId,label,score,maxScore,date:V("tr_ass_date")||new Date().toISOString().slice(0,10)});save();draw();toast("Évaluation enregistrée.");},
  tr_cert_add(){const studentId=V("tr_cert_student"),courseId=V("tr_cert_course"),student=S.etudiants.find(x=>String(x.id)===String(studentId)),course=S.courses.find(x=>String(x.id)===String(courseId));if(!student||!course)return toast("Choisissez un apprenant et une formation.");const notes=S.trainingAssessments.filter(x=>String(x.studentId)===String(studentId)&&String(x.courseId)===String(courseId));if(!notes.length||!notes.every(x=>Number(x.score)>=Number(x.maxScore)*0.5))return toast("Pour délivrer l’attestation, enregistrez d’abord les évaluations et vérifiez que les notes atteignent au moins 50 %.");if(S.trainingCertificates.some(x=>String(x.studentId)===String(studentId)&&String(x.courseId)===String(courseId)))return toast("Une attestation existe déjà pour cet apprenant et cette formation.");S.trainingCertificates.push({id:trainingId("CERT"),number:trainingId("SIB-CERT"),studentId,courseId,date:V("tr_cert_date")||new Date().toISOString().slice(0,10)});save();draw();toast("Attestation générée.");},
- tr_cert_print(id){const cert=S.trainingCertificates.find(x=>String(x.id)===String(id));if(!cert)return;const stampEnabled=sibAskPrintStamp();const student=S.etudiants.find(x=>String(x.id)===String(cert.studentId)),course=S.courses.find(x=>String(x.id)===String(cert.courseId));const w=window.open("","_blank");if(!w)return toast("Autorisez les fenêtres contextuelles pour imprimer l’attestation.");w.document.write('<!doctype html><html lang="fr"><meta charset="utf-8"><title>Attestation SIB</title><style>body{font-family:Arial,sans-serif;margin:0;padding:35px;color:#071A36}.cert{border:8px double #0057B9;padding:55px;text-align:center;min-height:70vh}h1{color:#0057B9;font-size:34px}h2{color:#FF7800}p{font-size:18px;line-height:1.8}.num{margin-top:45px;font-size:12px}\n</style>'+sibPrintWatermarkCss+sibPrintStampCss+'</head><body>'+sibPrintWatermark()+'<div class="cert"><h2>SORITECH INNOV BUSINESS</h2><p>INNOVER • DÉVELOPPER • CONNECTER</p><h1>ATTESTATION DE FORMATION</h1><p>Nous attestons que</p><h2>'+esc(student?.name||"Apprenant")+'</h2><p>a suivi avec succès la formation</p><h2>'+esc(course?.name||"Formation")+'</h2><p>Délivrée le '+esc(cert.date)+'</p><div class="num">Référence : '+esc(cert.number)+'</div><p>Signature et cachet du centre</p>'+(stampEnabled?sibPrintStampMarkup(true,"35mm"):"")+'</div><script>window.onload=()=>window.print()<\/script></html>');w.document.close();},
+ async tr_cert_print(id){const cert=S.trainingCertificates.find(x=>String(x.id)===String(id));if(!cert)return;const w=window.open("","_blank");if(!w)return toast("Autorisez les fenêtres contextuelles pour imprimer l’attestation.");const stampEnabled=await sibAskPrintStamp();const student=S.etudiants.find(x=>String(x.id)===String(cert.studentId)),course=S.courses.find(x=>String(x.id)===String(cert.courseId));w.document.write('<!doctype html><html lang="fr"><meta charset="utf-8"><title>Attestation SIB</title><style>body{font-family:Arial,sans-serif;margin:0;padding:35px;color:#071A36}.cert{border:8px double #0057B9;padding:55px;text-align:center;min-height:70vh}h1{color:#0057B9;font-size:34px}h2{color:#FF7800}p{font-size:18px;line-height:1.8}.num{margin-top:45px;font-size:12px}\n</style>'+sibPrintWatermarkCss+sibPrintStampCss+'</head><body>'+sibPrintWatermark()+'<div class="cert"><h2>SORITECH INNOV BUSINESS</h2><p>INNOVER • DÉVELOPPER • CONNECTER</p><h1>ATTESTATION DE FORMATION</h1><p>Nous attestons que</p><h2>'+esc(student?.name||"Apprenant")+'</h2><p>a suivi avec succès la formation</p><h2>'+esc(course?.name||"Formation")+'</h2><p>Délivrée le '+esc(cert.date)+'</p><div class="num">Référence : '+esc(cert.number)+'</div><p>Signature et cachet du centre</p>'+(stampEnabled?sibPrintStampMarkup(true,"35mm"):"")+'</div><script>window.onload=()=>window.print()<\/script></html>');w.document.close();},
  prelreset(){["prel_id","prel_libelle","prel_montant"].forEach(id=>$(id).value="");$("prel_jour").value="1";$("prel_debut").value=new Date().toISOString().slice(0,7);},
  preledit(id){const p=S.prelevements.find(x=>String(x.id)===String(id));if(!p)return;$("prel_id").value=p.id;$("prel_libelle").value=p.libelle||"";$("prel_montant").value=p.montant||"";$("prel_jour").value=p.jour||1;$("prel_debut").value=p.debut||new Date().toISOString().slice(0,7);$("prel_libelle").focus();},
  prelsave(){if(!can("banque"))return;const id=V("prel_id").trim(),libelle=V("prel_libelle").trim(),montant=+V("prel_montant"),jour=+V("prel_jour"),debut=V("prel_debut");if(!libelle||!(montant>0)||!Number.isFinite(montant)||!Number.isInteger(jour)||jour<1||jour>28||!/^[0-9]{4}-[0-9]{2}$/.test(debut))return toast("Renseignez le libellé, un montant positif, un jour entre 1 et 28 et le premier mois.");let p=id?S.prelevements.find(x=>String(x.id)===id):null;if(id&&!p)return toast("Ce prélèvement n’existe plus. Rechargez la page.");if(!p){p={id:nw(),active:true,dernierMois:""};S.prelevements.push(p);}Object.assign(p,{libelle,montant,jour,debut,active:p.active!==false});save();draw();toast("Prélèvement mensuel enregistré");},
