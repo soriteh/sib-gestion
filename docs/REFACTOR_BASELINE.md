@@ -68,3 +68,21 @@ L'extraction du premier module ne sera autorisée qu'après :
 4. tests de caractérisation couvrant son comportement actuel.
 
 L'extraction devra être progressive, garder une couche de compatibilité pour les interfaces globales, et être validée par les mêmes tests avant toute étape suivante.
+
+## Première extraction contrôlée — utilitaire de conversion en lettres
+
+La baseline initiale a été débloquée sur cette branche :
+- le test Supabase avait un harnais incomplet (objet `document` absent) ; le test utilise maintenant un stub DOM minimal ;
+- le test MFA attendait une ancienne signature sans paramètre ; ses assertions reflètent désormais `ensureMfaIfRequired(session)` et les appels avec `data.session` ;
+- le test du filigrane attendait l'ancienne source de logo ; il vérifie désormais l'usage de l'asset applicatif de confiance et l'échappement de la valeur.
+
+Les workflows de validation et de sécurité ont ensuite été exécutés sur la branche : validation fonctionnelle/statique réussie et suite sécurité réussie, y compris le scan de secrets.
+
+Premier module extrait après cette validation : `services/number-to-words.js`.
+- L'algorithme existant a été déplacé sans modification fonctionnelle.
+- L'API globale `montantEnLettres(value)` est conservée via `window.montantEnLettres`.
+- Le fichier est chargé avant le script historique qui l'utilise.
+- Le nouvel essai unitaire couvre zéro, unités, dizaines, centaines, milliers et valeur négative.
+- Aucun module métier, aucune donnée Supabase et aucune règle de calcul n'ont été modifiés.
+
+Cette extraction est une première étape isolée ; elle ne vaut pas validation de l'ensemble de la refactorisation. Les mêmes workflows doivent réussir sur le commit qui contient cette extraction avant toute extraction suivante.
