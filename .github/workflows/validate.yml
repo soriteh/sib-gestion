@@ -2,7 +2,7 @@ name: SIB Gestion validation
 
 on:
   push:
-    branches: [main, "fix/**", "audit/**"]
+    branches: [main, "fix/**", "audit/**", "refactor/**"]
   pull_request:
     branches: [main]
 
