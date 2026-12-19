@@ -44,7 +44,7 @@
     if (retry) retry.addEventListener("click", function () { window.location.reload(); });
   }
   document.addEventListener("DOMContentLoaded", function () {
-    window.setTimeout(revealStartupFailure, 18000);
+    window.setTimeout(revealStartupFailure, 26000);
   }, { once: true });
 })();
 </script>
@@ -2994,6 +2994,7 @@ async function boot(){applyLogo();loadSibPublicBranding();
      }catch(error){
       lastError=error;
       const detail=String(error?.message||error||"");
+      if(/AbortError|TimeoutError|dépassé 20 secondes/i.test(detail))throw error;
       const transient=/PGRST00[23]|HTTP\\s*5\\d\\d|\\b50[023]\\b|failed to fetch|networkerror|fetch failed|timed out|timeout|temporarily unavailable|rate.?limit|too many requests|délai.*dépassé/i.test(detail);
       if(!transient||attempt===3)throw error;
       console.warn("SIB: restauration de session temporairement indisponible; nouvelle tentative",attempt,detail);
@@ -3002,7 +3003,7 @@ async function boot(){applyLogo();loadSibPublicBranding();
     }
     throw lastError||new Error("Impossible de restaurer la session SIB.");
    };
-   const onlineData=await Promise.race([restoreCloudSession(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Le service SIB met trop de temps à répondre. Votre session n'est pas supprimée : actualisez de nouveau dans quelques instants.")),35000))]);const current=onlineData[0],remote=onlineData[1],dedicatedProfile=onlineData[2];
+   const onlineData=await Promise.race([restoreCloudSession(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Le service Supabase est trop lent pour restaurer la session. Votre session n'est pas supprimée : réessayez dans quelques instants.")),24000))]);const current=onlineData[0],remote=onlineData[1],dedicatedProfile=onlineData[2];
    const currentIsAdmin=window.SIBCloud.isAdminRole(current.membership.role);
    // Supabase est l’unique source de données métier : aucune copie locale n’est chargée.
    S=currentIsAdmin&&remote?.state?repairState(remote.state):D0();
