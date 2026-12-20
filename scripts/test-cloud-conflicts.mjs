@@ -19,5 +19,5 @@ assert.equal(isConflict({ message: "Erreur réseau temporaire" }), false);
 assert.equal(isConflict(null), false);
 assert.ok(index.includes('<script src="./services/cloud-conflicts.js"></script>'));
 assert.ok(index.includes("function isCloudVersionConflict(error){") === false);
-assert.ok(index.includes("window.isCloudVersionConflict(error)"));
+assert.ok(index.includes("const isCloudVersionConflict=window.isCloudVersionConflict;"));
 console.log("Extracted cloud-conflict classifier compatibility tests passed.");
