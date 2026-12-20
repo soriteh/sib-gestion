@@ -5,7 +5,7 @@
   ["demande","Demande"],["attestation","Attestation"],["recommandation","Lettre de recommandation"],["note","Note de service"]
  ];
  const $=id=>document.getElementById(id);
- const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const esc=window.sibEscapeHtml;
  const today=()=>window.sibIsoToday();
  const docs=()=>{if(typeof S==="undefined")return [];if(!Array.isArray(S.docs))S.docs=[];return S.docs;};
  const fmt=d=>d?new Date(d+"T00:00:00").toLocaleDateString("fr-FR"):"";
