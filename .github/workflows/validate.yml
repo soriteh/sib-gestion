@@ -28,6 +28,8 @@ jobs:
         run: node scripts/test-image-safety.mjs
       - name: Test extracted cloud session error utility
         run: node scripts/test-cloud-errors.mjs
+      - name: Test extracted cloud conflict classifier
+        run: node scripts/test-cloud-conflicts.mjs
       - name: Test extracted notification classifier
         run: node scripts/test-notification-kind.mjs
       - name: Test extracted HTML escaping utility
