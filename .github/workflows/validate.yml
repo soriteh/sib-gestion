@@ -36,6 +36,8 @@ jobs:
         run: node scripts/test-format-date-fr.mjs
       - name: Test extracted French month formatter
         run: node scripts/test-format-month-fr.mjs
+      - name: Test extracted byte-to-hex helper
+        run: node scripts/test-bytes-to-hex.mjs
       - name: Test extracted automatic hourly theme utility
         run: node scripts/test-hourly-theme.mjs
       - name: Test extracted amount with currency utility
