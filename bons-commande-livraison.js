@@ -5,7 +5,7 @@
  const today=()=>window.sibIsoToday(), money=n=>window.sibFormatMoneyGNF(n);
  const orders=()=>{if(!Array.isArray(S.orders))S.orders=[];return S.orders;};
  const deliveries=()=>{if(!Array.isArray(S.deliveries))S.deliveries=[];return S.deliveries;};
- const uid=p=>p+"_"+Date.now()+"_"+Math.random().toString(36).slice(2,7);
+ const uid=p=>window.sibCreateId(p,5);
  const total=lines=>window.sibLineTotal(lines);
  const normName=s=>String(s||"").trim().toLocaleLowerCase("fr");
  const countedDelivery=d=>d&&["Partiellement livré","Livré"].includes(d.status);
