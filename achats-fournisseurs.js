@@ -12,7 +12,7 @@
   var esc = window.sibEscapeHtml;
   var today = window.sibIsoToday;
   var money = function (v) { return (Number(v) || 0).toLocaleString("fr-FR") + " " + ((typeof S !== "undefined" && S.set && S.set.sym) || "GNF"); };
-  var uid = function (p) { return p + "_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8); };
+  var uid = function (p) { return window.sibCreateId(p); };
   var total = function (lines) { return window.sibLineTotal(lines || []); };
   var dateLabel = window.sibSupplierDateLabel;
   var toastMsg = function (m, t) { if (typeof toast === "function") toast(m, t || "ok"); else alert(m); };
