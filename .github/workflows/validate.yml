@@ -32,6 +32,8 @@ jobs:
         run: node scripts/test-format-money-gnf.mjs
       - name: Test extracted order line total calculation
         run: node scripts/test-line-total.mjs
+      - name: Test extracted French date display formatter
+        run: node scripts/test-format-date-fr.mjs
       - name: Test extracted automatic hourly theme utility
         run: node scripts/test-hourly-theme.mjs
       - name: Test extracted amount with currency utility
