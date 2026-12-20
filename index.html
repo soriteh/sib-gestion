@@ -1976,6 +1976,7 @@ input,select,textarea,button{max-width:100%}
 </script>
 <script src="./services/number-to-words.js"></script>
 <script src="./services/image-safety.js"></script>
+<script src="./services/cloud-errors.js"></script>
 <script>
 const SV0=[["Saisie de texte (page)",500],["Impression noir (page)",300],["Impression couleur (page)",1000],["Scannage simple",1000],["Scannage + envoi",2000],["Flocage de maillot",50000],["Décoration de t-shirt",30000],["Confection de cachet",50000],["Plastification",3000],["Reliure",10000],["Cartes de visite (lot)",100000],["Installation caméra de surveillance",500000],["Déploiement wifi zone",2000000],["Création de site web",3000000],];
 const AC=["Caisse","Banque","Mobile Money"],K="sib-gestion-v1";
@@ -2016,7 +2017,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 let cloudSessionReady=false,cloudSaveChain=Promise.resolve(),cloudSaveErrorAt=0,cloudQueuedSnapshot=null,cloudWriteRunning=false;
 let cloudCommitPending=false,cloudCommitFailed=false,cloudSuccessMessages=[];
 function flushCloudSuccessMessages(){const messages=cloudSuccessMessages.splice(0);messages.forEach(([message,options])=>toast(message,"ok",options||{}));}
-function isMissingCloudSessionError(error){return /session absente|session.*(?:expir|missing)|auth session missing/i.test(String(error?.message||error||""));}
+
 let cloudChannel=null,cloudRealtimeRefreshBusy=false,cloudRealtimeRefreshQueued=false;
 function cloudHasActiveEdit(){
  const active=document.activeElement;
