@@ -24,6 +24,8 @@ jobs:
         run: node scripts/check-inline-js.mjs
       - name: Test extracted number-to-words utility
         run: node scripts/test-number-to-words.mjs
+      - name: Test extracted automatic hourly theme utility
+        run: node scripts/test-hourly-theme.mjs
       - name: Test extracted amount with currency utility
         run: node scripts/test-amount-with-currency.mjs
       - name: Test extracted image safety utility
