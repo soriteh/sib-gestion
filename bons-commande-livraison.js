@@ -6,7 +6,7 @@
  const orders=()=>{if(!Array.isArray(S.orders))S.orders=[];return S.orders;};
  const deliveries=()=>{if(!Array.isArray(S.deliveries))S.deliveries=[];return S.deliveries;};
  const uid=p=>p+"_"+Date.now()+"_"+Math.random().toString(36).slice(2,7);
- const total=lines=>lines.reduce((a,l)=>a+(Number(l.qty)||0)*(Number(l.price)||0),0);
+ const total=lines=>window.sibLineTotal(lines);
  const normName=s=>String(s||"").trim().toLocaleLowerCase("fr");
  const countedDelivery=d=>d&&["Partiellement livré","Livré"].includes(d.status);
  const deliveredQty=(orderId,name,excludeId)=>deliveries().filter(d=>d.orderId===orderId&&d.id!==excludeId&&countedDelivery(d)).reduce((n,d)=>n+(d.lines||[]).filter(l=>normName(l.name)===normName(name)).reduce((a,l)=>a+(Number(l.qty)||0),0),0);
