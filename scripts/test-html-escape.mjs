@@ -13,7 +13,7 @@ assert.equal(esc('<tag attr="x">&'), '&lt;tag attr=&quot;x&quot;&gt;&amp;');
 assert.equal(esc("plain text"), "plain text");
 assert.equal(esc(null), "null");
 assert.equal(esc(42), "42");
-assert.equal(esc("a'b"), "a'b");
+assert.equal(esc("a'b"), "a&#39;b");
 assert.ok(index.includes('<script src="./services/html-escape.js"></script>'));
 assert.ok(index.includes("const esc=window.sibEscapeHtml;"));
 assert.ok(!index.includes('const esc=s=>String(s).replace(/[&<>"]/g'));
