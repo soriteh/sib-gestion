@@ -1993,6 +1993,7 @@ input,select,textarea,button{max-width:100%}
 <script src="./services/html-escape.js"></script>
 <script src="./services/client-reference.js"></script>
 <script src="./services/table-number-column.js"></script>
+<script src="./services/hr-date-calculations.js"></script>
 <script>
 const SV0=[["Saisie de texte (page)",500],["Impression noir (page)",300],["Impression couleur (page)",1000],["Scannage simple",1000],["Scannage + envoi",2000],["Flocage de maillot",50000],["Décoration de t-shirt",30000],["Confection de cachet",50000],["Plastification",3000],["Reliure",10000],["Cartes de visite (lot)",100000],["Installation caméra de surveillance",500000],["Déploiement wifi zone",2000000],["Création de site web",3000000],];
 const AC=["Caisse","Banque","Mobile Money"],K="sib-gestion-v1";
@@ -3200,8 +3201,8 @@ const fld=(id,l,v="",t="text",x="")=>`<div><label for="${esc(id)}">${esc(l)}</la
 const sel=(id,l,o,v)=>`<div><label for="${esc(id)}">${esc(l)}</label><select id="${esc(id)}">${o.map(x=>`<option${x==v?" selected":""}>${esc(x)}</option>`).join("")}</select></div>`;
 const bdg=(t,c)=>`<span class="bd ${esc(c)}">${esc(t)}</span>`,mois=m=>window.sibFormatMonthFr(m),fdt=d=>window.sibFormatDateFr(d);
 const SAT=()=>(S.set.rh||{}).sam=="oui",CT=["CDI","CDD","Stage","Prestataire / formateur"];
-function wd(a,b,sat){let n=0;for(let t=new Date(a+"T12:00");L(t)<=b;t.setDate(t.getDate()+1)){const d=t.getDay();if(d==0||(d==6&&!sat))continue;n++}return n}
-const monthsBetween=(a,y)=>{const x=new Date(a+"T12:00");let m=(y.getFullYear()-x.getFullYear())*12+y.getMonth()-x.getMonth();if(y.getDate()<x.getDate())m--;return Math.max(0,m)};
+function wd(a,b,sat){return window.sibWorkingDays(a,b,sat,L)}
+const monthsBetween=(a,y)=>window.sibMonthsBetween(a,y);
 const eN=e=>(e.pn+" "+e.nm).trim(),eById=id=>S.emp.find(x=>x.id==id)||{},inLv=(e,d)=>S.cg.some(c=>c.emp==e.id&&c.st=="Approuvé"&&c.d1<=d&&c.d2>=d);
 const acq=e=>Math.round(monthsBetween(e.emb,new Date())*(+(S.set.rh||{}).cgm||0)*10)/10,taken=e=>sum(S.cg.filter(c=>c.emp==e.id&&c.type=="Congé annuel"&&c.st=="Approuvé").map(c=>c.j)),solde=e=>Math.round((acq(e)-taken(e))*10)/10;
 const FL={pn:"prénom",nm:"nom",tel:"téléphone",mail:"email",adr:"adresse",poste:"poste",dep:"département",ct:"contrat",emb:"date d'embauche",fin:"date de fin",cnss:"n° CNSS",sal:"salaire"};
