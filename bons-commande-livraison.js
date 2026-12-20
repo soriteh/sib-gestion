@@ -14,8 +14,7 @@
  const orderProgress=order=>{const lines=order.lines||[],totalQty=lines.reduce((n,l)=>n+(Number(l.qty)||0),0),done=lines.reduce((n,l)=>n+Math.min(Number(l.qty)||0,deliveredQty(order.id,l.name)),0);return {total:totalQty,delivered:done,remaining:Math.max(0,totalQty-done),status:order.status==="Annulé"?"Annulé":done<=0?(order.status||"Brouillon"):done+0.000001>=totalQty?"Livré":"Partiellement livré"};};
  const refreshOrderStatuses=()=>orders().forEach(o=>{if(o.type!=="client"||o.status==="Annulé")return;const p=orderProgress(o);if(p.delivered>0)o.status=p.status;else if(["Partiellement livré","Livré"].includes(o.status))o.status="Confirmé";});
  const next=(kind,list)=>{const y=new Date().getFullYear(),prefix=kind==="order"?"BC":"BL";const n=list.filter(x=>String(x.ref||"").includes("/"+y+"/")).length+1;return "SIB/"+prefix+"/"+y+"/"+String(n).padStart(4,"0");};
- const parseLines=raw=>raw.split("\n").map(line=>line.trim()).filter(Boolean).map(line=>{const a=line.split("|").map(x=>x.trim());return {name:a[0]||"",qty:Math.max(0,Number(a[1])||0),price:Math.max(0,Number(a[2])||0)};}).filter(x=>x.name&&x.qty>0);
- const lineText=lines=>(lines||[]).map(x=>[x.name,x.qty,x.price].join(" | ")).join("\n");
+ const {parseLines,lineText}=window.sibOrderLines;
  function lineEditorHTML(prefix,lines){
   const rows=Array.isArray(lines)&&lines.length?lines:[{name:"",qty:1,price:0}];
   return '<div class="wide sib-lines-wrap"><div class="sib-lines-title"><label>Éléments du document</label><button type="button" class="s" id="'+prefix+'AddLine">＋ Ajouter un élément</button></div><div class="sib-lines-scroll"><table class="sib-lines-table"><thead><tr><th>Désignation</th><th>Quantité</th><th>Prix unitaire (GNF)</th><th>Total (GNF)</th><th></th></tr></thead><tbody id="'+prefix+'LinesBody">'+rows.map(lineRow).join("")+'</tbody><tfoot><tr><th colspan="3">Total général</th><th id="'+prefix+'GrandTotal">0 GNF</th><th></th></tr></tfoot></table></div></div>';
