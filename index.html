@@ -1982,6 +1982,7 @@ input,select,textarea,button{max-width:100%}
 <script src="./services/line-total.js"></script>
 <script src="./services/format-date-fr.js"></script>
 <script src="./services/format-month-fr.js"></script>
+<script src="./services/bytes-to-hex.js"></script>
 <script src="./services/image-safety.js"></script>
 <script src="./services/cloud-errors.js"></script>
 <script src="./services/cloud-conflicts.js"></script>
@@ -2933,7 +2934,7 @@ document.addEventListener("click",e=>{
 
 
 
-const hx=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""),rs=()=>hx(crypto.getRandomValues(new Uint8Array(16)));
+const hx=window.sibBytesToHex,rs=()=>hx(crypto.getRandomValues(new Uint8Array(16)));
 async function hp(p,salt){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(p),"PBKDF2",false,["deriveBits"]);return hx(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:new TextEncoder().encode(salt),iterations:150000},k,256))}
 const pwOk=p=>p.length>=8&&/[A-Za-z]/.test(p)&&/\d/.test(p),PWM="Le mot de passe doit contenir au moins 8 caractères, avec des lettres et des chiffres.",LGOK=/^[a-z0-9._-]{3,}$/;
 const gp=()=>{const A="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";let p;do{p=[...crypto.getRandomValues(new Uint8Array(10))].map(x=>A[x%A.length]).join("")}while(!pwOk(p));return p};
