@@ -1995,6 +1995,7 @@ input,select,textarea,button{max-width:100%}
 <script src="./services/table-number-column.js"></script>
 <script src="./services/hr-date-calculations.js"></script>
 <script src="./services/compact-number.js"></script>
+<script src="./services/payroll-calculation.js"></script>
 <script>
 const SV0=[["Saisie de texte (page)",500],["Impression noir (page)",300],["Impression couleur (page)",1000],["Scannage simple",1000],["Scannage + envoi",2000],["Flocage de maillot",50000],["Décoration de t-shirt",30000],["Confection de cachet",50000],["Plastification",3000],["Reliure",10000],["Cartes de visite (lot)",100000],["Installation caméra de surveillance",500000],["Déploiement wifi zone",2000000],["Création de site web",3000000],];
 const AC=["Caisse","Banque","Mobile Money"],K="sib-gestion-v1";
@@ -3209,7 +3210,7 @@ const acq=e=>Math.round(monthsBetween(e.emb,new Date())*(+(S.set.rh||{}).cgm||0)
 const FL={pn:"prénom",nm:"nom",tel:"téléphone",mail:"email",adr:"adresse",poste:"poste",dep:"département",ct:"contrat",emb:"date d'embauche",fin:"date de fin",cnss:"n° CNSS",sal:"salaire"};
 const PRESENCE_START_DATE="2027-01-04";
 let EQ="",EF="Actif",ED="",EMP_PAGE=1,PRD=td0()<PRESENCE_START_DATE?PRESENCE_START_DATE:td0(),PRM=td0()<PRESENCE_START_DATE?PRESENCE_START_DATE.slice(0,7):td0().slice(0,7),PAM=td0().slice(0,7),PB="";
-function bcalc(b){const r=S.set.rh||{},brut=Math.max(0,Math.round((+b.base||0)+(+b.pri||0)-(+b.abs||0))),cs=Math.round(brut*(+r.cs||0)/100),cp=Math.round(brut*(+r.cp||0)/100),ret=cs+(+b.imp||0)+(+b.av||0)+(+b.aut||0);return{brut,cs,cp,ret,net:brut-ret,cout:brut+cp}}
+function bcalc(b){return window.sibCalculatePayroll(b,S.set.rh||{})}
 const bv=b=>b.st=="Validé"&&b.fz?b.fz:bcalc(b),bst=b=>b.st=="Brouillon"?"Brouillon":(S.e.some(e=>e.id==b.pid&&!gone(e))?"Payé":"Validé");
 const noAcc=t=>`<div class="box">Accès réservé : ${t}.</div>`;
 // ---------- Employés
