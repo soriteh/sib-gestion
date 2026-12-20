@@ -1977,6 +1977,7 @@ input,select,textarea,button{max-width:100%}
 <script src="./services/number-to-words.js"></script>
 <script src="./services/image-safety.js"></script>
 <script src="./services/cloud-errors.js"></script>
+<script src="./services/cloud-conflicts.js"></script>
 <script src="./services/notification-kind.js"></script>
 <script src="./services/html-escape.js"></script>
 <script>
@@ -2111,7 +2112,7 @@ let sibPendingRetryTimer=null,sibPendingRetryDelay=10000,sibPendingRetryBusy=fal
 let sibConflictBackupDownloaded=false;
 function downloadPendingCloudBackup(){toast("Les sauvegardes locales sont désactivées. Les données doivent être récupérées depuis Supabase.","wa")}
 async function resolveCloudConflict(){toast("Conflit de synchronisation : rechargez les données centrales depuis Supabase avant de reprendre.","wa",{sticky:true})}
-function isCloudVersionConflict(error){const code=String(error?.code||error?.status||""),message=String(error?.message||error||"");return code==="40001"||/conflit de synchronisation|données ont changé sur un autre appareil|version.*(changed|mismatch|conflict)|serialization failure/i.test(message)}
+const isCloudVersionConflict=window.isCloudVersionConflict;
 function stopForCloudConflict(snapshot,error){sibPendingConflict=true;cloudQueuedSnapshot=null;console.error("SIB synchronization conflict; no local copy is retained:",error);if(typeof toast==="function")toast("Conflit de synchronisation. Rechargez les données depuis Supabase avant de continuer.","wa",{sticky:true})}
 function cloudSnapshot(){const x=JSON.parse(JSON.stringify(S));delete x.us;return x}
 async function retryPendingCloudSave(){return false}
