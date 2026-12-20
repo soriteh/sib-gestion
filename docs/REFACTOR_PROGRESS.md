@@ -6,30 +6,35 @@ Travail réalisé sur la branche `refactor/modular-architecture`. La branche `ma
 
 La refactorisation doit préserver les fonctionnalités, les règles métier, les données, les identifiants Supabase, l'authentification, les sessions, les permissions, les interfaces et les formats d'impression. Aucun ancien code ne doit être supprimé avant validation de son remplacement.
 
-## État des extractions
+## Services autonomes déjà présents
 
-| Élément | État | Compatibilité conservée |
-|---|---|---|
-| Conversion des montants en lettres | Extrait vers `services/number-to-words.js` | API globale `window.montantEnLettres` |
-| Validation des URL d'images | Extrait vers `services/image-safety.js` | API globale `window.safeImageSrc` |
-| Générateurs de documents et impressions | Non extraits | Conservés dans leur contexte historique, fortement liés au DOM et aux modules métier |
+Les fichiers ci-dessous sont présents dans `services/` et leurs scripts sont référencés dans `index.html` :
 
-## Contrôles automatisés
+| Domaine | Services |
+|---|---|
+| Formatage et dates | `amount-with-currency`, `date-labels`, `format-date-fr`, `format-datetime-fr`, `format-money-gnf`, `format-month-fr`, `iso-today` |
+| Conversion et calculs | `number-to-words`, `line-total`, `order-lines` |
+| Sécurité et échappement | `html-escape`, `image-safety` |
+| Données et synchronisation | `bytes-to-hex`, `cloud-conflicts`, `cloud-errors`, `create-id` |
+| Libellés et interface | `attendance-day-label`, `hourly-theme`, `normalize-name`, `notification-kind` |
 
-- Les tests de conversion des montants et de sécurité des images sont intégrés à la validation.
-- Les tests de sécurité qui vérifient les emplacements des fonctions extraites ont été adaptés.
-- Le test `scripts/test-print-layout-characterization.mjs` vérifie statiquement la présence des fonctions d'impression, des formats A5 portrait et A4 paysage, de la disposition A4 en deux reçus A5, du logo et du filigrane.
-- Les workflows GitHub « validation générale » et « tests de sécurité » ont réussi sur le commit `404727885b4e4320a18e055c8644a07d571fd400`.
+Les services conservent des points d'entrée compatibles avec les modules historiques. Leur présence et leur chargement dans la page principale ont été vérifiés dans le dépôt.
 
-## Limites connues
+## Contrôles et limites
 
-Le test de caractérisation des impressions est statique. Il ne prouve pas à lui seul le rendu visuel réel dans un navigateur ni la conformité d'un PDF imprimé. Une vérification navigateur/PDF reste nécessaire avant toute modification des générateurs d'impression.
+- Des scripts de test dédiés existent pour les services extraits, notamment les montants, dates, calculs de lignes, commandes, sécurité des images et normalisation des libellés.
+- Les workflows GitHub de validation et de sécurité doivent être vérifiés sur chaque nouveau commit.
+- La caractérisation statique des impressions couvre les fonctions attendues, les formats A5 portrait et A4 paysage, la disposition de deux reçus A5, le logo et le filigrane.
+- Cette caractérisation statique ne prouve pas le rendu réel dans un navigateur ni la conformité du PDF imprimé.
+- Une campagne fonctionnelle complète reste nécessaire : authentification, rôles et permissions, CRUD, calculs métier, notifications, responsive, impression et intégration Supabase.
 
-Les tests automatisés actuels ne remplacent pas une campagne complète de tests fonctionnels de tous les modules (authentification, CRUD, permissions, calculs métier, notifications, affichage responsive et impressions).
+## Prochaine phase
 
-## Prochaine étape
-
-Poursuivre l'inventaire et l'extraction uniquement de fonctions réellement autonomes, après vérification de leurs dépendances et ajout de tests de caractérisation. Ne pas déplacer les calculs métier, les traitements liés au DOM ou les générateurs d'impression sans preuve suffisante de non-régression.
+1. Cartographier les fonctions encore intégrées à `index.html` et aux modules métier.
+2. Classer chaque candidate selon ses dépendances au DOM, à Supabase, à l'état global et aux règles métier.
+3. Extraire uniquement les fonctions réellement autonomes, une à la fois, avec tests de caractérisation avant/après.
+4. Vérifier les workflows GitHub après chaque changement et documenter tout échec.
+5. Ne pas déplacer les générateurs de documents, les calculs métier ou les traitements liés au DOM sans preuve suffisante de non-régression.
 
 ## Règles de livraison
 
