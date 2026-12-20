@@ -6,7 +6,7 @@
   window.__SIB_CONTRACTS_LOADED = true;
   var rootId = "contracts";
   var h = window.sibEscapeHtml;
-  var today = function () { return new Date().toISOString().slice(0, 10); };
+  var today = window.sibIsoToday;
   var money = function (v) { return Math.round(Number(v) || 0).toLocaleString("fr-FR") + " " + ((S.set && S.set.sym) || "GNF"); };
   var uid = function () { return "ctr_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8); };
   var list = function () { if (!Array.isArray(S.contracts)) S.contracts = []; return S.contracts; };
