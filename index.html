@@ -1996,6 +1996,7 @@ input,select,textarea,button{max-width:100%}
 <script src="./services/hr-date-calculations.js"></script>
 <script src="./services/leave-balance.js"></script>
 <script src="./services/leave-overlap.js"></script>
+<script src="./services/attendance-monthly-summary.js"></script>
 <script src="./services/compact-number.js"></script>
 <script src="./services/payroll-calculation.js"></script>
 <script>
@@ -3269,7 +3270,7 @@ function updCg(){const i=$("cg_info");if(!i||!$("cg_e"))return;const e=eById($("
 // ---------- Présences
 function drawPt(){const el=$("pr");if(!el)return;if(!can("pr")){el.innerHTML=noAcc("suivi des présences");return}
  const emps=S.emp.filter(e=>e.st=="Actif"&&e.emb<=PRD),data=S.pt[PRD]||{},ms=PRM+"-01",me=L(new Date(+PRM.slice(0,4),+PRM.slice(5,7),0,12)),tdy=td0(),dw=new Date(PRD+"T12:00").getDay(),off=dw==0||(dw==6&&!SAT()),beforeStart=tdy<PRESENCE_START_DATE;
- const cnt=(e,s)=>Object.keys(S.pt).filter(d=>d>=ms&&d<=me&&((S.pt[d]||{})[e.id]||{}).s==s).length,cg=e=>sum(S.cg.filter(c=>c.emp==e.id&&c.st=="Approuvé"&&c.d1<=me&&c.d2>=ms).map(c=>wd(c.d1>ms?c.d1:ms,c.d2<me?c.d2:me,SAT())));
+ const cnt=(e,s)=>window.sibCountAttendanceStatus(S.pt,e.id,s,ms,me),cg=e=>window.sibCountApprovedLeaveDays(S.cg,e.id,ms,me,wd,SAT());
  const now=new Date(),today=td0(),after830=now.getHours()>8||(now.getHours()===8&&now.getMinutes()>=30),todayData=S.pt[today]||{},lateEmps=after830&&PRD===today&&!off?emps.filter(e=>!inLv(e,today)&&(!todayData[e.id]||!todayData[e.id].s||todayData[e.id].s==="Retard"||todayData[e.id].s==="Absent")):[];
  const showNewYearMessage=tdy>="2027-01-04"&&tdy<="2027-01-11";
  const lateBox=lateEmps.length?'<div class="box" style="border:1px solid var(--or)"><h3>Relance des retards après 08 h 30</h3><p>Employés en retard, absents ou sans pointage : vérifiez leur situation avant de les contacter.</p>'+T(["Employé","Statut du pointage","Action"],lateEmps.map(e=>'<tr><td>'+esc(eN(e))+'</td><td>'+esc((todayData[e.id]||{}).s||"Non pointé")+'</td><td><button class="s" data-late-contact="'+esc(e.id)+'">Relancer par WhatsApp</button></td></tr>'))+'</div>':'';
