@@ -3425,7 +3425,7 @@ style.textContent=`
 @media(max-width:760px){#com .sic-layout{grid-template-columns:1fr}#com .sic-chat{max-height:340px}}
 `;
 document.head.appendChild(style);
-function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+const esc=v=>window.sibEscapeHtml(v==null?"":v);
 function el(id){return document.getElementById(id);}
 function cloud(){if(!window.SIBCloud?.ready)throw new Error("Supabase n’est pas configuré.");return window.SIBCloud.client();}
 let state={org:null,user:null,role:"",tab:"messages",conversation:null,conversations:[],members:[],messages:[],announcements:[],notifications:[],audit:[]};
