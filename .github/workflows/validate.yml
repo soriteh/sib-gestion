@@ -74,6 +74,8 @@ jobs:
         run: node scripts/test-hr-date-calculations.mjs
       - name: Test compact number formatter
         run: node scripts/test-compact-number.mjs
+      - name: Test payroll calculation service
+        run: node scripts/test-payroll-calculation.mjs
       - name: Test print layout characterization
         run: node scripts/test-print-layout-characterization.mjs
       - name: Test Supabase sign-in failure handling
