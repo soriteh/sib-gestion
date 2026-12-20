@@ -2,7 +2,7 @@
 (function(){
  "use strict";
  const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const today=()=>new Date().toISOString().slice(0,10), money=n=>(Number(n)||0).toLocaleString("fr-FR")+" GNF";
+ const today=()=>window.sibIsoToday(), money=n=>(Number(n)||0).toLocaleString("fr-FR")+" GNF";
  const orders=()=>{if(!Array.isArray(S.orders))S.orders=[];return S.orders;};
  const deliveries=()=>{if(!Array.isArray(S.deliveries))S.deliveries=[];return S.deliveries;};
  const uid=p=>p+"_"+Date.now()+"_"+Math.random().toString(36).slice(2,7);
