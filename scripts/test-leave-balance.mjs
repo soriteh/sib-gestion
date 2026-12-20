@@ -28,6 +28,6 @@ assert.deepEqual(JSON.parse(JSON.stringify(window.sibCalculateLeaveBalance({ id:
 assert.equal(window.sibCalculateLeaveBalance(employee, leaves, 2.55, new Date("2026-04-15T12:00:00"), monthsBetween).accrued, 7.7);
 assert.ok(index.includes('<script src="./services/leave-balance.js"></script>'));
 assert.ok(index.includes('const acq=e=>window.sibCalculateLeaveBalance(e,S.cg,(S.set.rh||{}).cgm,new Date(),monthsBetween).accrued'));
-assert.ok(index.includes('const taken=e=>window.sibCalculateLeaveBalance(e,S.cg,(S.set.rh||{}).cgm,new Date(),monthsBetween).taken'));
-assert.ok(index.includes('const solde=e=>window.sibCalculateLeaveBalance(e,S.cg,(S.set.rh||{}).cgm,new Date(),monthsBetween).balance'));
+assert.ok(index.includes(',taken=e=>window.sibCalculateLeaveBalance(e,S.cg,(S.set.rh||{}).cgm,new Date(),monthsBetween).taken'));
+assert.ok(index.includes(',solde=e=>window.sibCalculateLeaveBalance(e,S.cg,(S.set.rh||{}).cgm,new Date(),monthsBetween).balance'));
 console.log("Leave balance service tests passed.");
