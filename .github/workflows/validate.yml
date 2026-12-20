@@ -30,6 +30,8 @@ jobs:
         run: node scripts/test-cloud-errors.mjs
       - name: Test extracted notification classifier
         run: node scripts/test-notification-kind.mjs
+      - name: Test extracted HTML escaping utility
+        run: node scripts/test-html-escape.mjs
       - name: Test print layout characterization
         run: node scripts/test-print-layout-characterization.mjs
       - name: Test Supabase sign-in failure handling
