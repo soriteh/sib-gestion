@@ -26,6 +26,8 @@ jobs:
         run: node scripts/test-number-to-words.mjs
       - name: Test extracted image safety utility
         run: node scripts/test-image-safety.mjs
+      - name: Test print layout characterization
+        run: node scripts/test-print-layout-characterization.mjs
       - name: Test Supabase sign-in failure handling
         run: node scripts/test-supabase-client.mjs
       - name: Test online-only mode and push service worker
