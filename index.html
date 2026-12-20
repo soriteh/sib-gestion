@@ -1994,6 +1994,7 @@ input,select,textarea,button{max-width:100%}
 <script src="./services/client-reference.js"></script>
 <script src="./services/table-number-column.js"></script>
 <script src="./services/hr-date-calculations.js"></script>
+<script src="./services/leave-balance.js"></script>
 <script src="./services/compact-number.js"></script>
 <script src="./services/payroll-calculation.js"></script>
 <script>
@@ -3206,7 +3207,7 @@ const SAT=()=>(S.set.rh||{}).sam=="oui",CT=["CDI","CDD","Stage","Prestataire / f
 function wd(a,b,sat){return window.sibWorkingDays(a,b,sat,L)}
 const monthsBetween=(a,y)=>window.sibMonthsBetween(a,y);
 const eN=e=>(e.pn+" "+e.nm).trim(),eById=id=>S.emp.find(x=>x.id==id)||{},inLv=(e,d)=>S.cg.some(c=>c.emp==e.id&&c.st=="Approuvé"&&c.d1<=d&&c.d2>=d);
-const acq=e=>Math.round(monthsBetween(e.emb,new Date())*(+(S.set.rh||{}).cgm||0)*10)/10,taken=e=>sum(S.cg.filter(c=>c.emp==e.id&&c.type=="Congé annuel"&&c.st=="Approuvé").map(c=>c.j)),solde=e=>Math.round((acq(e)-taken(e))*10)/10;
+const acq=e=>window.sibCalculateLeaveBalance(e,S.cg,(S.set.rh||{}).cgm,new Date(),monthsBetween).accrued,taken=e=>window.sibCalculateLeaveBalance(e,S.cg,(S.set.rh||{}).cgm,new Date(),monthsBetween).taken,solde=e=>window.sibCalculateLeaveBalance(e,S.cg,(S.set.rh||{}).cgm,new Date(),monthsBetween).balance;
 const FL={pn:"prénom",nm:"nom",tel:"téléphone",mail:"email",adr:"adresse",poste:"poste",dep:"département",ct:"contrat",emb:"date d'embauche",fin:"date de fin",cnss:"n° CNSS",sal:"salaire"};
 const PRESENCE_START_DATE="2027-01-04";
 let EQ="",EF="Actif",ED="",EMP_PAGE=1,PRD=td0()<PRESENCE_START_DATE?PRESENCE_START_DATE:td0(),PRM=td0()<PRESENCE_START_DATE?PRESENCE_START_DATE.slice(0,7):td0().slice(0,7),PAM=td0().slice(0,7),PB="";
