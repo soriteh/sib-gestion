@@ -8,7 +8,7 @@
   var h = window.sibEscapeHtml;
   var today = window.sibIsoToday;
   var money = function (v) { return Math.round(Number(v) || 0).toLocaleString("fr-FR") + " " + ((S.set && S.set.sym) || "GNF"); };
-  var uid = function () { return "ctr_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8); };
+  var uid = function () { return window.sibCreateId("ctr"); };
   var list = function () { if (!Array.isArray(S.contracts)) S.contracts = []; return S.contracts; };
   var say = function (m, t) { if (typeof toast === "function") toast(m, t || "ok"); else alert(m); };
   var log = function (m) { try { if (typeof lg === "function") lg(m); } catch (e) { console.warn(e); } };
