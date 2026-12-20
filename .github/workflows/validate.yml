@@ -70,6 +70,8 @@ jobs:
         run: node scripts/test-client-reference.mjs
       - name: Test extracted table number-column detector
         run: node scripts/test-table-number-column.mjs
+      - name: Test extracted HR date calculations
+        run: node scripts/test-hr-date-calculations.mjs
       - name: Test print layout characterization
         run: node scripts/test-print-layout-characterization.mjs
       - name: Test Supabase sign-in failure handling
