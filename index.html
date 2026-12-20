@@ -1168,7 +1168,7 @@ nav .lob{min-height:34px;font-size:11px}
    moon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></svg>',
    auto:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
   };
-  function hourlyTheme(){var h=new Date().getHours();return(h>=7&&h<19)?"light":"dark";}
+  function hourlyTheme(){return window.sibHourlyTheme();}
   function renderTheme(){
    var theme=manualMode||hourlyTheme();
    var previousTheme=root.getAttribute("data-theme");
@@ -1976,6 +1976,7 @@ input,select,textarea,button{max-width:100%}
 </script>
 <script src="./services/number-to-words.js"></script>
 <script src="./services/amount-with-currency.js"></script>
+<script src="./services/hourly-theme.js"></script>
 <script src="./services/image-safety.js"></script>
 <script src="./services/cloud-errors.js"></script>
 <script src="./services/cloud-conflicts.js"></script>
