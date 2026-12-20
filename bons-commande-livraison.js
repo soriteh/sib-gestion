@@ -7,7 +7,7 @@
  const deliveries=()=>{if(!Array.isArray(S.deliveries))S.deliveries=[];return S.deliveries;};
  const uid=p=>window.sibCreateId(p,5);
  const total=lines=>window.sibLineTotal(lines);
- const normName=s=>String(s||"").trim().toLocaleLowerCase("fr");
+ const normName=s=>window.sibNormalizeName(s);
  const countedDelivery=d=>d&&["Partiellement livré","Livré"].includes(d.status);
  const deliveredQty=(orderId,name,excludeId)=>deliveries().filter(d=>d.orderId===orderId&&d.id!==excludeId&&countedDelivery(d)).reduce((n,d)=>n+(d.lines||[]).filter(l=>normName(l.name)===normName(name)).reduce((a,l)=>a+(Number(l.qty)||0),0),0);
  const remainingLines=(order,excludeId)=> (order.lines||[]).map(l=>({...l,qty:Math.max(0,(Number(l.qty)||0)-deliveredQty(order.id,l.name,excludeId))})).filter(l=>l.qty>0);
