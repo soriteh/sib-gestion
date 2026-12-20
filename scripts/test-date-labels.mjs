@@ -1,0 +1,15 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import vm from "node:vm";
+const window={};
+vm.runInNewContext(fs.readFileSync("services/date-labels.js","utf8"),{window,Date,Number});
+const supplier=window.sibSupplierDateLabel,contract=window.sibContractDateLabel;
+assert.equal(typeof supplier,"function");
+assert.equal(typeof contract,"function");
+assert.equal(supplier(""),"—");
+assert.equal(contract(""),"—");
+assert.equal(supplier("2026-12-20"),new Date("2026-12-20T00:00:00").toLocaleDateString("fr-FR"));
+assert.equal(contract("2026-12-20"),new Date("2026-12-20T00:00:00").toLocaleDateString("fr-FR"));
+assert.equal(contract("not-a-date"),"—");
+assert.equal(supplier("not-a-date"),"Invalid Date");
+console.log("date-labels: OK");
