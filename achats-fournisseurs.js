@@ -9,11 +9,7 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var root = function () { return $("fo"); };
-  var esc = function (v) {
-    return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
-      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
-    });
-  };
+  var esc = window.sibEscapeHtml;
   var today = function () { return new Date().toISOString().slice(0, 10); };
   var money = function (v) { return (Number(v) || 0).toLocaleString("fr-FR") + " " + ((typeof S !== "undefined" && S.set && S.set.sym) || "GNF"); };
   var uid = function (p) { return p + "_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8); };
