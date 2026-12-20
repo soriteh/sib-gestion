@@ -3656,7 +3656,7 @@ window.addEventListener("sib:internal-refresh",()=>refresh());
  const today=()=>new Date().toLocaleDateString("sv-SE");
  const monthNow=()=>today().slice(0,7);
  const monthBounds=m=>({start:m+"-01",end:m+"-"+String(new Date(Number(m.slice(0,4)),Number(m.slice(5,7)),0).getDate()).padStart(2,"0")});
- const dayLabel=d=>new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"short",day:"2-digit",month:"2-digit",year:"numeric"});
+ const dayLabel=d=>window.sibAttendanceDayLabel(d);
  const fmt=v=>window.sibFormatDateTimeFr(v);
  function client(){return window.SIBCloud?.client?.();}
  function employeeName(id){
