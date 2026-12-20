@@ -10,7 +10,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var root = function () { return $("fo"); };
   var esc = window.sibEscapeHtml;
-  var today = function () { return new Date().toISOString().slice(0, 10); };
+  var today = window.sibIsoToday;
   var money = function (v) { return (Number(v) || 0).toLocaleString("fr-FR") + " " + ((typeof S !== "undefined" && S.set && S.set.sym) || "GNF"); };
   var uid = function (p) { return p + "_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8); };
   var total = function (lines) { return (lines || []).reduce(function (a, x) { return a + (Number(x.qty) || 0) * (Number(x.price) || 0); }, 0); };
