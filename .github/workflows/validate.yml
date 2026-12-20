@@ -41,6 +41,9 @@ jobs:
 
       - name: Test attendance day label service
         run: node scripts/test-attendance-day-label.mjs
+
+      - name: Test shared name normalization service
+        run: node scripts/test-normalize-name.mjs
       - name: Test shared supplier and contract date labels
         run: node scripts/test-date-labels.mjs
       - name: Test shared local ID generator
