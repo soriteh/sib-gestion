@@ -6,7 +6,7 @@
  ];
  const $=id=>document.getElementById(id);
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const today=()=>new Date().toISOString().slice(0,10);
+ const today=()=>window.sibIsoToday();
  const docs=()=>{if(typeof S==="undefined")return [];if(!Array.isArray(S.docs))S.docs=[];return S.docs;};
  const fmt=d=>d?new Date(d+"T00:00:00").toLocaleDateString("fr-FR"):"";
  function init(){
