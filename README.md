@@ -64,3 +64,8 @@ Le module `achats-fournisseurs.js` complète l'ancien écran fournisseurs/achats
 Le module `gestion-contrats.js` permet d'enregistrer et de suivre les contrats clients, fournisseurs, employés, partenaires et prestataires. Il comprend les références automatiques `CTR-AAAA-NNNNN`, les dates de signature et de validité, le montant, les statuts, le préavis, le renouvellement automatique, les modalités de paiement, les clauses et observations, un lien vers le document signé, la recherche, les indicateurs d'échéance et l'impression PDF A4.
 
 Les contrats sont conservés dans la propriété `contracts` de l'état applicatif central `sib_app_state`. Aucune table relationnelle dédiée n'a été créée : le module suit donc le mécanisme de sauvegarde central existant et devra être migré vers un stockage relationnel lors de la consolidation des modules métier. Le parcours doit encore être testé dans un navigateur connecté, avec plusieurs rôles et plusieurs appareils, avant exploitation réelle.
+
+
+## Calculs de dates RH
+
+Le service `services/hr-date-calculations.js` isole le calcul des jours ouvrés (avec samedi optionnel) et le calcul des mois complets entre deux dates. Le module RH conserve ses adaptateurs historiques afin de préserver les appels existants et les règles métier. Les tests dédiés sont exécutés par GitHub Actions ; cette extraction ne modifie ni les données RH ni les paramètres de paie.
