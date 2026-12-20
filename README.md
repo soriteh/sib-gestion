@@ -79,3 +79,8 @@ Le service `services/compact-number.js` centralise le formatage compact des vale
 ## Calcul du bulletin de paie
 
 Le service `services/payroll-calculation.js` isole le calcul arithmétique du brut, des cotisations salariales et patronales, des retenues, du net à payer et du coût employeur. Les taux et paramètres RH restent fournis par la configuration existante ; le service ne modifie ni les bulletins enregistrés ni les règles configurées. Un test dédié vérifie les calculs et les cas limites.
+
+
+## Calcul du solde des congés annuels
+
+Le service `services/leave-balance.js` centralise le calcul des jours acquis, des jours de congé annuel approuvés et du solde restant. Il conserve la règle existante d'acquisition mensuelle configurée dans les paramètres RH, le calcul en dixièmes de jour et l'exclusion des demandes en attente, refusées ou des congés d'un autre type. Les adaptateurs historiques de l'écran RH sont conservés ; aucune donnée ni règle de validation des demandes n'est modifiée. Les cas de calcul sont couverts par un test automatisé.
