@@ -10,7 +10,7 @@ assert.equal(window.sibFormatDateFr("2026-12-20"), "20/12/2026");
 assert.equal(window.sibFormatDateFr("2027-01-04"), "04/01/2027");
 assert.equal(window.sibFormatDateFr(""), "—");
 assert.equal(window.sibFormatDateFr(null), "—");
-assert.equal(window.sibFormatDateFr("2026-2"), "6-/2-/202");
+assert.equal(window.sibFormatDateFr("2026-2"), "/2/2026");
 assert.ok(index.includes('<script src="./services/format-date-fr.js"></script>'));
 assert.ok(index.includes("fdt=d=>window.sibFormatDateFr(d)"));
 console.log("French date display formatter compatibility tests passed.");
