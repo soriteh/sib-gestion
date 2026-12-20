@@ -89,3 +89,8 @@ Le service `services/leave-balance.js` centralise le calcul des jours acquis, de
 ## Détection des chevauchements de congés
 
 Le service `services/leave-overlap.js` isole la recherche d'une demande de congé qui chevauche une nouvelle période pour le même employé. Seules les demandes « En attente » ou « Approuvé » sont considérées, conformément au comportement historique ; les demandes refusées ou annulées ne bloquent pas une nouvelle demande. La validation des dates et le calcul des jours ouvrés restent dans le module RH.
+
+
+## Récapitulatif mensuel des présences
+
+Le service `services/attendance-monthly-summary.js` isole le comptage des statuts de pointage par employé sur une période et le calcul des jours ouvrés de congés approuvés qui chevauchent le mois. Il conserve les bornes mensuelles inclusives, les statuts de présence existants et la fonction RH de calcul des jours ouvrés. Les adaptateurs de l'écran Présences restent en place.
