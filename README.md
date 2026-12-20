@@ -74,3 +74,8 @@ Le service `services/hr-date-calculations.js` isole le calcul des jours ouvrés 
 ## Formatage compact des indicateurs
 
 Le service `services/compact-number.js` centralise le formatage compact des valeurs numériques du tableau de bord (unités « k » et « M »), avec prise en charge des valeurs négatives et des entrées non numériques. L’adaptateur historique `ab` conserve les appels du tableau de bord. Les règles d’affichage existantes sont couvertes par un test dédié exécuté dans GitHub Actions.
+
+
+## Calcul du bulletin de paie
+
+Le service `services/payroll-calculation.js` isole le calcul arithmétique du brut, des cotisations salariales et patronales, des retenues, du net à payer et du coût employeur. Les taux et paramètres RH restent fournis par la configuration existante ; le service ne modifie ni les bulletins enregistrés ni les règles configurées. Un test dédié vérifie les calculs et les cas limites.
