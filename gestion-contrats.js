@@ -5,7 +5,7 @@
   if (!S || typeof S !== "object") { console.warn("SIB Contrats : état global indisponible, initialisation différée."); return; }
   window.__SIB_CONTRACTS_LOADED = true;
   var rootId = "contracts";
-  var h = function (v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
+  var undefined = window.sibEscapeHtml;
   var today = function () { return new Date().toISOString().slice(0, 10); };
   var money = function (v) { return Math.round(Number(v) || 0).toLocaleString("fr-FR") + " " + ((S.set && S.set.sym) || "GNF"); };
   var uid = function () { return "ctr_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8); };
