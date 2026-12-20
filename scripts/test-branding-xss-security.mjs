@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
-assert.ok(html.includes("function safeImageSrc(value)"));
+const utility = fs.readFileSync(new URL("../services/image-safety.js", import.meta.url), "utf8");
+assert.ok(utility.includes("root.safeImageSrc = function safeImageSrc(value)"));
+assert.ok(html.includes('<script src="./services/image-safety.js"></script>'));
 assert.ok(html.includes("logo=safeImageSrc(s.logo)"));
 assert.ok(html.includes("const logo=safeImageSrc(s.logo),logoMarkup=logo?"));
 assert.ok(html.includes('src="${esc(logo)}"'));
