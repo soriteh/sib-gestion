@@ -1,7 +1,7 @@
 /* SIB Gestion — Bons de commande et bons de livraison */
 (function(){
  "use strict";
- const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const $=id=>document.getElementById(id), esc=window.sibEscapeHtml;
  const today=()=>window.sibIsoToday(), money=n=>window.sibFormatMoneyGNF(n);
  const orders=()=>{if(!Array.isArray(S.orders))S.orders=[];return S.orders;};
  const deliveries=()=>{if(!Array.isArray(S.deliveries))S.deliveries=[];return S.deliveries;};
