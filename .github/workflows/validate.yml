@@ -36,6 +36,8 @@ jobs:
         run: node scripts/test-order-lines.mjs
       - name: Test extracted French date display formatter
         run: node scripts/test-format-date-fr.mjs
+      - name: Test shared supplier and contract date labels
+        run: node scripts/test-date-labels.mjs
       - name: Test extracted French month formatter
         run: node scripts/test-format-month-fr.mjs
       - name: Test extracted byte-to-hex helper
