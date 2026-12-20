@@ -17,8 +17,10 @@ assert.equal(window.montantEnLettres(200), "deux cents");
 assert.equal(window.montantEnLettres(1000), "mille");
 assert.equal(window.montantEnLettres(125000), "cent vingt-cinq mille");
 assert.equal(window.montantEnLettres(-42), "quarante-deux");
-assert.match(index, /<script src="\.\/services\/number-to-words\.js"><\/script>\s*<script>\s*const SV0=/,
-  "The extracted utility must load before the legacy application script");
+assert.ok(index.includes('<script src="./services/number-to-words.js"></script>'));
+assert.ok(index.includes('<script src="./services/image-safety.js"></script>'));
+assert.ok(index.indexOf("number-to-words.js") < index.indexOf("image-safety.js"));
+assert.ok(index.indexOf("image-safety.js") < index.indexOf("const SV0="));
 assert.doesNotMatch(index, /function montantEnLettres\(value\)\{/,
   "The original inline implementation must not remain duplicated");
 
