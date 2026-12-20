@@ -94,3 +94,11 @@ Le service `services/leave-overlap.js` isole la recherche d'une demande de cong�
 ## Récapitulatif mensuel des présences
 
 Le service `services/attendance-monthly-summary.js` isole le comptage des statuts de pointage par employé sur une période et le calcul des jours ouvrés de congés approuvés qui chevauchent le mois. Il conserve les bornes mensuelles inclusives, les statuts de présence existants et la fonction RH de calcul des jours ouvrés. Les adaptateurs de l'écran Présences restent en place.
+
+
+### Congés RH — présence d'un employé en congé
+- Service pur : `services/employee-approved-leave.js`.
+- Fonction : `sibIsEmployeeOnApprovedLeave(requests, employeeId, date)`.
+- Seules les demandes au statut `Approuvé` couvrant la date sont considérées.
+- Le module RH conserve son adaptateur historique `inLv`.
+- Test automatisé : `scripts/test-employee-approved-leave.mjs`.
