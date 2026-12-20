@@ -69,3 +69,8 @@ Les contrats sont conservés dans la propriété `contracts` de l'état applicat
 ## Calculs de dates RH
 
 Le service `services/hr-date-calculations.js` isole le calcul des jours ouvrés (avec samedi optionnel) et le calcul des mois complets entre deux dates. Le module RH conserve ses adaptateurs historiques afin de préserver les appels existants et les règles métier. Les tests dédiés sont exécutés par GitHub Actions ; cette extraction ne modifie ni les données RH ni les paramètres de paie.
+
+
+## Formatage compact des indicateurs
+
+Le service `services/compact-number.js` centralise le formatage compact des valeurs numériques du tableau de bord (unités « k » et « M »), avec prise en charge des valeurs négatives et des entrées non numériques. L’adaptateur historique `ab` conserve les appels du tableau de bord. Les règles d’affichage existantes sont couvertes par un test dédié exécuté dans GitHub Actions.
