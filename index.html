@@ -1975,6 +1975,7 @@ input,select,textarea,button{max-width:100%}
 })();
 </script>
 <script src="./services/number-to-words.js"></script>
+<script src="./services/image-safety.js"></script>
 <script>
 const SV0=[["Saisie de texte (page)",500],["Impression noir (page)",300],["Impression couleur (page)",1000],["Scannage simple",1000],["Scannage + envoi",2000],["Flocage de maillot",50000],["Décoration de t-shirt",30000],["Confection de cachet",50000],["Plastification",3000],["Reliure",10000],["Cartes de visite (lot)",100000],["Installation caméra de surveillance",500000],["Déploiement wifi zone",2000000],["Création de site web",3000000],];
 const AC=["Caisse","Banque","Mobile Money"],K="sib-gestion-v1";
@@ -3058,7 +3059,6 @@ async function cpw(){
 }
 const SY=()=>(S.set&&S.set.sym)||"GNF";
 let PS={};
-function safeImageSrc(value){const src=String(value||"").trim();if(/^https:\/\//i.test(src)&&!/[\s"'<>]/.test(src))return src;if(/^data:image\/(?:png|jpeg|webp|svg\+xml);base64,[A-Za-z0-9+/]+=*$/i.test(src))return src;return "";}
 const SIB_PRINT_LOGO_DATA=new URL("/assets/sib-logo-print.webp",window.location.origin).href;
 function coHead(){const s=S.set||{},logo=SIB_PRINT_LOGO_DATA,l=[s.adr,[s.ville,s.pays].filter(Boolean).join(", "),s.tel,s.mail,s.web].filter(Boolean),legal=[s.rccm?"RCCM : "+s.rccm:"",s.nif?"NIF : "+s.nif:""].filter(Boolean);return`<div class="sib-doc-head" style="display:flex;gap:12px;align-items:center;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #d8deea;color:#172033"><img src="${esc(logo)}" alt="Logo ${esc(s.nom||"SIB")}" style="display:block;height:52px;max-width:125px;object-fit:contain"><div style="min-width:0"><b style="font-size:14px">${esc(s.nom||"Soritech Innov Business")}</b>${l.length?`<br><small>${l.map(esc).join(" · ")}</small>`:""}${legal.length?`<br><small>${legal.map(esc).join(" · ")}</small>`:""}<br><small style="color:#53627a">${esc(s.app||"SIB Gestion")}</small></div></div>`}
 const SIB_BRANDING_CACHE_KEY="sib-public-branding-v1";
