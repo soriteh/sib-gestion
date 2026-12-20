@@ -1980,6 +1980,7 @@ input,select,textarea,button{max-width:100%}
 <script src="./services/iso-today.js"></script>
 <script src="./services/format-money-gnf.js"></script>
 <script src="./services/line-total.js"></script>
+<script src="./services/format-date-fr.js"></script>
 <script src="./services/image-safety.js"></script>
 <script src="./services/cloud-errors.js"></script>
 <script src="./services/cloud-conflicts.js"></script>
@@ -3195,7 +3196,7 @@ document.addEventListener("change",e=>{if(e.target.id!="p_ph")return;const f=e.t
 const can=p=>(PM[RO]||P.map(x=>x[0])).includes(p),canCreateEmployee=()=>["Super Administrateur","Administrateur","Direction","RH"].includes(RO)&&can("rh"),td0=()=>L(new Date()),pad=(n,l)=>String(n).padStart(l,"0");
 const fld=(id,l,v="",t="text",x="")=>`<div><label for="${esc(id)}">${esc(l)}</label><input id="${esc(id)}" type="${esc(t)}" value="${esc(v)}" ${x}></div>`;
 const sel=(id,l,o,v)=>`<div><label for="${esc(id)}">${esc(l)}</label><select id="${esc(id)}">${o.map(x=>`<option${x==v?" selected":""}>${esc(x)}</option>`).join("")}</select></div>`;
-const bdg=(t,c)=>`<span class="bd ${esc(c)}">${esc(t)}</span>`,mois=m=>new Date(m+"-01T12:00").toLocaleDateString("fr-FR",{month:"long",year:"numeric"}),fdt=d=>d?d.slice(8)+"/"+d.slice(5,7)+"/"+d.slice(0,4):"—";
+const bdg=(t,c)=>`<span class="bd ${esc(c)}">${esc(t)}</span>`,mois=m=>new Date(m+"-01T12:00").toLocaleDateString("fr-FR",{month:"long",year:"numeric"}),fdt=d=>window.sibFormatDateFr(d);
 const SAT=()=>(S.set.rh||{}).sam=="oui",CT=["CDI","CDD","Stage","Prestataire / formateur"];
 function wd(a,b,sat){let n=0;for(let t=new Date(a+"T12:00");L(t)<=b;t.setDate(t.getDate()+1)){const d=t.getDay();if(d==0||(d==6&&!sat))continue;n++}return n}
 const monthsBetween=(a,y)=>{const x=new Date(a+"T12:00");let m=(y.getFullYear()-x.getFullYear())*12+y.getMonth()-x.getMonth();if(y.getDate()<x.getDate())m--;return Math.max(0,m)};
