@@ -1992,6 +1992,7 @@ input,select,textarea,button{max-width:100%}
 <script src="./services/notification-kind.js"></script>
 <script src="./services/html-escape.js"></script>
 <script src="./services/client-reference.js"></script>
+<script src="./services/table-number-column.js"></script>
 <script>
 const SV0=[["Saisie de texte (page)",500],["Impression noir (page)",300],["Impression couleur (page)",1000],["Scannage simple",1000],["Scannage + envoi",2000],["Flocage de maillot",50000],["Décoration de t-shirt",30000],["Confection de cachet",50000],["Plastification",3000],["Reliure",10000],["Cartes de visite (lot)",100000],["Installation caméra de surveillance",500000],["Déploiement wifi zone",2000000],["Création de site web",3000000],];
 const AC=["Caisse","Banque","Mobile Money"],K="sib-gestion-v1";
@@ -2518,9 +2519,7 @@ const PJS=["Devis","En cours","Livré","Clôturé"],dt=x=>new Date(x).toLocaleDa
 const F=(id,l,t="text",o=0,v="")=>`<div><label for="${esc(id)}">${esc(l)}</label>${o?`<select id="${esc(id)}">${o.map(x=>`<option>${esc(x)}</option>`).join("")}</select>`:`<input id="${esc(id)}" type="${esc(t)}"${t=="number"?' min="0"':""} value="${esc(v??"")}">`}</div>`;
 const _sibTables={};let _sibTableSeq=0;
 function _sibHasNumberColumn(headers){
- if(!headers||!headers.length)return false;
- const first=String(headers[0]).trim().toLowerCase().replace(/\s/g,"");
- return ["n°","nº","no","no.","numero","numéro","#","n"].indexOf(first)!==-1;
+ return window.sibHasNumberColumn(headers);
 }
 function _sibTableDraw(id){
  const o=_sibTables[id];if(!o)return;
