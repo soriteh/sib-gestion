@@ -1994,6 +1994,7 @@ input,select,textarea,button{max-width:100%}
 <script src="./services/client-reference.js"></script>
 <script src="./services/table-number-column.js"></script>
 <script src="./services/hr-date-calculations.js"></script>
+<script src="./services/compact-number.js"></script>
 <script>
 const SV0=[["Saisie de texte (page)",500],["Impression noir (page)",300],["Impression couleur (page)",1000],["Scannage simple",1000],["Scannage + envoi",2000],["Flocage de maillot",50000],["Décoration de t-shirt",30000],["Confection de cachet",50000],["Plastification",3000],["Reliure",10000],["Cartes de visite (lot)",100000],["Installation caméra de surveillance",500000],["Déploiement wifi zone",2000000],["Création de site web",3000000],];
 const AC=["Caisse","Banque","Mobile Money"],K="sib-gestion-v1";
@@ -2816,7 +2817,7 @@ const grp=(a,k,v)=>{const o={};a.forEach(x=>o[k(x)]=(o[k(x)]||0)+v(x));return Ob
 function donut(it,vide){const ts=sum(it.map(x=>x[1]));if(!ts)return`<p style="color:var(--mu)">${vide}</p>`;let off=0;
  const sg=it.map(([n,v],i)=>{const len=v/ts*251.3,c=`<circle class="sg" r="40" cx="60" cy="60" fill="none" stroke="${CL[i%6]}" stroke-width="16" stroke-dasharray="${len} ${251.3-len}" stroke-dashoffset="${-off}" style="animation-delay:${i*120}ms"><title>${esc(n)} · ${fm(v)}</title></circle>`;off+=len;return c}).join("");
  return`<svg viewBox="0 0 120 120" style="width:130px;display:block;margin:8px auto" role="img"><g transform="rotate(-90 60 60)">${sg}</g></svg><div class="lg">${it.map(([n,v],i)=>`<div><span><i class="dot" style="background:${CL[i%6]}"></i>${esc(n)}</span><b>${Math.round(v/ts*100)}%</b></div>`).join("")}</div>`}
-const ab=n=>n>=1e6?(n/1e6).toFixed(1).replace(".0","")+" M":n>=1e3?Math.round(n/1e3)+" k":String(Math.round(n));
+const ab=n=>window.sibCompactNumber(n);
 const MP=[[/ · (recette|depense|transfert|annulation) · /,"hist"],[/^Devis|^DEV-/,"dev"],[/^Employé/,"rh"],[/^Congé/,"cg"],[/^Présences/,"pr"],[/^Paie|^Bulletin|^Salaire/,"pa"],[/^Utilisateur|^Mot de passe/,"usr"],[/^Param/,"set"],[/^Facture|^FAC-/,"fac"],[/^Client/,"cli"],[/^Fournisseur|^ACH-/,"fo"],[/^Article|^Sortie/,"st"],[/^Projet|^PROJ-/,"pj"]];
 function det(id){const e=S.e.find(x=>x.id==id);if(!e)return;const o=ctx(e),rw=(a,b)=>`<tr><th>${esc(a)}</th><td>${esc(b==null?"":String(b))}</td></tr>`;
  $("mdc").innerHTML=`<h2>${esc(e.no||"")}</h2><div class="tw"><table><tbody>${rw("Date et heure",new Date(e.d).toLocaleString("fr-FR"))}${rw("Type",e.t=="transfert"?"Transfert interne (exclu des recettes et dépenses)":e.t)}${rw("Compte",e.t=="transfert"?e.a+" → "+e.b:e.a)}${rw("Montant",fm(e.m))}${e.c?rw("Client",e.c):""}${e.cat?rw("Catégorie",e.cat):""}${e.lines?rw("Détail",e.lines.map(l=>l.s||"").join(", ")):""}${o?rw("Annule",o.no):""}${rw("Statut",gone(e)?"Annulée":"Validée")}</tbody></table></div>`;$("mdl").classList.remove("hide")}
