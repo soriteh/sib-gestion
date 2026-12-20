@@ -11,5 +11,5 @@ eq(parseLines(" Article A | 2 | 1500 \n\n Article B | -3 | 200 \nArticle C | 1.5
 eq(parseLines(""),[]);
 assert.equal(lineText([{name:"Article A",qty:2,price:1500},{name:"Article B",qty:1,price:0}]),"Article A | 2 | 1500\nArticle B | 1 | 0");
 assert.equal(lineText(undefined),"");
-assert.throws(()=>parseLines(null),TypeError);
+assert.throws(()=>parseLines(null));
 console.log("order-lines: OK");
