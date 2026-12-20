@@ -1991,6 +1991,7 @@ input,select,textarea,button{max-width:100%}
 <script src="./services/cloud-conflicts.js"></script>
 <script src="./services/notification-kind.js"></script>
 <script src="./services/html-escape.js"></script>
+<script src="./services/client-reference.js"></script>
 <script>
 const SV0=[["Saisie de texte (page)",500],["Impression noir (page)",300],["Impression couleur (page)",1000],["Scannage simple",1000],["Scannage + envoi",2000],["Flocage de maillot",50000],["Décoration de t-shirt",30000],["Confection de cachet",50000],["Plastification",3000],["Reliure",10000],["Cartes de visite (lot)",100000],["Installation caméra de surveillance",500000],["Déploiement wifi zone",2000000],["Création de site web",3000000],];
 const AC=["Caisse","Banque","Mobile Money"],K="sib-gestion-v1";
@@ -2180,10 +2181,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-dis]");if(
 function num(p){const y=new Date().getFullYear(),k=p+y;S.n[k]=(S.n[k]||0)+1;return((S.set.pre&&S.set.pre[p])||p)+"-"+y+"-"+String(S.n[k]).padStart(6,"0")}
 function nextClientReference(){
  const year=new Date().getFullYear();
- const refs=(Array.isArray(S.c)?S.c:[]).map(c=>String(c?.code||"")).filter(x=>x.startsWith("REFC-"));
- let max=0;
- refs.forEach(ref=>{const m=ref.match(/^REFC-(?:[0-9]{4}-)?([0-9]+)$/);if(m)max=Math.max(max,Number(m[1])||0);});
- return "REFC-"+year+"-"+String(max+1).padStart(4,"0");
+ return window.sibNextClientReference(S.c, year);
 }
 function ensureClientReferences(){
  if(!Array.isArray(S.c))return false;
