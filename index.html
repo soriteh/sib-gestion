@@ -1975,6 +1975,7 @@ input,select,textarea,button{max-width:100%}
 })();
 </script>
 <script src="./services/number-to-words.js"></script>
+<script src="./services/amount-with-currency.js"></script>
 <script src="./services/image-safety.js"></script>
 <script src="./services/cloud-errors.js"></script>
 <script src="./services/cloud-conflicts.js"></script>
@@ -2012,10 +2013,6 @@ S=repairState(S);
 const $=i=>document.getElementById(i),fm=n=>Math.round(n).toLocaleString("fr-FR").replace(/\u202f/g," ")+" "+((S.set&&S.set.sym)||"GNF");
 
 
-function montantEnLettresAvecDevise(value){
- const devise="Francs Guinéens";
- return (Number(value)<0?"moins ":"")+montantEnLettres(value)+" "+devise;
-}
 const esc=window.sibEscapeHtml;
 let cloudSessionReady=false,cloudSaveChain=Promise.resolve(),cloudSaveErrorAt=0,cloudQueuedSnapshot=null,cloudWriteRunning=false;
 let cloudCommitPending=false,cloudCommitFailed=false,cloudSuccessMessages=[];
