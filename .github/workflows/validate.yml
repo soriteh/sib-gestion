@@ -26,6 +26,8 @@ jobs:
         run: node scripts/test-number-to-words.mjs
       - name: Test extracted ISO date utility
         run: node scripts/test-iso-today.mjs
+      - name: Test order and delivery date helper reuse
+        run: node scripts/test-order-delivery-date-helper.mjs
       - name: Test extracted automatic hourly theme utility
         run: node scripts/test-hourly-theme.mjs
       - name: Test extracted amount with currency utility
