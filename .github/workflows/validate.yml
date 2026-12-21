@@ -58,6 +58,8 @@ jobs:
         run: node scripts/test-low-stock-items.mjs
       - name: Test open client invoice summary
         run: node scripts/test-open-client-invoice-summary.mjs
+      - name: Test stock exit validation
+        run: node scripts/test-stock-exit-validation.mjs
       - name: Test client invoice payment accounting
         run: node scripts/test-invoice-payment-accounting.mjs
       - name: Test client invoice payment status
