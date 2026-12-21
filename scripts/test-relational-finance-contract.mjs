@@ -42,5 +42,7 @@ assert.match(paymentLedger, /Validated payments are immutable/i);
 assert.match(paymentLedger, /Only a validated original payment can be reversed/i);
 assert.match(paymentLedger, /new\.direction = original\.direction/);
 assert.match(paymentLedger, /reversal_reason/);
+assert.match(paymentLedger, /new\.document_id is distinct from original\.document_id/);
+assert.match(paymentLedger, /new\.client_id is distinct from original\.client_id/);
 
 console.log("Relational documents/payments baseline contract checks passed.");
