@@ -1,0 +1,14 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+const window = {};
+vm.runInNewContext(readFileSync("services/purchase-receipt-status.js", "utf8"), { window });
+const status = window.sibGetPurchaseOrderReceiptStatus;
+const order = { id: "po1", status: "Envoyée", lines: [{ name: "Routeur", qty: 5 }, { name: "Câble", qty: 10 }] };
+assert.equal(status(order, []), "Envoyée");
+assert.equal(status(order, [{ orderId: "other", lines: [{ name: "Routeur", qty: 5 }] }]), "Envoyée");
+assert.equal(status(order, [{ orderId: "po1", lines: [{ name: "routeur", qty: 2 }] }]), "Partiellement reçu");
+assert.equal(status(order, [{ orderId: "po1", lines: [{ name: "Routeur", qty: 5 }, { name: "Câble", qty: 10 }] }]), "Réceptionné");
+assert.equal(status(order, [{ orderId: "po1", lines: [{ name: "Câble", qty: 10, orderLineIndex: 1 }, { name: "Routeur", qty: 5, orderLineIndex: 0 }] }]), "Réceptionné");
+assert.equal(status({ id: "empty", lines: [] }, []), "Brouillon");
+console.log("Purchase receipt status tests passed.");
