@@ -98,3 +98,20 @@ Conclusion : la condition fixe ne bloque pas l'organisation actuellement configu
 Les policies d'accès aux présences utilisent les memberships actifs et les rôles autorisés ; la policy de lecture des check-ins limite l'accès à l'utilisateur concerné ou à un administrateur interne. Les demandes de formation restent publiquement insérables via une policy dédiée, tandis que la lecture, la modification et la suppression sont réservées à l'administration du site. Les cours publiés sont lisibles publiquement et leur gestion reste réservée à l'administration.
 
 Ces constats décrivent les expressions live observées ; ils ne remplacent pas les tests d'autorisation exécutés avec des sessions réelles de chaque rôle.
+
+
+## 7. Inventaire complémentaire de sécurité du schéma public — lecture seule
+
+Un contrôle additionnel du catalogue PostgreSQL a été effectué après l'audit financier :
+
+- Aucune table ou table partitionnée du schéma `public` observée n'est dépourvue de RLS.
+- Aucune vue du schéma `public` n'a été retournée par l'inventaire.
+- Aucune policy du schéma `public` ne référence `user_metadata` dans ses expressions `USING` ou `WITH CHECK`.
+- Plusieurs fonctions `SECURITY DEFINER` existent dans `public`. La fonction `get_sib_public_branding()` est exécutable par `anon` et `authenticated`, ce qui demeure le point d'exposition public déjà identifié. Les autres fonctions relevées n'accordent pas EXECUTE à `anon`; certaines sont exécutables par `authenticated` et doivent continuer à être évaluées individuellement selon leur corps, leurs contrôles d'identité et leur surface d'appel.
+- Les tables `sib_whatsapp_contacts` et `sib_whatsapp_message_log` ont RLS activée. Leurs policies métier contiennent toutefois un UUID d'organisation codé en dur et vérifient l'appartenance dans `organization_memberships`. Ce comportement limite actuellement les données à une seule organisation ; il ne constitue pas un modèle multi-organisation générique. La policy de gestion des contacts autorise les rôles Administrateur, Direction et RH ; la lecture des journaux autorise aussi Comptable.
+
+### Limites et décision
+
+Cet inventaire est un relevé du catalogue, pas un test d'accès exécuté sous des identités de chaque rôle. L'absence de tables sans RLS ne prouve pas que chaque policy est correcte. Il faut encore tester les chemins SELECT/INSERT/UPDATE/DELETE sous des comptes isolés, confirmer l'organisation de chaque membership et examiner individuellement les fonctions SECURITY DEFINER.
+
+Aucune policy, fonction, ACL, table ou donnée n'a été modifiée pendant ce contrôle.
