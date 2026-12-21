@@ -1997,6 +1997,7 @@ input,select,textarea,button{max-width:100%}
 <script src="./services/leave-balance.js"></script>
 <script src="./services/leave-overlap.js"></script>
 <script src="./services/employee-approved-leave.js"></script>
+<script src="./services/leave-request-validation.js"></script>
 <script src="./services/attendance-monthly-summary.js"></script>
 <script src="./services/compact-number.js"></script>
 <script src="./services/payroll-calculation.js"></script>
@@ -3266,8 +3267,8 @@ function drawCg(){const el=$("cg");if(!el)return;if(!can("cg")){el.innerHTML=noA
  <div class="box"><b>Demandes</b>${T(["Employé","Type","Du","Au","Jours","Statut","Décision",""],rows.map(c=>{const e=eById(c.emp);return`<tr><td>${esc(eN(e))}</td><td>${esc(c.type)}</td><td>${fdt(c.d1)}</td><td>${fdt(c.d2)}</td><td class="r">${c.j}</td><td>${bdg(c.st,LS[c.st])}</td><td>${c.dec?esc(c.dec):"—"}</td><td>${c.st=="En attente"?`<button class="s" data-a="cgok" data-i="${c.id}">Approuver</button> <button class="s" data-a="cgno" data-i="${c.id}">Refuser</button>`:c.st=="Approuvé"&&c.d2>=td?`<button class="s dg" data-a="cgcan" data-i="${c.id}">Annuler</button>`:""}</td></tr>`}))}</div>
  <div class="box leave-balance-box"><b>Soldes de congé annuel</b>${T(["Employé","Acquis","Pris","En attente","Solde"],A.map(e=>`<tr><td>${esc(eN(e))}</td><td class="r">${acq(e)} j</td><td class="r">${taken(e)} j</td><td class="r">${sum(S.cg.filter(c=>c.emp==e.id&&c.type=="Congé annuel"&&c.st=="En attente").map(c=>c.j))} j</td><td class="r"><b>${solde(e)} j</b></td></tr>`))}<p class="sd" style="margin:10px 0 0">Acquisition : ${(S.set.rh||{}).cgm} jour(s) par mois de service, ${SAT()?"samedi travaillé":"du lundi au vendredi"}. Modifiable dans Paramètres.</p></div>`;updCg()}
 function updCg(){const i=$("cg_info");if(!i||!$("cg_e"))return;const e=eById($("cg_e").value),d1=$("cg_d1").value,d2=$("cg_d2").value,t=$("cg_t").value;if(!e.id||!d1||!d2){i.innerHTML="";return}
- if(d2<d1){i.innerHTML=nb("er","","La date de fin précède la date de début.");return}const j=wd(d1,d2,SAT()),ov=window.sibFindLeaveOverlap(S.cg,e.id,d1,d2);
- i.innerHTML=ov?nb("er","","Cet employé a déjà une demande du "+fdt(ov.d1)+" au "+fdt(ov.d2)+" ("+ov.st.toLowerCase()+").")+"":j==0?nb("wa","","Cette période ne contient aucun jour ouvré."):t=="Congé annuel"&&j>solde(e)?nb("er","","Solde insuffisant : "+j+" jour(s) demandé(s), "+solde(e)+" jour(s) disponible(s).")+"":nb("in","",j+" jour(s) ouvré(s)"+(t=="Congé annuel"?" · solde actuel : "+solde(e)+" jour(s).":"."))}
+ const v=window.sibValidateLeaveRequest({employeeId:e.id,startDate:d1,endDate:d2,type:t,requests:S.cg,availableBalance:solde(e),workingDays:wd,includeSaturday:SAT()});
+ i.innerHTML=v.status==="invalid-date"?nb("er","","La date de fin précède la date de début."):v.status==="overlap"?nb("er","","Cet employé a déjà une demande du "+fdt(v.overlap.d1)+" au "+fdt(v.overlap.d2)+" ("+v.overlap.st.toLowerCase()+")."):v.status==="no-working-days"?nb("wa","","Cette période ne contient aucun jour ouvré."):v.status==="insufficient-balance"?nb("er","","Solde insuffisant : "+v.days+" jour(s) demandé(s), "+v.availableBalance+" jour(s) disponible(s)."):nb("in","",v.days+" jour(s) ouvré(s)"+(t=="Congé annuel"?" · solde actuel : "+v.availableBalance+" jour(s).":"."))}
 // ---------- Présences
 function drawPt(){const el=$("pr");if(!el)return;if(!can("pr")){el.innerHTML=noAcc("suivi des présences");return}
  const emps=S.emp.filter(e=>e.st=="Actif"&&e.emb<=PRD),data=S.pt[PRD]||{},ms=PRM+"-01",me=L(new Date(+PRM.slice(0,4),+PRM.slice(5,7),0,12)),tdy=td0(),dw=new Date(PRD+"T12:00").getDay(),off=dw==0||(dw==6&&!SAT()),beforeStart=tdy<PRESENCE_START_DATE;
