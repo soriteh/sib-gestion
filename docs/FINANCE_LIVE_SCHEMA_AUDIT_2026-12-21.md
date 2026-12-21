@@ -166,3 +166,28 @@ Les liens de remédiation Supabase sont disponibles dans le tableau de bord des 
 - [Méthodes MFA](https://supabase.com/docs/guides/auth/auth-mfa)
 
 Aucun paramètre Auth, privilège, policy ou fonction n'a été modifié pendant ce contrôle.
+
+
+## 10. Revue ciblée des cinq fonctions SECURITY DEFINER — définitions live
+
+Les définitions complètes, ACL, propriétaires et paramètres `proconfig` ont été relus dans le catalogue PostgreSQL en lecture seule. Les cinq fonctions ont un `search_path` vide et appartiennent à `postgres`.
+
+| Fonction | Contrôle constaté | Point d'attention |
+|---|---|---|
+| `get_sib_public_branding()` | Retourne uniquement logo, favicon, nom et nom d'application ; limite le format et la taille des images, tronque les libellés. | Fonction publique intentionnelle à confirmer fonctionnellement ; la donnée est limitée à une organisation codée en dur. |
+| `sib_attendance_confirm(uuid)` | Exige `auth.uid()` égal au `user_id` du pointage ciblé ; verrouille la ligne avant confirmation ; journalise l'action. | L'accès repose sur la propriété du pointage, sans contrôle explicite d'appartenance active à l'organisation dans la fonction. Vérifier le cycle de vie des memberships et l'accès via les policies de lecture/écriture. |
+| `sib_bootstrap_first_admin(uuid,text)` | Exige une session, l'UUID de l'organisation SIB, verrouille l'organisation et refuse si un membership existe déjà. | Fonction sensible mais garde-fou de premier administrateur présent. Tester concurrence et première initialisation dans une base isolée. |
+| `sib_internal_create_conversation(...)` | Exige une session et un membership actif de l'auteur ; vérifie que tous les participants sont membres actifs de la même organisation ; valide type et titre. | La fonction n'impose pas de rôle particulier pour créer une conversation ; vérifier que cela correspond au modèle métier. |
+| `sib_save_app_state(...)` | Exige une session, un membership actif avec rôle administrateur normalisé, un objet JSON sous 5 Mo et une version attendue pour les mises à jour. | La fonction protège l'écriture centrale par rôle et version optimiste. Tester les conflits multi-appareils et les rôles réels. |
+
+### ACL observées
+
+- `get_sib_public_branding()` : EXECUTE accordé à `anon`, `authenticated` et `service_role`.
+- Les quatre autres fonctions : EXECUTE accordé à `authenticated` et `service_role`, pas à `anon`.
+- Toutes les cinq sont `SECURITY DEFINER` avec `search_path = ''`.
+
+### Conclusion de revue
+
+Aucun défaut d'accès direct non authentifié n'a été observé sur les quatre fonctions opérationnelles ; la fonction de branding constitue une surface publique limitée et doit rester strictement non sensible. Les contrôles d'identité et d'appartenance présents sont positifs, mais ne remplacent pas les tests d'autorisation exécutés avec de véritables JWT de test et des memberships synthétiques dans un environnement isolé.
+
+**Aucune fonction, ACL, policy ou donnée n'a été modifiée.** Les tests de concurrence, de révocation de membership et de séparation inter-organisation restent à réaliser hors production.
