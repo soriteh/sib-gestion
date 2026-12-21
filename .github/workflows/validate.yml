@@ -26,6 +26,12 @@ jobs:
         run: node scripts/test-supabase-client.mjs
       - name: Test online-only mode and push service worker
         run: node scripts/test-service-worker.mjs
+      - name: Test relational documents and payments baseline
+        run: node scripts/test-relational-finance-contract.mjs
+      - name: Test Supabase migration history reconciliation snapshot
+        run: node scripts/test-migration-history-reconciliation.mjs
+      - name: Test additive relational finance migration proposal
+        run: node scripts/test-relational-finance-migration-proposal.mjs
       - name: Test sync conflict safety
         run: node scripts/test-sync-conflict.mjs
       - name: Test shared-state authorization
@@ -48,3 +54,32 @@ jobs:
         run: node scripts/test-ai-agent-prompt.mjs
       - name: Test site-admin client denial policy
         run: node scripts/test-site-admin-access.mjs
+
+  postgres-migration-proposal:
+    name: PostgreSQL migration proposal integration test
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: sib_finance_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d sib_finance_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Execute additive proposal against ephemeral PostgreSQL
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/sib_finance_test
+        run: bash scripts/test-relational-finance-migration-proposal-postgres.sh

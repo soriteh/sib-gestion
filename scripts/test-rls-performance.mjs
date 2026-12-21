@@ -63,6 +63,32 @@ assert.ok(sql.includes("create or replace function public.sib_internal_is_admin"
 assert.ok(sql.includes("'super administrateur'"), "Super Administrateur role alias must be recognized");
 assert.match(sql, /create policy sib_whatsapp_contacts_manage/i);
 assert.match(sql, /create policy sib_whatsapp_logs_read/i);
+assert.match(sql, /create policy sib_whatsapp_logs_read/i);
+
+// Both WhatsApp policies are declared twice in this migration. The final
+// definitions inside the transaction replace the earlier normalized variants.
+// Assert the effective (last) definitions explicitly so this ambiguity cannot
+// silently change without a deliberate test update.
+for (const policyName of ["sib_whatsapp_contacts_manage", "sib_whatsapp_logs_read"]) {
+  const definitions = [...sql.matchAll(new RegExp(
+    "create\\s+policy\\s+" + policyName + "[\\s\\S]*?;", "gi"
+  ))].map(match => match[0]);
+  assert.equal(definitions.length, 2,
+    policyName + " must have exactly two known definitions until the duplicate is removed");
+  const effective = definitions.at(-1);
+  assert.match(effective, new RegExp("m\\.role\\s*=\\s*any\\(array\\[", "i"),
+    policyName + " final definition must preserve the current exact-role contract");
+  assert.doesNotMatch(effective, new RegExp("lower\\(trim\\(coalesce\\(m\\.role", "i"),
+    policyName + " final definition must not be mistaken for the earlier normalized variant");
+}
+const effectiveContacts = [...sql.matchAll(new RegExp(
+  "create\\s+policy\\s+sib_whatsapp_contacts_manage[\\s\\S]*?;", "gi"
+))].at(-1)?.[0] || "";
+const effectiveLogs = [...sql.matchAll(new RegExp(
+  "create\\s+policy\\s+sib_whatsapp_logs_read[\\s\\S]*?;", "gi"
+))].at(-1)?.[0] || "";
+assert.match(effectiveContacts, new RegExp("'Administrateur','Direction','RH'"));
+assert.match(effectiveLogs, new RegExp("'Administrateur','Direction','RH','Comptable'"));
 assert.ok(sql.toLowerCase().includes("begin;") && sql.toLowerCase().includes("commit;"));
 for (const forbidden of ["drop table", "drop schema", "drop database", "truncate ", "delete from"]) {
   assert.equal(sql.toLowerCase().includes(forbidden), false,
