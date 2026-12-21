@@ -374,3 +374,10 @@ Les scripts `supabase/00_*.sql` à `supabase/09_*.sql` ont été examinés comme
 - `supabase/08_user_profiles.sql` définit le schéma de base de `sib_user_profiles`; `supabase/09_fix_avatar_data_url.sql` contient des corrections successives de colonnes. Ensemble, ils expliquent une partie du schéma live, mais ne remplacent pas le fichier historique `20261025012147_fix_user_profile_missing_columns.sql`.
 
 Les scripts racine restent utiles pour comprendre les étapes historiques et préparer une future reconstitution contrôlée. Ils ne doivent pas être copiés automatiquement dans `supabase/migrations/` ni exécutés en production.
+
+## Vérification ciblée de la migration d'alertes de rétention
+
+Une recherche catalogue en lecture seule a été exécutée sur les schémas `public` et `private`, en ciblant les noms de tables, fonctions et policies contenant `retention`. Aucun objet correspondant n'a été retourné.
+
+Cette absence de nom explicite ne prouve pas que la migration `20261031003248_sib_user_retention_alerts` n'a aucun effet : elle peut avoir utilisé un nom générique ou modifié un objet existant. Toutefois, elle empêche de confirmer son effet par simple recherche nominale. Le SQL source exact et l'inventaire des objets modifiés restent à retrouver à partir du journal Git historique ou des journaux d'exécution disponibles. Ne pas exécuter de correction ou de suppression sur cette seule base.
+
