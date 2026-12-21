@@ -108,6 +108,7 @@ SQL
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/proposals/20261221090000_add_legacy_ids_finance_documents.sql
 
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/proposals/20261221100000_enforce_finance_tenant_consistency.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/proposals/20261221110000_immutable_payments_and_reversals.sql
 
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
 -- Prepare valid parent rows in both synthetic organizations.
@@ -285,6 +286,74 @@ BEGIN
     NULL;
   END;
 END $$;
+
+
+-- Validated payment history is append-only; corrections are opposite entries.
+DO $ledger$
+DECLARE
+  original_id uuid;
+  account_id uuid;
+BEGIN
+  SELECT p.id, p.financial_account_id INTO original_id, account_id
+  FROM public.sib_payments p WHERE p.payment_number = 'PAY-001';
+
+  INSERT INTO public.sib_payments (
+    organization_id, document_id, financial_account_id, payment_number,
+    direction, payment_method, amount, currency, status, reversal_of_payment_id, reversal_reason
+  )
+  SELECT organization_id, document_id, account_id, 'PAY-001-REV',
+         'Sortie', payment_method, amount, currency, 'Validé', original_id,
+         'Correction de test'
+  FROM public.sib_payments WHERE id = original_id;
+
+  -- A validated original cannot be changed or deleted.
+  BEGIN
+    UPDATE public.sib_payments SET amount = 1 WHERE id = original_id;
+    RAISE EXCEPTION 'Validated payment update unexpectedly accepted';
+  EXCEPTION WHEN SQLSTATE '55000' THEN NULL;
+  END;
+  BEGIN
+    DELETE FROM public.sib_payments WHERE id = original_id;
+    RAISE EXCEPTION 'Validated payment delete unexpectedly accepted';
+  EXCEPTION WHEN SQLSTATE '55000' THEN NULL;
+  END;
+
+  -- A validated reversal is itself immutable.
+  BEGIN
+    UPDATE public.sib_payments SET reversal_reason = 'Changed'
+    WHERE payment_number = 'PAY-001-REV';
+    RAISE EXCEPTION 'Validated reversal update unexpectedly accepted';
+  EXCEPTION WHEN SQLSTATE '55000' THEN NULL;
+  END;
+
+  -- Only one reversal may exist for an original payment.
+  BEGIN
+    INSERT INTO public.sib_payments (
+      organization_id, document_id, financial_account_id, payment_number,
+      direction, payment_method, amount, currency, status, reversal_of_payment_id, reversal_reason
+    )
+    SELECT organization_id, document_id, financial_account_id, 'PAY-001-REV-DUP',
+           'Sortie', payment_method, amount, currency, 'Validé', id,
+           'Duplicate reversal'
+    FROM public.sib_payments WHERE id = original_id;
+    RAISE EXCEPTION 'Duplicate reversal unexpectedly accepted';
+  EXCEPTION WHEN unique_violation THEN NULL;
+  END;
+
+  -- A reversal with a different amount must be rejected.
+  BEGIN
+    INSERT INTO public.sib_payments (
+      organization_id, document_id, financial_account_id, payment_number,
+      direction, payment_method, amount, currency, status, reversal_of_payment_id, reversal_reason
+    )
+    SELECT organization_id, document_id, financial_account_id, 'PAY-001-REV-BAD',
+           'Sortie', payment_method, amount - 1, currency, 'Validé', id,
+           'Incorrect amount'
+    FROM public.sib_payments WHERE id = original_id;
+    RAISE EXCEPTION 'Mismatched reversal amount unexpectedly accepted';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+END $ledger$;
 
 -- All pre-existing business rows and their values must survive unchanged.
 DO $$
