@@ -40,6 +40,8 @@ jobs:
         run: node scripts/test-supplier-invoice-accounting.mjs
       - name: Test supplier payment validation
         run: node scripts/test-supplier-payment-validation.mjs
+      - name: Test supplier payment reconciliation
+        run: node scripts/test-supplier-payment-reconciliation.mjs
       - name: Test purchase receipt status
         run: node scripts/test-purchase-receipt-status.mjs
       - name: Test supplier purchase summary
