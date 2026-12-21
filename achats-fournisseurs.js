@@ -335,12 +335,13 @@
       e.preventDefault();
       var value = Number(amountInput.value);
       var account = accountInput.value;
+      var currentBalances = typeof bal === "function" ? bal() : null;
       var paymentValidation = window.sibValidateSupplierPayment({
         amount: value,
         due: due,
         account: account,
-        balance: typeof bal === "function" && bal() ? bal()[account] : undefined,
-        balanceAvailable: typeof bal === "function" && !!bal()
+        balance: currentBalances ? currentBalances[account] : undefined,
+        balanceAvailable: !!currentBalances
       });
       if (!paymentValidation.valid && paymentValidation.reason === "invalid-amount") {
         error.textContent = "Saisissez un montant entier positif, inférieur ou égal au reste dû (" + money(due) + " GNF).";
