@@ -193,3 +193,35 @@ Les définitions complètes, ACL, propriétaires et paramètres `proconfig` ont 
 Aucun défaut d'accès direct non authentifié n'a été observé sur les quatre fonctions opérationnelles ; la fonction de branding constitue une surface publique limitée et doit rester strictement non sensible. Les contrôles d'identité et d'appartenance présents sont positifs, mais ne remplacent pas les tests d'autorisation exécutés avec de véritables JWT de test et des memberships synthétiques dans un environnement isolé.
 
 **Aucune fonction, ACL, policy ou donnée n'a été modifiée.** Les tests de concurrence, de révocation de membership et de séparation inter-organisation restent à réaliser hors production.
+
+
+## 11. Cohérence inter-organisation des clés étrangères financières — contrôle catalogue
+
+Une revue ciblée des contraintes FK live a mis en évidence un manque de cohérence tenant au niveau du schéma relationnel.
+
+Les relations actuellement observées sont des FK simples sur les identifiants :
+- `sib_documents.client_id -> sib_clients.id` ;
+- `sib_document_lines.document_id -> sib_documents.id` ;
+- `sib_payments.document_id -> sib_documents.id` ;
+- `sib_payments.client_id -> sib_clients.id` ;
+- `sib_payments.financial_account_id -> sib_financial_accounts.id`.
+
+Les trois tables enfants portent également `organization_id`, mais les FK ci-dessus ne l'incluent pas. Les index composites uniques parentaux `(organization_id, id)` nécessaires à des FK composites ne sont pas présents dans l'inventaire live.
+
+**Risque de cohérence :** une contrainte FK simple garantit que l'objet parent existe, mais ne garantit pas qu'il appartient à la même organisation que la ligne enfant. Une insertion incohérente entre organisations pourrait donc satisfaire la FK actuelle si elle n'est pas bloquée par une autre règle applicative ou RLS. L'audit n'a pas tenté d'insérer de telles lignes en production.
+
+### Proposition de correction à tester hors production
+
+Préparer une proposition additive, hors de `supabase/migrations/`, qui :
+1. ajoute des index uniques `(organization_id, id)` sur les tables parentes concernées ;
+2. ajoute des FK composites `(organization_id, client_id)`, `(organization_id, document_id)` et `(organization_id, financial_account_id)` vers les mêmes organisations ;
+3. vérifie les références nullables selon la sémantique PostgreSQL standard ;
+4. teste les références croisées négatives avec deux organisations synthétiques dans PostgreSQL éphémère.
+
+Les relations à couvrir sont documents→clients, lignes→documents, paiements→documents, paiements→clients et paiements→comptes financiers. La relation services des lignes doit être évaluée séparément après confirmation du modèle d'organisation de `sib_services`.
+
+### Décision de sécurité
+
+Ce constat ne prouve pas qu'une fuite de données a eu lieu : les tables financières relationnelles étaient vides lors de l'audit et aucune tentative inter-organisation n'a été faite en production. Il révèle toutefois une faiblesse de défense en profondeur du schéma qui doit être corrigée avant l'activation des écritures financières relationnelles.
+
+Aucune FK, contrainte, policy, fonction ou donnée de production n'a été modifiée.
