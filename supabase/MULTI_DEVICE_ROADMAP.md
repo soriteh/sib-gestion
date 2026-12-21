@@ -19,7 +19,8 @@ La configuration Supabase est centralisée dans `supabase-config.js`. Chaque uti
 L'audit du 21 décembre 2026 a identifié une exception dans `formation/index.html` : le formulaire de préinscription stocke encore les demandes dans `localStorage` (`sib-formation-requests`). Les demandes ne sont donc pas centralisées et ne sont pas transmises à Supabase. Cette page ne respecte pas encore la règle en ligne uniquement.
 
 Avant de déclarer l'ensemble du dépôt conforme :
-- remplacer le stockage local par une soumission serveur vers `sib_formation_inquiries` ou une fonction Edge dédiée ;
+- vérifier et accorder explicitement le privilège SQL minimal ou déployer une fonction Edge dédiée ; la policy `anon INSERT` existe mais le privilège SQL `INSERT` est actuellement absent ;
+- remplacer le stockage local par une soumission serveur vers `sib_formation_inquiries` ou cette fonction Edge ;
 - conserver la validation des champs, les limites de débit et les protections anti-abus ;
 - n'afficher le succès qu'après confirmation du serveur ;
 - supprimer le faux panneau d'administration local ou le remplacer par un accès administrateur authentifié ;
