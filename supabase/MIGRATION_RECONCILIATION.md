@@ -110,3 +110,42 @@ Les mêmes blobs sont présents dans `main` et `audit/fix-all-anomalies`. La pr�
 Le nom exact de la migration des demandes publiques est `20261024032842_create_public_formation_inquiries` (pas `20261024032803`). Le fichier source correspondant reste manquant.
 
 Ne pas assimiler `20261025141311_reconcile_core_collections` à `20261025150303_reconcile_core_collections_verify` : il s'agit de deux entrées d'historique distinctes, et seule la première possède ici un fichier exact.
+
+
+## Contrôle étendu des branches et des objets live — 21 décembre 2026
+
+### Inventaire Git complémentaire
+
+L'arbre récursif des **57 branches actuellement publiées** du dépôt a été inspecté pour rechercher les migrations historiques absentes. Les 11 identifiants suivants n'ont été retrouvés comme fichiers SQL exacts dans aucun de ces arbres :
+
+- `20261024014403_attendance_checkin_0830`
+- `20261024023947_sib_whatsapp_rls_policy_fix`
+- `20261024032842_create_public_formation_inquiries`
+- `20261024033859_sib_formation_admin_portal`
+- `20261028014348_add_super_administrator_role`
+- `20261028014439_allow_super_administrator_in_rls`
+- `20261029100636_allow_super_administrateur_shared_state`
+- `20261031235118_enable_app_state_realtime`
+- `20261102012427_publish_safe_branding_for_login`
+- `20261129003704_require_aal2_in_service_role_edge_actions`
+- `20261129003916_serialize_formation_inquiry_rate_limits`
+
+La recherche de code sur la branche par défaut pour ces identifiants n'a retourné que le présent inventaire, pas les fichiers sources. Des fichiers SQL portant des horodatages alternatifs existent dans certaines branches, notamment des variantes historiques de communication interne et WhatsApp ; leurs noms et contenus ne suffisent pas à les assimiler aux migrations manquantes. Cette inspection ne constitue pas une preuve que les sources n'ont jamais existé hors des 57 pointes de branches consultées (par exemple dans un dépôt supprimé, un fork non accessible ou une sauvegarde externe).
+
+### État live observé en lecture seule
+
+Le catalogue PostgreSQL confirme actuellement les éléments suivants :
+
+- **Présence** : les tables `sib_attendance` et `sib_attendance_checkins` existent. La table de check-in possède une policy de lecture personnelle ou administrateur. Les fonctions `sib_attendance_confirm`, `sib_attendance_finalize_absences` et `sib_attendance_start_daily_checkin` existent. Ces objets attestent d'un état fonctionnel installé, mais ne restituent pas le SQL exact de `20261024014403_attendance_checkin_0830`.
+- **WhatsApp** : les tables `sib_whatsapp_contacts` et `sib_whatsapp_message_log` existent avec leurs policies. La policy de gestion des contacts contient actuellement un identifiant d'organisation fixé en dur et limite les rôles à Administrateur, Direction et RH ; ce point est à réexaminer dans un audit de portée organisationnelle avant toute modification. Il ne permet pas de reconstruire le contenu exact de `20261024023947_sib_whatsapp_rls_policy_fix`.
+- **Demandes de formation** : `sib_formation_inquiries`, sa policy d'insertion publique, ses policies administrateur, ainsi que le trigger `trg_sib_validate_formation_inquiry` et la fonction privée de validation existent. La logique live comprend la validation et la limitation des soumissions ; elle ne permet pas de répartir avec certitude le SQL entre les deux entrées historiques `20261129003845` et `20261129003916`.
+- **Rôle Super Administrateur** : la policy de lecture de `sib_app_state` reconnaît les libellés `super_admin`, `super administrateur` et `super admin`, en plus des rôles administratifs. C'est un indice d'effet installé, pas une copie de `20261028014348`, `20261028014439` ou `20261029100636`.
+- **Realtime** : la publication `supabase_realtime` contient `public.sib_app_state` et `public.sib_internal_notifications`. La présence de `sib_app_state` est cohérente avec l'effet attendu de la migration realtime, sans prouver le corps SQL historique.
+- **Branding public** : `public.get_sib_public_branding()` existe en `SECURITY DEFINER` et est exécutable par `anon` et `authenticated`. L'objet live ne fournit pas la migration historique exacte.
+- **Alertes de rétention** : aucun objet dont le nom contient `retention` n'a été retourné par la recherche ciblée du catalogue. Ce résultat ne prouve pas l'absence d'effet : la migration peut avoir touché un objet au nom générique.
+
+### Décision de réconciliation
+
+Ces observations augmentent le niveau de preuve sur les effets présents, mais **ne reconstituent pas les sources SQL historiques exactes**. Les fichiers alternatifs ne doivent pas être copiés ou renommés dans `supabase/migrations/` sur la seule base de leur proximité sémantique. Les migrations de production ne doivent pas être rejouées, corrigées ou recréées à partir de ces observations.
+
+Toutes les requêtes de ce contrôle étaient en lecture seule. Aucun schéma, privilège, policy, fonction, trigger, publication, historique de migration ou donnée métier n'a été modifié.
