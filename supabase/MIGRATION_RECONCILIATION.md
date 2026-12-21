@@ -80,7 +80,7 @@ Aucune modification des privilèges ou paramètres Auth n'a été effectuée pen
 
 Le fichier `formation/index.html` contient un formulaire de préinscription qui enregistre actuellement les demandes dans `localStorage` sous `sib-formation-requests`. La demande n'est donc pas transmise à Supabase et reste limitée au navigateur utilisé. Le texte de la page l'indique explicitement.
 
-Cette exception doit être remplacée par une soumission serveur vers le flux sécurisé de demandes de formation (table `sib_formation_inquiries` ou fonction dédiée), avec validation, protection anti-abus et confirmation serveur. Le panneau d'export local ne doit pas être présenté comme une administration centralisée.
+La table `sib_formation_inquiries` et son déclencheur de validation/limitation existent, et une politique RLS autorise l'insertion du rôle `anon`. Toutefois, le contrôle des privilèges SQL indique que `anon` ne possède pas actuellement le privilège `INSERT` sur cette table ; une policy RLS ne suffit pas à accorder ce privilège. Aucune fonction Edge publique dédiée aux préinscriptions n'est actuellement déployée. Il faut donc préparer puis faire valider un accès serveur minimal (GRANT INSERT strictement limité avec RLS, ou fonction Edge dédiée), avant de raccorder le formulaire. Le panneau d'export local ne doit pas être présenté comme une administration centralisée.
 
 Le stockage local utilisé par le client principal pour la politique d'expiration de session et le stockage technique de Supabase Auth est distinct du stockage de données métier. Le service worker principal est testé comme réservé aux notifications push, sans cache de pages ni de données métier.
 
