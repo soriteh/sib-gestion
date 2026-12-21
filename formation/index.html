@@ -70,7 +70,7 @@ inquiryForm.addEventListener('submit',async function(e){
  submitButton.textContent='Envoi en cours…';
  statusMessage.style.display='none';
  try{
-  var response=await fetch(config.url.replace(/\\/$/,'')+'/rest/v1/sib_formation_inquiries',{
+  var response=await fetch((config.url.endsWith('/')?config.url.slice(0,-1):config.url)+'/rest/v1/sib_formation_inquiries',{
    method:'POST',
    headers:{
     apikey:config.publishableKey,
