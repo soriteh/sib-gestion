@@ -3,8 +3,9 @@
   "use strict";
   function sibGetInvoicePaymentStatus(invoice, paidAmount) {
     const paid = Number(paidAmount) || 0;
-    const amount = Number(invoice && invoice.m) || 0;
-    if (invoice && invoice.x) return { label: "Annulée", className: "mu" };
+    if (!invoice) return { label: "Impayée", className: "no" };
+    const amount = invoice.m;
+    if (invoice.x) return { label: "Annulée", className: "mu" };
     if (paid >= amount) return { label: "Payée", className: "ok" };
     if (paid > 0) return { label: "Partielle", className: "wa" };
     return { label: "Impayée", className: "no" };
