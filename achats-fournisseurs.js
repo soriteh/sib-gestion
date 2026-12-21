@@ -37,7 +37,7 @@
   var invoices = function () { return S.supplierInvoices; };
   var payments = function () { return S.supplierPayments; };
   var supplierById = function (id) { return suppliers().find(function (x) { return String(x.id) === String(id); }); };
-  var invoiceAccounting = window.sibCreateSupplierInvoiceAccounting(payments());
+  var invoiceAccounting = window.sibCreateSupplierInvoiceAccounting(payments);
   var invoicePaid = function (inv) { return invoiceAccounting.paid(inv); };
   var invoiceDue = function (inv) { return invoiceAccounting.due(inv); };
   var statusBadge = function (status) {
