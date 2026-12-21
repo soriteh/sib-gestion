@@ -37,11 +37,9 @@
   var invoices = function () { return S.supplierInvoices; };
   var payments = function () { return S.supplierPayments; };
   var supplierById = function (id) { return suppliers().find(function (x) { return String(x.id) === String(id); }); };
-  var invoicePaid = function (inv) {
-    return payments().filter(function (p) { return String(p.invoiceId) === String(inv.id); })
-      .reduce(function (a, p) { return a + (Number(p.amount) || 0); }, 0);
-  };
-  var invoiceDue = function (inv) { return Math.max(0, (Number(inv.amount) || 0) - invoicePaid(inv)); };
+  var invoiceAccounting = window.sibCreateSupplierInvoiceAccounting(payments());
+  var invoicePaid = function (inv) { return invoiceAccounting.paid(inv); };
+  var invoiceDue = function (inv) { return invoiceAccounting.due(inv); };
   var statusBadge = function (status) {
     var cls = status === "Payée" || status === "Réceptionné" ? "ok" : status === "En retard" ? "no" : "wa";
     return '<span class="bd ' + cls + '">' + esc(status) + '</span>';
