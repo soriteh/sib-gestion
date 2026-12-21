@@ -76,15 +76,15 @@ for (const policyName of ["sib_whatsapp_contacts_manage", "sib_whatsapp_logs_rea
   assert.equal(definitions.length, 2,
     policyName + " must have exactly two known definitions until the duplicate is removed");
   const effective = definitions.at(-1);
-  assert.match(effective, /m\\.role\\s*=\\s*any\\(array\\[/i,
+  assert.match(effective, new RegExp("m\\\\.role\\\\s*=\\\\s*any\\\\(array\\\\[", "i"),
     policyName + " final definition must preserve the current exact-role contract");
-  assert.doesNotMatch(effective, /lower\\(trim\\(coalesce\\(m\\.role/i,
+  assert.doesNotMatch(effective, new RegExp("lower\\\\(trim\\\\(coalesce\\\\(m\\\\.role", "i"),
     policyName + " final definition must not be mistaken for the earlier normalized variant");
 }
 const effectiveContacts = [...sql.matchAll(/create\\s+policy\\s+sib_whatsapp_contacts_manage[\\s\\S]*?;/gi)].at(-1)?.[0] || "";
 const effectiveLogs = [...sql.matchAll(/create\\s+policy\\s+sib_whatsapp_logs_read[\\s\\S]*?;/gi)].at(-1)?.[0] || "";
-assert.match(effectiveContacts, /'Administrateur','Direction','RH'/);
-assert.match(effectiveLogs, /'Administrateur','Direction','RH','Comptable'/);
+assert.match(effectiveContacts, new RegExp("'Administrateur','Direction','RH'"));
+assert.match(effectiveLogs, new RegExp("'Administrateur','Direction','RH','Comptable'"));
 assert.ok(sql.toLowerCase().includes("begin;") && sql.toLowerCase().includes("commit;"));
 for (const forbidden of ["drop table", "drop schema", "drop database", "truncate ", "delete from"]) {
   assert.equal(sql.toLowerCase().includes(forbidden), false,
