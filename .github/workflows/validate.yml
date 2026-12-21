@@ -42,6 +42,8 @@ jobs:
         run: node scripts/test-purchase-receipt-status.mjs
       - name: Test supplier purchase summary
         run: node scripts/test-supplier-purchase-summary.mjs
+      - name: Test purchase receipt quantity validation
+        run: node scripts/test-purchase-receipt-validation.mjs
       - name: Test extracted French date display formatter
         run: node scripts/test-format-date-fr.mjs
       - name: Test extracted French date and time formatter
