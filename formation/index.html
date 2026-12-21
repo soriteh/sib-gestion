@@ -17,12 +17,13 @@
 <section class="section courses-section" id="formations"><div class="wrap"><div class="secthead"><div><h2>Catalogue des formations</h2><p class="sub">Comparez les parcours et envoyez votre demande d’inscription.</p></div></div><div class="filters"><input id="search" type="search" placeholder="Rechercher une formation…"><select id="catfilter"><option value="">Tous les domaines</option><option>Bureautique</option><option>Infographie</option><option>Développement web</option><option>Réseaux</option><option>Maintenance</option><option>Gestion</option><option>Multimédia</option><option>Sécurité</option></select><select id="levelfilter"><option value="">Tous les niveaux</option><option>Débutant</option><option>Intermédiaire</option><option>Tous niveaux</option></select></div><div class="courses" id="courselist"></div><p id="empty" style="display:none">Aucune formation ne correspond à votre recherche.</p></div></section>
 <section class="section wrap" id="apropos"><div class="why"><div class="classroom"><div><span class="eyebrow">APPRENDRE • PRATIQUER • PROGRESSER</span><h2>Construisez votre avenir avec SIB</h2></div></div><div><h2>Pourquoi choisir SIB ?</h2><p class="sub">Un apprentissage axé sur les compétences et la pratique.</p><ul class="checks"><li>Exercices et projets pratiques</li><li>Accompagnement pédagogique</li><li>Suivi adapté à votre progression</li><li>Supports de cours selon la formation</li><li>Évaluations et attestation selon les conditions du centre</li><li>Conseils pour votre parcours professionnel</li></ul></div><div class="steps"><h3>Comment s’inscrire ?</h3><div class="step"><span class="num">1</span><span><b>Choisissez une formation</b><br><small>Consultez les domaines et niveaux.</small></span></div><div class="step"><span class="num">2</span><span><b>Envoyez votre demande</b><br><small>Renseignez vos coordonnées.</small></span></div><div class="step"><span class="num">3</span><span><b>Recevez les informations</b><br><small>Le centre confirme les dates et tarifs.</small></span></div><div class="step"><span class="num">4</span><span><b>Confirmez votre inscription</b><br><small>Selon les modalités communiquées par le centre.</small></span></div></div><div><h2>Un parcours selon vos objectifs</h2><p class="sub" style="line-height:1.8">Débutant ou professionnel, choisissez une formation adaptée à vos objectifs. Les tarifs, durées et dates sont à confirmer auprès du centre avant inscription.</p><a class="btn orange" href="#inscription">Demander des informations</a></div></div></section>
 <section class="stats"><div class="wrap statgrid"><div class="stat"><strong>Pratique</strong><span>Apprentissage appliqué</span></div><div class="stat"><strong>Suivi</strong><span>Accompagnement des apprenants</span></div><div class="stat"><strong>8 domaines</strong><span>Compétences variées</span></div><div class="stat"><strong>Votre avenir</strong><span>Objectif de chaque parcours</span></div></div></section>
-<section class="section contact" id="contact"><div class="wrap"><div class="secthead"><div><h2>Contact et inscription</h2><p class="sub">Parlez-nous de votre projet de formation.</p></div></div><div class="contactgrid"><div class="panel"><h3>Centre de formation SIB</h3><p>Vous souhaitez connaître le programme, les prochaines sessions ou les tarifs ? Envoyez votre demande.</p><p>📍 Conakry, Guinée</p><p>📞 Téléphone : à renseigner</p><p>✉️ E-mail : à renseigner</p><p class="hint">Les coordonnées et informations officielles doivent être complétées par le centre avant publication.</p></div><div class="panel" id="inscription"><h3>Formulaire de préinscription</h3><form id="form"><div class="formgrid"><label class="field">Nom complet *<input name="name" required placeholder="Nom et prénom"></label><label class="field">Téléphone *<input name="phone" type="tel" required placeholder="+224 …"></label><label class="field">E-mail<input name="email" type="email" placeholder="vous@exemple.com"></label><label class="field">Formation souhaitée *<select name="course" id="courseselect" required><option value="">Choisir une formation</option></select></label><label class="field full">Message<textarea name="message" rows="3" placeholder="Vos objectifs ou questions"></textarea></label><div class="field full"><button class="btn orange" type="submit">Préparer ma demande →</button><div class="success" id="success"></div><small class="hint">Cette version prépare une demande sur votre appareil. L’envoi automatique nécessite un serveur ou une intégration de messagerie.</small></div></div></form></div></div>
-<details class="admin"><summary>Administration de démonstration — demandes enregistrées sur cet appareil</summary><div class="adminbody"><p class="hint">Les données sont stockées uniquement dans le navigateur de cet appareil. Ce panneau ne remplace pas un espace administrateur sécurisé.</p><button class="btn blue sm" id="export">Exporter les demandes en CSV</button> <button class="btn sm" style="background:#fee2e2;color:#991b1b" id="clear">Effacer les demandes locales</button><div style="overflow:auto;margin-top:12px"><table><thead><tr><th>Date</th><th>Nom</th><th>Téléphone</th><th>Formation</th><th>E-mail</th></tr></thead><tbody id="requests"></tbody></table></div></div></details>
+<section class="section contact" id="contact"><div class="wrap"><div class="secthead"><div><h2>Contact et inscription</h2><p class="sub">Parlez-nous de votre projet de formation.</p></div></div><div class="contactgrid"><div class="panel"><h3>Centre de formation SIB</h3><p>Vous souhaitez connaître le programme, les prochaines sessions ou les tarifs ? Envoyez votre demande.</p><p>📍 Conakry, Guinée</p><p>📞 Téléphone : à renseigner</p><p>✉️ E-mail : à renseigner</p><p class="hint">Les coordonnées et informations officielles doivent être complétées par le centre avant publication.</p></div><div class="panel" id="inscription"><h3>Formulaire de préinscription</h3><form id="form"><div class="formgrid"><label class="field">Nom complet *<input name="name" required placeholder="Nom et prénom"></label><label class="field">Téléphone *<input name="phone" type="tel" required placeholder="+224 …"></label><label class="field">E-mail<input name="email" type="email" placeholder="vous@exemple.com"></label><label class="field">Formation souhaitée *<select name="course" id="courseselect" required><option value="">Choisir une formation</option></select></label><label class="field full">Message<textarea name="message" rows="3" placeholder="Vos objectifs ou questions"></textarea></label><div class="field full"><button class="btn orange" type="submit">Envoyer ma demande →</button><div class="success" id="success" role="status" aria-live="polite"></div><small class="hint">Votre demande sera transmise au serveur sécurisé du Centre de formation SIB. Elle ne sera pas enregistrée dans le stockage local de cet appareil.</small></div></div></form></div></div>
+
 </div></section>
 </main>
 <footer class="footend"><div class="wrap footgrid"><div class="brand" style="color:white"><span class="logo">S<i>I</i>B</span><span>SORITECH INNOV BUSINESS<small style="color:#bdcde5">INNOVER • DÉVELOPPER • CONNECTER</small></span></div><div><b>Centre de formation SIB</b><p>Conakry, Guinée</p></div><div><b>Liens utiles</b><p><a href="#formations">Formations</a> · <a href="#inscription">Inscription</a> · <a href="#contact">Contact</a></p></div></div><div class="wrap"><small>© <span id="year"></span> Soritech Innov Business. Tous droits réservés.</small></div></footer>
 <a class="whatsapp" href="https://wa.me/" aria-label="WhatsApp — numéro à configurer" title="Configurer le numéro WhatsApp du centre">✆</a>
+<script src="../supabase-config.js"></script>
 <script>
 (function(){
 'use strict';
@@ -40,12 +41,64 @@ var list=document.getElementById('courselist'),search=document.getElementById('s
 courses.forEach(function(c){var o=document.createElement('option');o.value=c.title;o.textContent=c.title;select.appendChild(o)});
 function render(){var q=search.value.toLowerCase(),cval=cat.value,lval=level.value,shown=courses.filter(function(c){return(!cval||c.cat===cval)&&(!lval||c.level===lval)&&((c.title+' '+c.cat+' '+c.desc).toLowerCase().indexOf(q)>=0)});list.innerHTML='';document.getElementById('empty').style.display=shown.length?'none':'block';shown.forEach(function(c){var el=document.createElement('article');el.className='course';var art=document.createElement('div');art.className='art';art.textContent=c.icon;var body=document.createElement('div');body.className='coursebody';var h=document.createElement('h3');h.textContent=c.title;var p=document.createElement('p');p.textContent=c.desc;var m=document.createElement('div');m.className='meta';m.textContent='◷ '+c.duration+'  ·  Niveau : '+c.level;var foot=document.createElement('div');foot.className='foot';var price=document.createElement('span');price.className='price';price.textContent=c.price;var b=document.createElement('button');b.className='btn orange sm';b.type='button';b.textContent='S’inscrire';b.addEventListener('click',function(){select.value=c.title;document.getElementById('inscription').scrollIntoView({behavior:'smooth'});});foot.append(price,b);body.append(h,p,m,foot);el.append(art,body);list.appendChild(el)})}
 search.addEventListener('input',render);cat.addEventListener('change',render);level.addEventListener('change',render);document.querySelectorAll('[data-cat]').forEach(function(el){el.addEventListener('click',function(){cat.value=el.getAttribute('data-cat');render();document.getElementById('formations').scrollIntoView({behavior:'smooth'})})});render();
-function getRequests(){try{return JSON.parse(localStorage.getItem('sib-formation-requests')||'[]')}catch(e){return[]}}
-function saveRequests(rows){localStorage.setItem('sib-formation-requests',JSON.stringify(rows))}
-function drawRequests(){var body=document.getElementById('requests');body.innerHTML='';getRequests().forEach(function(r){var tr=document.createElement('tr');[r.date,r.name,r.phone,r.course,r.email].forEach(function(v){var td=document.createElement('td');td.textContent=v||'';tr.appendChild(td)});body.appendChild(tr)})}
-document.getElementById('form').addEventListener('submit',function(e){e.preventDefault();var d=new FormData(e.target),r={date:new Date().toLocaleString('fr-FR'),name:d.get('name'),phone:d.get('phone'),email:d.get('email'),course:d.get('course'),message:d.get('message')};var rows=getRequests();rows.push(r);saveRequests(rows);drawRequests();var msg=document.getElementById('success');msg.style.display='block';msg.textContent='Demande enregistrée dans ce navigateur. Pour la transmettre au centre, téléchargez-la en CSV depuis le panneau Administration ou configurez un service d’envoi.';e.target.reset();});
-document.getElementById('export').addEventListener('click',function(){var rows=getRequests();var csv=[['Date','Nom','Téléphone','Formation','E-mail','Message']].concat(rows.map(function(r){return[r.date,r.name,r.phone,r.course,r.email,r.message]})).map(function(row){return row.map(function(v){return '"'+String(v||'').replace(/"/g,'""')+'"'}).join(';')}).join('\r\n');var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='demandes-formation-sib.csv';a.click();URL.revokeObjectURL(a.href)});
-document.getElementById('clear').addEventListener('click',function(){if(confirm('Effacer toutes les demandes enregistrées dans ce navigateur ?')){saveRequests([]);drawRequests()}});drawRequests();document.getElementById('year').textContent=new Date().getFullYear();
+var inquiryForm=document.getElementById('form');
+var submitButton=inquiryForm.querySelector('button[type="submit"]');
+var statusMessage=document.getElementById('success');
+function showStatus(message,isError){
+ statusMessage.style.display='block';
+ statusMessage.style.background=isError?'#fff0f0':'#e7f8ed';
+ statusMessage.style.color=isError?'#9b1c1c':'#126c39';
+ statusMessage.textContent=message;
+}
+inquiryForm.addEventListener('submit',async function(e){
+ e.preventDefault();
+ if(submitButton.disabled)return;
+ var config=window.SIB_SUPABASE_CONFIG;
+ if(!config||!config.url||!config.publishableKey){
+  showStatus('Le service de préinscription est momentanément indisponible. Veuillez réessayer plus tard.',true);
+  return;
+ }
+ var data=new FormData(inquiryForm);
+ var payload={
+  full_name:String(data.get('name')||'').trim(),
+  phone:String(data.get('phone')||'').trim(),
+  email:String(data.get('email')||'').trim()||null,
+  level:null,
+  course:String(data.get('course')||'').trim(),
+  message:String(data.get('message')||'').trim()||null
+ };
+ submitButton.disabled=true;
+ submitButton.textContent='Envoi en cours…';
+ statusMessage.style.display='none';
+ try{
+  var response=await fetch((config.url.endsWith('/')?config.url.slice(0,-1):config.url)+'/rest/v1/sib_formation_inquiries',{
+   method:'POST',
+   headers:{
+    apikey:config.publishableKey,
+    Authorization:'Bearer '+config.publishableKey,
+    'Content-Type':'application/json',
+    Prefer:'return=minimal'
+   },
+   body:JSON.stringify(payload)
+  });
+  if(!response.ok){
+   var errorBody={};
+   try{errorBody=await response.json()}catch(_){}
+   var code=String(errorBody.code||'');
+   if(code==='P0001')throw new Error('Trop de demandes ont été envoyées récemment avec ces coordonnées. Réessayez dans quelques minutes.');
+   if(code==='22023')throw new Error(errorBody.message||'Certaines informations saisies sont invalides. Vérifiez le formulaire.');
+   throw new Error('Le serveur n’a pas accepté votre demande. Vérifiez les informations et réessayez.');
+  }
+  inquiryForm.reset();
+  showStatus('Votre demande a bien été transmise au Centre de formation SIB. L’équipe vous contactera pour la suite.',false);
+ }catch(error){
+  showStatus(error&&error.message?error.message:'Impossible de transmettre la demande. Vérifiez votre connexion puis réessayez.',true);
+ }finally{
+  submitButton.disabled=false;
+  submitButton.textContent='Envoyer ma demande →';
+ }
+});
+document.getElementById('year').textContent=new Date().getFullYear();
 })();
 </script>
 </body></html>
