@@ -87,3 +87,21 @@ A draft SQL proposal is stored at `supabase/proposals/20261221090000_add_legacy_
 The proposal now has two levels of checks: a static contract test and an ephemeral PostgreSQL 17 integration test in GitHub Actions. The latter uses a disposable fixture aligned with the production catalog's verified finance column names, data types, key foreign keys, status/type constraints, and existing document/payment number uniqueness. It checks SQL execution, nullable legacy IDs, organization-scoped uniqueness for documents/lines/payments, and preservation of pre-existing business rows. This provides a no-cost test route without Supabase database branching; it does **not** replace a final Supabase RLS/role test on a disposable environment.
 
 Supabase database branching was blocked on the Free plan. No paid branch will be created. The proposal remains outside active migrations and must not be applied to production until schema-source reconciliation and isolated Supabase/RLS verification are complete.
+
+
+## Tenant consistency — additive proposal under test
+
+The read-only production catalog review identified single-column foreign keys for finance relations even though child rows also carry `organization_id`. This means referential existence is enforced, but same-organization ownership is not encoded in those foreign keys.
+
+A second SQL proposal is stored outside active migrations at `supabase/proposals/20261221100000_enforce_finance_tenant_consistency.sql`. It adds organization-scoped unique parent keys and composite foreign keys for:
+- documents → clients;
+- document lines → documents;
+- payments → documents;
+- payments → clients;
+- payments → financial accounts.
+
+The proposal preserves the existing document-line cascade behavior and uses restrictive deletes for client, document and account references. It validates all new constraints before commit. It does not change RLS, grants, runtime code, or production data.
+
+The PostgreSQL 17 ephemeral integration test now applies both additive proposals to a disposable fixture, verifies normal same-organization references, and expects foreign-key rejection for synthetic cross-organization document, line, payment, client and account references. This test is a schema-level guardrail, not a substitute for JWT/RLS tests.
+
+The proposal must remain outside `supabase/migrations/` until the missing migration history is reconciled and a disposable Supabase environment is available for RLS and role verification. No production SQL has been applied.
