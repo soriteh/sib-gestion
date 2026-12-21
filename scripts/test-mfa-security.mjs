@@ -8,7 +8,7 @@ const migration = readFileSync(
   "utf8"
 );
 
-assert.match(client, /async function ensureMfaIfRequired\(\)/);
+assert.match(client, /async function ensureMfaIfRequired\(session\)/,\n  "MFA enforcement must receive the active Supabase session");
 assert.match(client, /getAuthenticatorAssuranceLevel\(\)/);
 assert.match(client, /listFactors\(\)/);
 assert.match(client, /mfa\.challenge\(\{ factorId: factor\.id \}\)/);
