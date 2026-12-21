@@ -362,3 +362,15 @@ La migration `20261129003704_require_aal2_in_service_role_edge_actions` est une 
 ### Contrôle du statut de la PR de travail
 
 Après ces ajouts documentaires, la PR #53 reste ouverte et en brouillon. Sur le commit `8a6a91427144e0a96149c5ca55b08e036878a8be`, la sécurité statique a réussi ; la validation JavaScript/HTML, l'intégration PostgreSQL et le scan de secrets étaient encore en cours au dernier contrôle. Supabase Preview est ignorée et aucun déploiement de production n'a été effectué.
+
+## Analyse des scripts SQL racine comme sources indirectes
+
+Les scripts `supabase/00_*.sql` à `supabase/09_*.sql` ont été examinés comme pistes de récupération, sans les confondre avec des migrations versionnées.
+
+- `supabase/01_core_schema.sql` (blob `e31b94a77a82d47ef393c4f501e1dec9028cade3`) est une fondation additive qui crée notamment `sib_organizations` et `sib_memberships`. Ces deux tables ne sont pas présentes dans le schéma public live consulté, alors que `sib_clients`, `sib_services`, `sib_documents`, `sib_document_lines`, `sib_payments`, `sib_expenses` et `sib_financial_accounts` le sont. Le fichier n'est donc pas une reproduction complète du schéma initial appliqué et ne peut pas être attribué tel quel à `20261023044528_initialize_sib_gestion_core`.
+- `supabase/04_shared_app_state.sql` (blob `d6661b9ac028268acc18e52e7a5c528553a6d60a`) crée `sib_app_state` et ses premières policies ; la table existe live, mais les policies et la fonction de sauvegarde ont évolué dans des migrations ultérieures. Ce script est une source de conception/étape initiale, pas une preuve suffisante du SQL exact de la migration initiale.
+- `supabase/05_fix_admin_membership.sql` et `supabase/06_first_admin_setup.sql` sont des scripts opérationnels d'accès/bootstrap ; ils ne constituent pas les sources des migrations initiales de création de schéma.
+- `supabase/06_secure_shared_app_state.sql` et `supabase/07_align_relational_sync.sql` sont des étapes de sécurisation et d'alignement. Le second documente le pont entre `organizations` / `organization_memberships` et les tables relationnelles, mais n'établit pas la source du premier schéma.
+- `supabase/08_user_profiles.sql` définit le schéma de base de `sib_user_profiles`; `supabase/09_fix_avatar_data_url.sql` contient des corrections successives de colonnes. Ensemble, ils expliquent une partie du schéma live, mais ne remplacent pas le fichier historique `20261025012147_fix_user_profile_missing_columns.sql`.
+
+Les scripts racine restent utiles pour comprendre les étapes historiques et préparer une future reconstitution contrôlée. Ils ne doivent pas être copiés automatiquement dans `supabase/migrations/` ni exécutés en production.
