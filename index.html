@@ -2214,7 +2214,7 @@ function ensureClientReferences(){
 
 function eff(e){if(e.rev){const o=S.e.find(x=>x.id==e.rev);return o?eff(o).map(([a,d])=>[a,-d]):[]}
  if(e.t=="recette")return[[e.a,e.m]];if(e.t=="depense"||e.t=="decaissement")return[[e.a,-e.m]];return[[e.a,-e.m],[e.b,e.m]]}
-const gone=e=>S.e.some(x=>x.rev==e.id);
+const gone=e=>window.sibIsTransactionReversed(S.e,e);
 function bal(){return window.sibCalculateTreasuryBalances(S.e,eff)}
 function add(e){e.id=Date.now()+Math.random();e.d=new Date().toISOString();S.e.push(e);lg(e.no+" · "+e.t+" · "+fm(e.m));save()}
 function ctx(e){const r=S.e.find(x=>x.id==e.rev);return r}
@@ -4120,6 +4120,7 @@ h1,h2,h3,h4,h5,h6,
 <script src="./services/supplier-payment-validation.js"></script>
 <script src="./services/supplier-payment-reconciliation.js"></script>
 <script src="./services/treasury-balance.js"></script>
+<script src="./services/transaction-reversal.js"></script>
 <script src="./services/invoice-payment-accounting.js"></script>
 <script src="./services/invoice-payment-status.js"></script>
 <script src="./services/purchase-receipt-status.js"></script>
