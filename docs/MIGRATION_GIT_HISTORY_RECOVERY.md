@@ -161,3 +161,43 @@ Une comparaison ciblée a été effectuée sur le projet Supabase de production 
 | 20261129003916_serialize_formation_inquiry_rate_limits | Verrous consultatifs et limitation par contact présents dans la fonction live. | Comportement final confirmé ; patch isolé non prouvé. |
 
 Ces résultats réduisent l'incertitude fonctionnelle, mais ne justifient pas de renommer les fichiers, de fabriquer des migrations historiques ou de rejouer du SQL. Aucune modification de schéma, ACL, policy, donnée ou migration n'a été effectuée pendant cette vérification.
+
+## Inventaire complémentaire des branches `main` et `audit/fix-all-anomalies`
+
+Les arbres Git complets de plusieurs branches ont été inspectés (notamment main, refactor/modular-architecture, audit/fix-all-anomalies, security/least-privilege-20261127, security/edge-functions-mfa-aal2 et security/app-state-audit-trigger). Cette recherche a permis de retrouver des fichiers SQL supplémentaires. Leur présence dans Git ne prouve pas qu'ils ont été appliqués en production.
+
+### Sources historiques supplémentaires retrouvées
+
+| Fichier SQL retrouvé | SHA du blob Git sur main | Portée observée |
+|---|---|---|
+| 20261024011845_internal_communication.sql | c1eee7dccf9e8dc1821394db843ef20268411d6f | Conversations, membres, messages, annonces, notifications et audit interne. |
+| 20261024023937_sib_whatsapp_foundation.sql | 96167293e3c958e37cdf3028c03a76e670bc8309 | Contacts WhatsApp, journal de messages, RLS et politiques. |
+| 20261025141311_reconcile_core_collections.sql | 763602bf21e016a607412bc06c6fcf5ff1ceb6e7 | Miroirs relationnels clients/services alimentés depuis sib_app_state. |
+| 20261025145018_secure_shared_app_state_admin_read.sql | 8e19db76f3de301b739410b623f568b3bee08947 | Lecture de sib_app_state limitée aux administrateurs actifs. |
+| 20261025150319_admin_only_core_relational_tables.sql | 822012a4d824586a2d0bde80cdfc907573953539 | Politiques provisoires admin-only sur tables métier relationnelles. |
+| 20261025150916_restrict_shared_state_writes_to_admins.sql | be0b1be818bb119ae3146e1f58d0b4e357bdc89b | RPC sib_save_app_state, contrôle administrateur et version optimiste. |
+| 20261025150958_fix_internal_message_membership_policy.sql | f940bcbfaf1e104b04827e4baf48671405540858 | Correction de la policy d'insertion des messages internes. |
+| 20261026011936_role_scoped_sensitive_data_policies.sql | ada7bd92ccb0394375479c38d33ce23985e48ddc | Policies profils, employés, RH et audit par rôle. |
+| 20261026081355_role_scoped_module_access.sql | 0196e248546ac8db632cf57f52dc18d204191b1c | Helper sib_has_active_role et policies d'accès par module. |
+| 20261026100512_fix_internal_communication_rls_recursion.sql | 27e16bdd8663fefd6f78264b8dec3a45dc94ef41 | Helpers et policies de communication interne pour supprimer les récursions RLS. |
+| 20261026224703_enable_internal_notifications_realtime.sql | bcab68ad04ea51b8420f7fc4dcf30a552abc44b5 | Publication Realtime des notifications internes. |
+| 20261106215425_optimize_rls_policy_initplans.sql | 5396572a4b12910b42ee74b11f4c05e31498434e | Optimisation de policies RLS et reconnaissance du rôle Super Administrateur. |
+| 20261106220051_move_security_definer_helpers_private.sql | 720b735870f5948d2633f22b447bc8511ec07fd8 | Déplacement de helpers privilégiés vers le schéma private et wrappers invoker. |
+| 20261106220719_deny_site_admin_client_access.sql | 1d6cac7d37479dfe472e25d24b3ab63d506eda74 | Refus explicite d'accès client à sib_site_admins. |
+
+### Candidats à ne pas confondre avec les migrations appliquées
+
+- Le fichier 20261024023937_sib_whatsapp_foundation.sql est proche chronologiquement de la migration appliquée 20261024023947_sib_whatsapp_rls_policy_fix, mais son nom et son contenu décrivent une fondation de tables et de politiques. La proximité de dix secondes n'est pas une preuve d'identité ; comparer les définitions live des deux tables et policies avant toute conclusion.
+- 20261025141311_reconcile_core_collections.sql reste un candidat fonctionnel pour 20261025150303_reconcile_core_collections_verify ; son contenu réconcilie effectivement les miroirs clients/services, mais son nom, son horodatage et son périmètre ne sont pas identiques.
+- 20261025145018_secure_shared_app_state_admin_read.sql, 20261025150319_admin_only_core_relational_tables.sql et 20261025150916_restrict_shared_state_writes_to_admins.sql décrivent des durcissements successifs cohérents, mais aucun ne prouve à lui seul la source exacte des migrations appliquées 20261025150303 et des versions manquantes autour de cette période.
+- 20261026100512_fix_internal_communication_rls_recursion.sql corrige les policies de communication interne ; il ne doit pas être assimilé à 20261023045320_fix_membership_rls_recursion, qui concerne les memberships et peut avoir un périmètre différent.
+- 20261026224703_enable_internal_notifications_realtime.sql active le Realtime des notifications internes ; ce n'est pas une preuve pour 20261031235118_enable_app_state_realtime, qui porte sur une autre table.
+- 20261106215425_optimize_rls_policy_initplans.sql, 20261106220051_move_security_definer_helpers_private.sql et 20261106220719_deny_site_admin_client_access.sql sont des sources de sécurité retrouvées, mais leurs noms et timestamps ne correspondent pas aux migrations appliquées 20261102012427_publish_safe_branding_for_login ou 20261129003704_require_aal2_in_service_role_edge_actions.
+
+### Pistes fondatrices toujours non résolues
+
+Les recherches par nom exact et les arbres des branches examinées n'ont pas encore révélé de source démontrée pour : 20261023044528_initialize_sib_gestion_core, 20261023045320_fix_membership_rls_recursion, 20261023045759_create_sib_business_module_tables, 20261024014403_attendance_checkin_0830, 20261024032803_create_public_formation_inquiries, 20261024033859_sib_formation_admin_portal, 20261025012147_fix_user_profile_missing_columns, 20261028014348_add_super_administrator_role, 20261028014439_allow_super_administrator_in_rls, 20261029100636_allow_super_administrateur_shared_state, 20261031003248_sib_user_retention_alerts, 20261031235118_enable_app_state_realtime, 20261102012427_publish_safe_branding_for_login et 20261129003704_require_aal2_in_service_role_edge_actions.
+
+Pour ces entrées, l'absence de fichier dans les arbres actuellement inspectés ne prouve pas qu'aucune source n'a jamais existé : le fichier peut avoir été supprimé, renommé, squashé ou avoir été appliqué depuis le SQL Editor. La prochaine étape fiable est une comparaison ciblée du catalogue live (tables, colonnes, contraintes, policies, triggers, fonctions, publications) avec les candidats, puis une recherche par commits/branches et non une restauration spéculative.
+
+**Aucune migration n'a été ajoutée à supabase/migrations/, aucun SQL n'a été exécuté et aucune donnée ni policy de production n'a été modifiée.**
