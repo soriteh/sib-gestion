@@ -6,6 +6,7 @@ const app = readFileSync("index.html", "utf8");
 const core = readFileSync("supabase/01_core_schema.sql", "utf8");
 const financial = readFileSync("supabase/migrations/20261026081613_financial_write_integrity.sql", "utf8");
 const plan = readFileSync("docs/RELATIONAL_DOCUMENTS_PAYMENTS.md", "utf8");
+const paymentLedger = readFileSync("supabase/proposals/20261221110000_immutable_payments_and_reversals.sql", "utf8");
 
 // Lock down the verified legacy workflow: quote/invoice collections and
 // partial receipts are stored in the central JSON state, not relational sync.
@@ -36,5 +37,10 @@ assert.match(plan, /SECURITY INVOKER/);
 assert.match(plan, /reversals explicitly and idempotently/i);
 assert.match(plan, /same database transaction/i);
 assert.match(plan, /zero rows/i);
+assert.match(paymentLedger, /reversal_of_payment_id/);
+assert.match(paymentLedger, /Validated payments are immutable/i);
+assert.match(paymentLedger, /Only a validated original payment can be reversed/i);
+assert.match(paymentLedger, /new\.direction = original\.direction/);
+assert.match(paymentLedger, /reversal_reason/);
 
 console.log("Relational documents/payments baseline contract checks passed.");
