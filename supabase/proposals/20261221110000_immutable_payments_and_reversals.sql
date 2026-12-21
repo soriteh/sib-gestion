@@ -14,6 +14,10 @@ alter table public.sib_payments
   add column if not exists reversal_reason text;
 
 -- One reversal at most for each original payment, scoped to its organization.
+-- Required unique target for the organization-scoped self-referencing FK.
+create unique index if not exists sib_payments_org_id_id_uidx
+  on public.sib_payments (organization_id, id);
+
 create unique index if not exists sib_payments_org_reversal_once_uidx
   on public.sib_payments (organization_id, reversal_of_payment_id)
   where reversal_of_payment_id is not null;
