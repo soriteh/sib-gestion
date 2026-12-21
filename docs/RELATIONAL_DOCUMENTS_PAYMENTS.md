@@ -125,3 +125,12 @@ The trigger function is `SECURITY INVOKER` (the PostgreSQL default) and has an e
 The PostgreSQL 17 disposable integration test now exercises a valid reversal, rejects updates/deletes of validated originals and reversals, rejects duplicate reversals, and rejects mismatched reversal amounts. These checks are schema-level only. Role-based RLS, concurrent reversal attempts, and atomic invoice-balance recalculation still require isolated Supabase/JWT tests before production use.
 
 This proposal remains outside `supabase/migrations/`; no production schema or data has been changed.
+
+
+### Concurrent reversal protection
+
+The PostgreSQL 17 disposable integration script now launches two independent sessions that attempt to reverse the same validated payment at the same time. The expected outcome is exactly one committed reversal and one unique-key rejection. The trigger's row lock serializes access to the original payment; the partial unique index remains the final database-level invariant.
+
+The reversal contract also requires the same document and client as the original payment, in addition to matching amount, currency and financial account with the opposite direction. This prevents a valid reversal from being detached from the original receivable or client ledger.
+
+The current CI run on commit `cff1bbb72b4f60e4f3fd8cb39eeaf6dcbbb9c9a3` has not yet been reported by GitHub Actions. The previous commit's PostgreSQL 17 integration job and security/validation workflows passed, but that does not validate these latest concurrency additions. Vercel's current commit statuses report build-rate-limit failures, which are preview infrastructure limits rather than a successful deployment. No current preview deployment is claimed.
