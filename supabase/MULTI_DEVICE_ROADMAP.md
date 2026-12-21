@@ -28,7 +28,7 @@ Avant de déclarer l'ensemble du dépôt conforme :
 
 ## Réconciliation préalable du schéma
 
-Le contrôle en lecture seule du 21 décembre 2026 sur le projet `czixjpeceofdtaqoqtva` a relevé 51 migrations enregistrées dans Supabase et 34 fichiers dans `supabase/migrations`. 25 versions distantes ne disposent pas d'un fichier source portant exactement la même version. Huit fichiers locaux portent le même nom fonctionnel qu'une migration distante mais un horodatage différent. Le détail et les correspondances sont dans `supabase/MIGRATION_RECONCILIATION.md`.
+Le contrôle en lecture seule du 21 décembre 2026 sur le projet `czixjpeceofdtaqoqtva` a relevé 51 migrations enregistrées dans Supabase et 34 fichiers dans `supabase/migrations`. 25 versions distantes ne disposent pas d'un fichier source portant exactement la même version. L'examen des branches historiques a retrouvé 8 fichiers de même nom fonctionnel avec un horodatage différent ; 17 sources restent introuvables dans les branches examinées. Le détail et les correspondances sont dans `supabase/MIGRATION_RECONCILIATION.md`.
 
 Avant toute nouvelle migration ou reconstruction :
 - exporter le schéma de production en lecture seule ;
