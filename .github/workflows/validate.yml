@@ -38,6 +38,8 @@ jobs:
         run: node scripts/test-delivery-quantities.mjs
       - name: Test supplier invoice accounting
         run: node scripts/test-supplier-invoice-accounting.mjs
+      - name: Test supplier payment validation
+        run: node scripts/test-supplier-payment-validation.mjs
       - name: Test purchase receipt status
         run: node scripts/test-purchase-receipt-status.mjs
       - name: Test supplier purchase summary
