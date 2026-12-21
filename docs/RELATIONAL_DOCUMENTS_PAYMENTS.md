@@ -21,9 +21,10 @@ Project: `czixjpeceofdtaqoqtva`.
 - `sib_payments` requires `financial_account_id`, a positive amount, a payment number unique per organization, a direction of `Entrée` or `Sortie`, a supported payment method, and status `Brouillon`, `Validé`, or `Annulé`.
 - `sib_financial_accounts` supports the three UI account types, and enforces unique `(organization_id, account_type, name)`.
 - RLS is enabled. Documents and lines are readable by administrator, direction, commercial, and accounting; insert/update is limited to administrator, direction, and commercial. Deletion is restricted to leadership roles and draft documents/lines only.
-- Payments are readable and insertable by administrator, direction, accounting, and cash-desk roles. Updates are limited to administrator, direction, and accounting. There is no direct payment-delete policy; payment history must be corrected through a reversal.
+- Payments are readable and insertable by administrator, direction, accounting, and cash-desk roles. Updates are currently allowed to administrator, direction, and accounting. There is no direct payment-delete policy.
 - Financial accounts are readable by administrator, direction, accounting, and cash-desk roles; insert/update is limited to administrator, direction, and accounting. No direct account-delete policy is present.
 - An additional MFA policy requires AAL2 for authenticated users who have enrolled a verified MFA factor. RPCs must not bypass this policy or broaden the existing role matrix.
+- Read-only catalog inspection found no user-defined triggers on these four finance tables. In particular, the current database does **not** enforce payment immutability through a trigger, and `sib_payments` has no reversal-reference column. A future ledger implementation must add and test explicit reversal linkage and prevent editing/deleting validated payment history; the current RLS update policy alone does not provide immutability.
 
 ## Important schema-source reconciliation
 
