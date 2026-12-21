@@ -344,3 +344,21 @@ Le commit `d65d4bf` inclut également un test ciblant la migration de performanc
 Pour `20261129003704_require_aal2_in_service_role_edge_actions`, le catalogue live expose actuellement `private.sib_has_verified_mfa_factor()` et `public.sib_mfa_aal2_guard()`. Le garde public est SECURITY INVOKER et délègue au helper privé SECURITY DEFINER, tandis que les Edge Functions concernées appellent ce garde avant les opérations privilégiées. Cela confirme l'architecture MFA en place, mais ne permet pas d'isoler une deuxième migration appliquée au timestamp 03704. Cette entrée reste classée « effet/objet live partiellement confirmé, source exacte non retrouvée ».
 
 Les fonctions MFA/AAL2 visibles dans le catalogue sont précisément `private.sib_has_verified_mfa_factor()` et `public.sib_mfa_aal2_guard()` ; aucune autre fonction dont le nom contient mfa ou aal2 n'a été trouvée dans les schémas public/private.
+
+## Récupération de preuves SQL indirectes pour des migrations toujours absentes
+
+### Profil utilisateur — versionnement hors du répertoire migrations
+
+Le commit `56fca757245c2c992084a5b65e3597c28bd306fe` modifie `supabase/09_fix_avatar_data_url.sql` (blob `2288ee20901c1cba721e594713023683c28b7c1d`). Le patch ajoute `first_name`, `last_name` et `avatar_data_url` à `sib_user_profiles`, complète les noms à partir de `full_name`, puis pose une contrainte de taille sur l'avatar. Le commit antérieur `d559826d2307648d33a315bd0bbb71d977804856` ajoute une première version de ce correctif avec `avatar_data_url` seulement.
+
+Le schéma live confirme la présence des trois colonnes et des policies self-service sur `sib_user_profiles`. Ces fichiers sont des preuves SQL utiles pour la migration appliquée `20261025012147_fix_user_profile_missing_columns`, mais ils sont des scripts racine `supabase/09_*.sql`, pas le fichier source versionné sous le timestamp de la migration. Le patch exact de migration reste donc classé « source indirecte retrouvée, identité historique non prouvée ». Ne pas déplacer ce script dans `supabase/migrations/` ni le rejouer.
+
+### MFA des fonctions Edge — preuve de création du candidat
+
+Le commit `165cbf0af97b4943001f37859c2e6982549d11d4`, issu de la PR #34 fusionnée, introduit directement `public.sib_mfa_aal2_guard()` et les appels depuis les fonctions Edge `sib-ai-agent`, `sib-email-send`, `sib-invite-user` et `sib-whatsapp-send`. Le fichier `20261129003000_require_aal2_for_privileged_edge_actions.sql` est donc bien le patch SQL Git d'origine de cette garde. La base enregistre toutefois la fonction sous la version `20261129003804_require_aal2_for_privileged_edge_actions`; la fonction live est concordante, mais les deux timestamps ne doivent pas être fusionnés.
+
+La migration `20261129003704_require_aal2_in_service_role_edge_actions` est une entrée distincte du journal Supabase. La recherche des commits et arbres examinés n'a pas permis d'en retrouver le fichier propre. Le commit PR #34 ne constitue pas sa source : il couvre la migration 03000 et les appels RPC côté Edge.
+
+### Contrôle du statut de la PR de travail
+
+Après ces ajouts documentaires, la PR #53 reste ouverte et en brouillon. Sur le commit `8a6a91427144e0a96149c5ca55b08e036878a8be`, la sécurité statique a réussi ; la validation JavaScript/HTML, l'intégration PostgreSQL et le scan de secrets étaient encore en cours au dernier contrôle. Supabase Preview est ignorée et aucun déploiement de production n'a été effectué.
