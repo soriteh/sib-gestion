@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 const window = {};
 vm.runInNewContext(readFileSync("services/delivery-quantities.js", "utf8"), { window });
-const normalize = value => String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().trim();
+const normalize = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 const calc = window.sibCreateDeliveryQuantities(normalize);
 const order = { id: "o1", status: "Confirmé", lines: [{ name: "Routeur", qty: 10, price: 100 }, { name: "Câble", qty: 5, price: 20 }] };
 const deliveries = [
