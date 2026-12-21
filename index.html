@@ -3655,6 +3655,7 @@ window.addEventListener("sib:internal-refresh",()=>refresh());
 })();
 </script>
 <script src="./ai-agent.js?v=20261029-maya-firefox-audio-1" defer></script>
+<script src="./services/employee-name.js"></script>
 <script>
 /* SIB Attendance UI: fiche de présence synchronisée avec Supabase */
 (function(){
@@ -3669,12 +3670,7 @@ window.addEventListener("sib:internal-refresh",()=>refresh());
  const fmt=v=>window.sibFormatDateTimeFr(v);
  function client(){return window.SIBCloud?.client?.();}
  function employeeName(id){
-  const key=String(id),employees=window.S?.emp||[];
-  const employee=employees.find(x=>[x.id,x.auth_id,x.user_id,x.uid].some(v=>v!=null&&String(v)===key));
-  if(employee)return employee.nom||employee.name||employee.full_name||employee.email||"Employé";
-  const users=window.S?.us||[];
-  const user=users.find(x=>[x.id,x.auth_id,x.user_id].some(v=>v!=null&&String(v)===key));
-  return user?(user.nom||user.name||user.full_name||user.email||("Utilisateur "+key.slice(0,8))):("Utilisateur "+key.slice(0,8));
+  return window.sibResolveEmployeeName(id,window.S?.emp||[],window.S?.us||[]);
  }
  async function renderAttendance(){
   const root=document.getElementById("pr");if(!root||root.classList.contains("hide"))return;
