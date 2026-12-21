@@ -115,3 +115,24 @@ Un contrôle additionnel du catalogue PostgreSQL a été effectué après l'audi
 Cet inventaire est un relevé du catalogue, pas un test d'accès exécuté sous des identités de chaque rôle. L'absence de tables sans RLS ne prouve pas que chaque policy est correcte. Il faut encore tester les chemins SELECT/INSERT/UPDATE/DELETE sous des comptes isolés, confirmer l'organisation de chaque membership et examiner individuellement les fonctions SECURITY DEFINER.
 
 Aucune policy, fonction, ACL, table ou donnée n'a été modifiée pendant ce contrôle.
+
+
+## 8. Écart confirmé entre la migration WhatsApp versionnée et la policy live
+
+Une comparaison directe a été réalisée entre le fichier versionné `supabase/migrations/20261106215425_optimize_rls_policy_initplans.sql` et le catalogue Supabase :
+
+- Le journal `supabase_migrations.schema_migrations` contient bien la version `20261106215425`, nommée `optimize_rls_policy_initplans`.
+- Le fichier versionné de cette migration redéfinit `sib_whatsapp_contacts_manage` avec les rôles normalisés `administrateur`, `admin`, `direction`, `rh`, `super_admin`, `super admin` et `super administrateur`.
+- Le fichier versionné redéfinit `sib_whatsapp_logs_read` avec les mêmes variantes, en ajoutant `comptable`.
+- La policy live observée ne contient pas ces variantes normalisées : elle utilise encore les libellés exacts `Administrateur`, `Direction`, `RH` et, pour les journaux, `Comptable`.
+
+Il s'agit d'un **écart de définition entre le fichier de migration versionné et l'état live**, même si les noms des policies et la restriction d'organisation concordent. Le journal de migrations n'enregistre pas le corps SQL réellement exécuté ; une migration historique manquante ou une modification ultérieure non versionnée peut expliquer cet écart. La cause exacte n'est pas établie.
+
+### Impact constaté et précautions
+
+- La restriction de l'organisation fixe reste présente.
+- Les trois memberships actifs observés pour l'organisation SIB ne sont pas affectés par ce constat.
+- Les tables WhatsApp étaient vides lors de l'audit précédent ; aucun enregistrement métier n'a été modifié.
+- Les variantes de rôle attendues dans le fichier versionné ne doivent pas être considérées comme actives en production sur la seule base du fichier Git.
+
+**Décision :** ne pas rejouer la migration, ne pas remplacer la policy live et ne pas ajouter de rôles automatiquement. La divergence est inscrite comme point de réconciliation prioritaire. Avant toute correction, il faudra récupérer les migrations ultérieures manquantes, confirmer les libellés de rôles réellement utilisés dans l'application, puis tester les accès positifs et négatifs dans un environnement isolé.
