@@ -68,3 +68,10 @@ Project: `czixjpeceofdtaqoqtva`.
 6. Migrate delivery notes and other commercial documents separately.
 
 **Safety boundary:** this plan does not backfill, alter, or delete production data; does not apply SQL; does not change RLS or grants; and does not switch any production read/write path.
+
+
+## Additive schema proposal (not an active migration)
+
+A draft SQL proposal is stored at `supabase/proposals/20261221090000_add_legacy_ids_finance_documents.sql`, deliberately outside `supabase/migrations/`. It adds nullable `legacy_id` columns and organization-scoped unique indexes for documents, document lines, and payments. It performs no backfill, grants, policy changes, or application cutover.
+
+This is **not applied and must not be moved into the active migrations directory** until it has passed an isolated PostgreSQL/Supabase branch test. Supabase branch creation was blocked because database branching is available only on Pro plans or above. The GitHub CI check is a static safety/contract check; it does not validate SQL execution semantics.
