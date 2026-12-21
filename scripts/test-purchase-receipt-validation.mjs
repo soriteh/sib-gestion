@@ -1,0 +1,16 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import vm from "node:vm";
+const context = { window: {} };
+vm.runInNewContext(fs.readFileSync(new URL("../services/purchase-receipt-validation.js", import.meta.url), "utf8"), context);
+const validate = context.window.sibValidatePurchaseReceiptQuantities;
+const order = { id: "o1", lines: [{ name: "Routeur", qty: 10 }, { name: "Câble", qty: 5 }] };
+const receipts = [{ orderId: "o1", lines: [{ orderLineIndex: 0, qty: 4 }, { orderLineIndex: 1, qty: 5 }] }];
+assert.equal(validate(order, receipts, [{ orderLineIndex: 0, qty: 6 }]).valid, true);
+const over = validate(order, receipts, [{ orderLineIndex: 0, qty: 7 }]);
+assert.equal(over.valid, false);
+assert.equal(over.remaining, 6);
+assert.equal(over.reason, "quantity-exceeds-remaining");
+assert.equal(validate(order, receipts, [{ orderLineIndex: 4, qty: 1 }]).reason, "invalid-line");
+assert.equal(validate(order, receipts, [{ orderLineIndex: 0, qty: 0 }]).valid, false);
+console.log("Purchase receipt quantity validation tests passed.");
