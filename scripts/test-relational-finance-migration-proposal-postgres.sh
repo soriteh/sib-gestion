@@ -34,25 +34,25 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/proposals/20261221090000_add
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
 DO $$
 DECLARE
-  table_name text;
+  v_table_name text;
   expected_tables text[] := ARRAY['sib_documents', 'sib_document_lines', 'sib_payments'];
 BEGIN
-  FOREACH table_name IN ARRAY expected_tables LOOP
+  FOREACH v_table_name IN ARRAY expected_tables LOOP
     IF NOT EXISTS (
-      SELECT 1 FROM information_schema.columns
-      WHERE table_schema = 'public'
-        AND information_schema.columns.table_name = table_name
-        AND column_name = 'legacy_id'
-        AND is_nullable = 'YES'
+      SELECT 1 FROM information_schema.columns c
+      WHERE c.table_schema = 'public'
+        AND c.table_name = v_table_name
+        AND c.column_name = 'legacy_id'
+        AND c.is_nullable = 'YES'
     ) THEN
-      RAISE EXCEPTION 'Missing nullable legacy_id on %', table_name;
+      RAISE EXCEPTION 'Missing nullable legacy_id on %', v_table_name;
     END IF;
     IF NOT EXISTS (
-      SELECT 1 FROM pg_indexes
-      WHERE schemaname = 'public'
-        AND indexname = table_name || '_org_legacy_id_uidx'
+      SELECT 1 FROM pg_indexes i
+      WHERE i.schemaname = 'public'
+        AND i.indexname = v_table_name || '_org_legacy_id_uidx'
     ) THEN
-      RAISE EXCEPTION 'Missing organization-scoped legacy index on %', table_name;
+      RAISE EXCEPTION 'Missing organization-scoped legacy index on %', v_table_name;
     END IF;
   END LOOP;
 END $$;
