@@ -22,6 +22,12 @@ Project: `czixjpeceofdtaqoqtva`.
 - `sib_financial_accounts` supports the three UI account types, and enforces unique `(organization_id, account_type, name)`.
 - RLS is enabled. Document and line writes are limited to administrator, direction, and commercial roles. Payment insertion permits administrator, direction, accounting, and cash-desk roles. Account creation/update is restricted to administrator, direction, and accounting.
 
+## Important schema-source reconciliation
+
+The live Supabase catalog was inspected read-only on 2026-12-21. Its document/line/payment columns match the contract above, including `sib_document_lines.organization_id`, `sib_document_lines.discount_amount`, and `sib_payments.financial_account_id`.
+
+However, the repository bootstrap file `supabase/01_core_schema.sql` describes an older/different shape: for example, it uses `discount`, `tax`, and `total` on documents, omits `amount_paid`, omits `organization_id` and `discount_amount` on document lines, and calls the payment account FK `account_id`. It also uses lower-case document/status values that do not match the live catalog. **Do not replay that bootstrap file against the existing production project, and do not use it as the authority for this migration.** The live catalog and the actual applied migration history must be reconciled with repository SQL before any schema change is promoted. This mismatch is a separate prerequisite, not something the legacy-ID proposal attempts to repair.
+
 ## Required design before implementation
 
 1. **Stable identity and idempotency**
@@ -60,18 +66,20 @@ Project: `czixjpeceofdtaqoqtva`.
 
 ## Current blockers / next implementation sequence
 
-1. Add a stable document/line/payment identity and status/type compatibility in a reviewed migration.
-2. Seed and provision the three financial accounts with least privilege.
-3. Implement transactional document RPCs and migrate quotes/invoices.
-4. Implement payment and reversal RPCs with atomic balance recalculation.
-5. Add read/write parity tests and controlled browser acceptance tests.
-6. Migrate delivery notes and other commercial documents separately.
+1. Reconcile the repository bootstrap schema with the actual production catalog and applied migration history.
+2. Add a stable document/line/payment identity and status/type compatibility in a reviewed migration.
+3. Seed and provision the three financial accounts with least privilege.
+4. Implement transactional document RPCs and migrate quotes/invoices.
+5. Implement payment and reversal RPCs with atomic balance recalculation.
+6. Add read/write parity tests and controlled browser acceptance tests.
+7. Migrate delivery notes and other commercial documents separately.
 
 **Safety boundary:** this plan does not backfill, alter, or delete production data; does not apply SQL; does not change RLS or grants; and does not switch any production read/write path.
-
 
 ## Additive schema proposal (not an active migration)
 
 A draft SQL proposal is stored at `supabase/proposals/20261221090000_add_legacy_ids_finance_documents.sql`, deliberately outside `supabase/migrations/`. It adds nullable `legacy_id` columns and organization-scoped unique indexes for documents, document lines, and payments. It performs no backfill, grants, policy changes, or application cutover.
 
-This is **not applied and must not be moved into the active migrations directory** until it has passed an isolated PostgreSQL/Supabase branch test. Supabase branch creation was blocked because database branching is available only on Pro plans or above. The GitHub CI check is a static safety/contract check; it does not validate SQL execution semantics.
+The proposal now has two levels of checks: a static contract test and an ephemeral PostgreSQL 17 integration test in GitHub Actions. The latter checks SQL execution, nullable legacy IDs, organization-scoped uniqueness, cross-organization reuse, and preservation of pre-existing fixture rows. This provides a no-cost test route without Supabase database branching; it does **not** replace a final Supabase RLS/role test on a disposable environment.
+
+Supabase database branching was blocked on the Free plan. No paid branch will be created. The proposal remains outside active migrations and must not be applied to production until schema-source reconciliation and isolated Supabase/RLS verification are complete.
