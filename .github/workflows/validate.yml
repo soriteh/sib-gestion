@@ -48,6 +48,8 @@ jobs:
         run: node scripts/test-purchase-receipt-stock.mjs
       - name: Test received purchase quantity
         run: node scripts/test-purchase-received-quantity.mjs
+      - name: Test purchase receipt line summary
+        run: node scripts/test-purchase-receipt-line-summary.mjs
       - name: Test extracted French date display formatter
         run: node scripts/test-format-date-fr.mjs
       - name: Test extracted French date and time formatter
