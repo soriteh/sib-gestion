@@ -28,6 +28,8 @@ jobs:
         run: node scripts/test-service-worker.mjs
       - name: Test relational documents and payments baseline
         run: node scripts/test-relational-finance-contract.mjs
+      - name: Test Supabase migration history reconciliation snapshot
+        run: node scripts/test-migration-history-reconciliation.mjs
       - name: Test additive relational finance migration proposal
         run: node scripts/test-relational-finance-migration-proposal.mjs
       - name: Test sync conflict safety
