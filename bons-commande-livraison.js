@@ -8,10 +8,10 @@
  const uid=p=>window.sibCreateId(p,5);
  const total=lines=>window.sibLineTotal(lines);
  const normName=s=>window.sibNormalizeName(s);
- const countedDelivery=d=>d&&["Partiellement livré","Livré"].includes(d.status);
- const deliveredQty=(orderId,name,excludeId)=>deliveries().filter(d=>d.orderId===orderId&&d.id!==excludeId&&countedDelivery(d)).reduce((n,d)=>n+(d.lines||[]).filter(l=>normName(l.name)===normName(name)).reduce((a,l)=>a+(Number(l.qty)||0),0),0);
- const remainingLines=(order,excludeId)=> (order.lines||[]).map(l=>({...l,qty:Math.max(0,(Number(l.qty)||0)-deliveredQty(order.id,l.name,excludeId))})).filter(l=>l.qty>0);
- const orderProgress=order=>{const lines=order.lines||[],totalQty=lines.reduce((n,l)=>n+(Number(l.qty)||0),0),done=lines.reduce((n,l)=>n+Math.min(Number(l.qty)||0,deliveredQty(order.id,l.name)),0);return {total:totalQty,delivered:done,remaining:Math.max(0,totalQty-done),status:order.status==="Annulé"?"Annulé":done<=0?(order.status||"Brouillon"):done+0.000001>=totalQty?"Livré":"Partiellement livré"};};
+ const deliveryQuantities=window.sibCreateDeliveryQuantities(normName);
+ const deliveredQty=(orderId,name,excludeId)=>deliveryQuantities.deliveredQty(orderId,name,deliveries(),excludeId);
+ const remainingLines=(order,excludeId)=>deliveryQuantities.remainingLines(order,deliveries(),excludeId);
+ const orderProgress=order=>deliveryQuantities.orderProgress(order,deliveries());
  const refreshOrderStatuses=()=>orders().forEach(o=>{if(o.type!=="client"||o.status==="Annulé")return;const p=orderProgress(o);if(p.delivered>0)o.status=p.status;else if(["Partiellement livré","Livré"].includes(o.status))o.status="Confirmé";});
  const next=(kind,list)=>{const y=new Date().getFullYear(),prefix=kind==="order"?"BC":"BL";const n=list.filter(x=>String(x.ref||"").includes("/"+y+"/")).length+1;return "SIB/"+prefix+"/"+y+"/"+String(n).padStart(4,"0");};
  const {parseLines,lineText}=window.sibOrderLines;
