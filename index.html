@@ -2723,7 +2723,7 @@ foadd(){const n=V("fn").trim();if(!n)return toast("Nom requis");S.fo.push({n,t:V
 ach(){const f=V("af"),q=+V("aq"),p=+V("ap"),a=V("ak"),ar=V("ar").trim()||V("as"),m=q*p;if(!f)return toast("Ajoutez d'abord un fournisseur");if(!(q>0)||!(p>0))return toast("Quantité ou prix invalide");if(bal()[a]<m)return toast("Solde insuffisant sur "+a);
  const no=num("ACH"),sk=V("as")=="(hors stock)"?"":V("as");add({t:"depense",no:num("DEP"),m,a,cat:"Achat "+no,l:ar,ach:no});S.ac.push({id:nw(),no,d:iso(),fo:f,art:ar,st:sk,q,p,m});const s=S.st.find(x=>x.n==sk);if(s)s.q+=q;save();draw();toast("Achat enregistré")},
 sadd(){const n=V("sn").trim();if(!n)return toast("Nom requis");if(S.st.some(s=>s.n==n))return toast("Article déjà existant");S.st.push({n,q:+V("sq")||0,s:+V("ss")||0});lg("Article ajouté : "+n);save();draw()},
-sout(){const s=S.st.find(x=>x.n==V("so")),q=+V("sx");if(!s)return toast("Aucun article","wa");if(!(q>0)||q>s.q)return toast("Quantité invalide ou supérieure au stock");const mo=V("sm"),go=()=>{s.q-=q;lg("Sortie de stock : "+s.n+" ×"+q+" "+mo);save();draw();toast("Sortie de stock enregistrée : "+s.n+" ×"+q)};
+sout(){const s=S.st.find(x=>x.n==V("so")),q=+V("sx");if(!s)return toast("Aucun article","wa");if(!window.sibValidateStockExit(s,q).valid)return toast("Quantité invalide ou supérieure au stock");const mo=V("sm"),go=()=>{s.q-=q;lg("Sortie de stock : "+s.n+" ×"+q+" "+mo);save();draw();toast("Sortie de stock enregistrée : "+s.n+" ×"+q)};
  if(s.q-q<=s.s)ask("Cette sortie ramène le stock de « "+s.n+" » à "+(s.q-q)+" (seuil d'alerte : "+s.s+"). Voulez-vous continuer ?",go,{title:"Stock presque épuisé",ok:"Confirmer la sortie",warn:"Le stock de ce produit sera presque épuisé après cette sortie."});else go()},
 svcadd(){const id=V("svcid"),n=V("svcn").trim(),p=+V("svcp");if(!n)return toast("Le nom du service est obligatoire");if(!Number.isFinite(p)||p<0)return toast("Le prix doit être un nombre positif ou nul");if(S.sv.some(s=>s.n.toLowerCase()===n.toLowerCase()&&String(s.id)!==id))return toast("Un service portant ce nom existe déjà");if(id){const s=S.sv.find(x=>String(x.id)===id);if(!s)return toast("Service introuvable");s.n=n;s.p=p;s.active=true;lg("Service modifié : "+n)}else{S.sv.push({id:String(Date.now()+Math.random()),n,p,active:true});lg("Service ajouté : "+n)}SV=S.sv.filter(x=>x.active!==false).map(x=>[x.n,+x.p||0]);save();draw();refreshServiceSelects();toast("Service enregistré","ok")},
 svcedit(i){const s=S.sv[+i];if(!s)return;Vset("svcid",String(s.id));Vset("svcn",s.n);Vset("svcp",s.p);$("svcn").focus();toast("Modifiez les champs puis cliquez sur « Enregistrer le service »","in")},
@@ -4127,6 +4127,7 @@ h1,h2,h3,h4,h5,h6,
 <script src="./services/training-student-balance.js"></script>
 <script src="./services/low-stock-items.js"></script>
 <script src="./services/open-client-invoice-summary.js"></script>
+<script src="./services/stock-exit-validation.js"></script>
 <script src="./services/invoice-payment-accounting.js"></script>
 <script src="./services/invoice-payment-status.js"></script>
 <script src="./services/purchase-receipt-status.js"></script>
