@@ -2840,7 +2840,7 @@ function dashR(){
  const vt=f=>R.filter(x=>!x.fac&&f(L(x.d))).length+inv.filter(x=>f(L(x.d))).length,cav=f=>sum(R.filter(x=>!x.fac&&f(L(x.d))).map(x=>x.m))+sum(inv.filter(x=>f(L(x.d))).map(x=>x.m));
  const encJ=sR(isT),encY=sR(isY),encM=sR(isM),encP=sR(isP),depJ=sD(isT),depM=sD(isM),nvJ=vt(isT),nvY=vt(isY),caJ=cav(isT),caM=cav(isM),ben=caM-depM;
  const opb=S.e.filter(x=>x.t=="transfert"&&!x.rev&&!gone(x)&&(x.a=="Banque"||x.b=="Banque")&&L(x.d)==T0).length;
- const open=S.fa.filter(f=>!f.x&&f.m-paid(f)>0),imp=sum(open.map(f=>f.m-paid(f))),bas=window.sibGetLowStockItems(S.st),dvw=S.dv.filter(d=>!d.fa);
+ const openSummary=window.sibSummarizeOpenClientInvoices(S.fa,paid),open=openSummary.invoices,imp=openSummary.outstanding,bas=window.sibGetLowStockItems(S.st),dvw=S.dv.filter(d=>!d.fa);
  // alertes (cloche)
  const al=[],now=Date.now(),ap=(l,t,sb,go,k,sig)=>{if(ok.includes(go))al.push({l,t,s:sb,go,k,sig})};
  const late=open.filter(f=>(now-new Date(f.d))/864e5>DELAI);if(late.length)ap("wa",late.length+" facture(s) en retard de paiement","Impayées depuis plus de "+DELAI+" jours · "+fm(sum(late.map(f=>f.m-paid(f)))),"fac","late",late.length+":"+Math.round(sum(late.map(f=>f.m-paid(f)))));
@@ -4126,6 +4126,7 @@ h1,h2,h3,h4,h5,h6,
 <script src="./services/client-invoice-summary.js"></script>
 <script src="./services/training-student-balance.js"></script>
 <script src="./services/low-stock-items.js"></script>
+<script src="./services/open-client-invoice-summary.js"></script>
 <script src="./services/invoice-payment-accounting.js"></script>
 <script src="./services/invoice-payment-status.js"></script>
 <script src="./services/purchase-receipt-status.js"></script>
