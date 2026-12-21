@@ -15,7 +15,7 @@ assert.equal(validate({ ...base, startDate: "", endDate: "2026-12-22" }).status,
 assert.equal(validate({ ...base, startDate: "2026-12-23", endDate: "2026-12-22" }).status, "invalid-date");
 assert.equal(validate({ ...base, startDate: "2026-12-11", endDate: "2026-12-14" }).status, "overlap");
 assert.equal(validate({ ...base, startDate: "2026-12-15", endDate: "2026-12-17" }).status, "valid");
-assert.equal(validate({ ...base, startDate: "2026-12-12", endDate: "2026-12-13", includeSaturday: false, workingDays: () => 0 }).status, "no-working-days");
+assert.equal(validate({ ...base, startDate: "2026-12-12", endDate: "2026-12-13", includeSaturday: false, requests: [], workingDays: () => 0 }).status, "no-working-days");
 assert.equal(validate({ ...base, availableBalance: 2 }).status, "insufficient-balance");
 assert.equal(validate({ ...base, type: "Congé exceptionnel", availableBalance: 0 }).status, "valid");
 assert.equal(validate({ ...base, employeeId: null }).status, "incomplete");
