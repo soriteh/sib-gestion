@@ -188,8 +188,7 @@
       var box = $("sp-r-lines");
       if (!o || !box) { if (box) box.innerHTML = '<p class="sib-purchase-muted">Sélectionnez une commande.</p>'; return; }
       var rows = (o.lines || []).map(function (l, i) {
-        var already = receipts().filter(function (rec) { return String(rec.orderId) === String(o.id); })
-          .reduce(function (sum, rec) { return sum + (rec.lines || []).filter(function (x) { return x.orderLineIndex === i; }).reduce(function (a, x) { return a + Number(x.qty || 0); }, 0); }, 0);
+        var already = window.sibGetPurchaseReceivedQuantity(o.id, i, receipts());
         var remaining = Math.max(0, Number(l.qty) - already);
         return '<tr data-order-line="' + i + '"><td>' + esc(l.name) + '</td><td>' + esc(l.qty) + '</td><td>' + esc(already) + '</td><td><input class="sp-receive-qty" type="number" min="0" max="' + remaining + '" step="0.01" value="' + remaining + '"></td></tr>';
       }).join("");
