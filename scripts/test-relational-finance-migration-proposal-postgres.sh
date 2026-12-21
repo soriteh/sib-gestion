@@ -107,6 +107,101 @@ SQL
 
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/proposals/20261221090000_add_legacy_ids_finance_documents.sql
 
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/proposals/20261221100000_enforce_finance_tenant_consistency.sql
+
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
+-- Prepare valid parent rows in both synthetic organizations.
+INSERT INTO public.sib_clients (organization_id)
+VALUES
+  ('00000000-0000-0000-0000-000000000001'),
+  ('00000000-0000-0000-0000-000000000002');
+
+INSERT INTO public.sib_financial_accounts (organization_id, account_type, name)
+VALUES ('00000000-0000-0000-0000-000000000002', 'Caisse', 'Other organization cash');
+
+INSERT INTO public.sib_documents (organization_id, document_type, document_number, total_amount)
+VALUES ('00000000-0000-0000-0000-000000000002', 'Devis', 'DEV-ORG-2', 1000);
+
+-- A document cannot point to a client from another organization.
+DO $
+DECLARE other_client uuid;
+BEGIN
+  SELECT id INTO other_client FROM public.sib_clients
+  WHERE organization_id = '00000000-0000-0000-0000-000000000002';
+  BEGIN
+    INSERT INTO public.sib_documents (organization_id, client_id, document_type, document_number)
+    VALUES ('00000000-0000-0000-0000-000000000001', other_client, 'Devis', 'DEV-CROSS-CLIENT');
+    RAISE EXCEPTION 'Cross-organization document/client reference unexpectedly accepted';
+  EXCEPTION WHEN foreign_key_violation THEN NULL;
+  END;
+END $;
+
+-- A line cannot point to a document from another organization.
+DO $
+DECLARE other_document uuid;
+BEGIN
+  SELECT id INTO other_document FROM public.sib_documents WHERE document_number = 'DEV-ORG-2';
+  BEGIN
+    INSERT INTO public.sib_document_lines (organization_id, document_id, description)
+    VALUES ('00000000-0000-0000-0000-000000000001', other_document, 'Cross-organization line');
+    RAISE EXCEPTION 'Cross-organization line/document reference unexpectedly accepted';
+  EXCEPTION WHEN foreign_key_violation THEN NULL;
+  END;
+END $;
+
+-- A payment cannot point to a document, client or financial account
+-- belonging to another organization.
+DO $
+DECLARE
+  other_document uuid;
+  other_client uuid;
+  other_account uuid;
+  own_document uuid;
+  own_account uuid;
+  own_client uuid;
+BEGIN
+  SELECT id INTO other_document FROM public.sib_documents WHERE document_number = 'DEV-ORG-2';
+  SELECT id INTO other_client FROM public.sib_clients
+    WHERE organization_id = '00000000-0000-0000-0000-000000000002';
+  SELECT id INTO other_account FROM public.sib_financial_accounts
+    WHERE organization_id = '00000000-0000-0000-0000-000000000002';
+  SELECT id INTO own_document FROM public.sib_documents WHERE document_number = 'DEV-001';
+  SELECT id INTO own_account FROM public.sib_financial_accounts
+    WHERE organization_id = '00000000-0000-0000-0000-000000000001';
+  SELECT id INTO own_client FROM public.sib_clients
+    WHERE organization_id = '00000000-0000-0000-0000-000000000001';
+
+  BEGIN
+    INSERT INTO public.sib_payments (organization_id, document_id, financial_account_id, payment_number, amount)
+    VALUES ('00000000-0000-0000-0000-000000000001', other_document, own_account, 'PAY-CROSS-DOC', 1);
+    RAISE EXCEPTION 'Cross-organization payment/document reference unexpectedly accepted';
+  EXCEPTION WHEN foreign_key_violation THEN NULL;
+  END;
+
+  BEGIN
+    INSERT INTO public.sib_payments (organization_id, document_id, financial_account_id, payment_number, amount)
+    VALUES ('00000000-0000-0000-0000-000000000001', own_document, other_account, 'PAY-CROSS-ACCOUNT', 1);
+    RAISE EXCEPTION 'Cross-organization payment/account reference unexpectedly accepted';
+  EXCEPTION WHEN foreign_key_violation THEN NULL;
+  END;
+
+  BEGIN
+    INSERT INTO public.sib_payments (organization_id, client_id, document_id, financial_account_id, payment_number, amount)
+    VALUES ('00000000-0000-0000-0000-000000000001', other_client, own_document, own_account, 'PAY-CROSS-CLIENT', 1);
+    RAISE EXCEPTION 'Cross-organization payment/client reference unexpectedly accepted';
+  EXCEPTION WHEN foreign_key_violation THEN NULL;
+  END;
+
+  -- Same-organization composite references remain valid.
+  INSERT INTO public.sib_payments (
+    organization_id, client_id, document_id, financial_account_id, payment_number, amount
+  ) VALUES (
+    '00000000-0000-0000-0000-000000000001', own_client, own_document, own_account, 'PAY-SAME-ORG', 1
+  );
+END $;
+SQL
+
+
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
 DO $$
 DECLARE
