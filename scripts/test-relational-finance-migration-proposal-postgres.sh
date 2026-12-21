@@ -167,7 +167,7 @@ FROM public.sib_documents d
 JOIN public.sib_financial_accounts a ON a.organization_id = d.organization_id
 WHERE d.document_number = 'DEV-001';
 
-DO $
+DO $$
 BEGIN
   BEGIN
     INSERT INTO public.sib_document_lines (organization_id, document_id, description, legacy_id)
@@ -189,7 +189,7 @@ BEGIN
   EXCEPTION WHEN unique_violation THEN
     NULL;
   END;
-END $;
+END $$;
 
 -- All pre-existing business rows and their values must survive unchanged.
 DO $$
