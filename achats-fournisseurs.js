@@ -213,13 +213,11 @@
       });
       if (invalidLine) return toastMsg("Une quantité de réception est invalide. Vérifiez les lignes saisies.", "wa");
       if (!lines.length) return toastMsg("Saisissez au moins une quantité à réceptionner.", "wa");
-      for (var j = 0; j < lines.length; j++) {
-        var l = lines[j];
-        var already = receipts().filter(function (rec) { return String(rec.orderId) === String(o.id); })
-          .reduce(function (sum, rec) { return sum + (rec.lines || []).filter(function (x) { return Number(x.orderLineIndex) === l.orderLineIndex; }).reduce(function (a, x) { return a + Number(x.qty || 0); }, 0); }, 0);
-        var ordered = Number(o.lines[l.orderLineIndex].qty) || 0;
-        var remaining = Math.max(0, ordered - already);
-        if (!Number.isFinite(l.qty) || l.qty <= 0 || l.qty > remaining) return toastMsg("La quantité réceptionnée dépasse le reliquat disponible pour « " + l.name + " ». Quantité restante : " + remaining + ".", "wa");
+      var receiptValidation = window.sibValidatePurchaseReceiptQuantities(o, receipts(), lines);
+      if (!receiptValidation.valid) {
+        if (receiptValidation.reason === "invalid-line") return toastMsg("Une quantité de réception est invalide. Vérifiez les lignes saisies.", "wa");
+        var invalidReceiptLine = receiptValidation.line || {};
+        return toastMsg("La quantité réceptionnée dépasse le reliquat disponible pour « " + invalidReceiptLine.name + " ». Quantité restante : " + receiptValidation.remaining + ".", "wa");
       }
       lines.forEach(function (l) {
         var stock = S.st.find(function (x) { return String(x.n || "").toLowerCase() === l.name.toLowerCase(); });
