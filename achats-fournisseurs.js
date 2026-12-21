@@ -187,10 +187,8 @@
       var o = orders().find(function (x) { return String(x.id) === String(orderSelect.value); });
       var box = $("sp-r-lines");
       if (!o || !box) { if (box) box.innerHTML = '<p class="sib-purchase-muted">Sélectionnez une commande.</p>'; return; }
-      var rows = (o.lines || []).map(function (l, i) {
-        var already = window.sibGetPurchaseReceivedQuantity(o.id, i, receipts());
-        var remaining = Math.max(0, Number(l.qty) - already);
-        return '<tr data-order-line="' + i + '"><td>' + esc(l.name) + '</td><td>' + esc(l.qty) + '</td><td>' + esc(already) + '</td><td><input class="sp-receive-qty" type="number" min="0" max="' + remaining + '" step="0.01" value="' + remaining + '"></td></tr>';
+      var rows = window.sibBuildPurchaseReceiptLineSummary(o, receipts(), window.sibGetPurchaseReceivedQuantity).map(function (line) {
+        return '<tr data-order-line="' + line.index + '"><td>' + esc(line.name) + '</td><td>' + esc(line.ordered) + '</td><td>' + esc(line.received) + '</td><td><input class="sp-receive-qty" type="number" min="0" max="' + line.remaining + '" step="0.01" value="' + line.remaining + '"></td></tr>';
       }).join("");
       box.innerHTML = '<table><thead><tr><th>Article</th><th>Commandé</th><th>Déjà reçu</th><th>À réceptionner</th></tr></thead><tbody>' + rows + '</tbody></table>';
     };
