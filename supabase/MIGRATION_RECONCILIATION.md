@@ -40,6 +40,8 @@ Projet Supabase : `czixjpeceofdtaqoqtva` (`sib-gestion`).
 20261129005904_enforce_audit_log_immutability
 ```
 
+Les 25 chemins exacts listés ci-dessus ont également été recherchés dans l'historique GitHub du dépôt (historique de commits par chemin sur la branche par défaut) : aucune entrée de commit n'a été retournée pour ces chemins. Le contenu source exact n'est donc pas récupérable par cette voie. Il faudra examiner les branches/PR historiques et les scripts d'origine disponibles avant de reconstruire quoi que ce soit ; le schéma courant ne permet pas de prétendre retrouver le texte original des migrations.
+
 ### Fichiers locaux dont l'horodatage diffère de la version distante portant le même nom
 
 | Fichier local | Version enregistrée dans Supabase |
