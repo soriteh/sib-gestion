@@ -46,6 +46,8 @@ jobs:
         run: node scripts/test-treasury-balance.mjs
       - name: Test transaction reversal lookup
         run: node scripts/test-transaction-reversal.mjs
+      - name: Test treasury transaction effects
+        run: node scripts/test-transaction-effects.mjs
       - name: Test client invoice payment accounting
         run: node scripts/test-invoice-payment-accounting.mjs
       - name: Test client invoice payment status
