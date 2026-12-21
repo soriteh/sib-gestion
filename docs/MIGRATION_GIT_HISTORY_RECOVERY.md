@@ -104,3 +104,32 @@ Les branches `audit/private-security-definer-helpers` et `security/least-privile
 Aucune source suffisamment probante n'a été identifiée pour les migrations appliquées relatives au check-in de présence à 08:30, au portail d'administration des formations, à la correction des colonnes de profil, à la création initiale des demandes publiques de formation, à l'ajout du rôle Super Administrateur, aux policies associées, aux alertes de rétention, au Realtime de `sib_app_state` et à la publication du branding public de connexion. Elles restent donc classées « non retrouvées » dans le périmètre Git examiné.
 
 Cette recherche est limitée aux branches et arbres Git examinés à cette date. Une source peut exister dans un commit inaccessible par le chemin courant ou avoir été appliquée depuis SQL Editor sans être versionnée.
+
+## Vérification ciblée des arbres Git et des commits — complément
+
+Contrôle complémentaire effectué après la vérification des workflows sur le commit 0931d008e286df3d4c29e4f31dbb9ffc4c92fefe.
+
+### Arbres de commits examinés
+
+- L'arbre du commit 338b48fb8bd0d6fed6d9d363b34f66f45c032ae3 (28 octobre 2026, message « Add Super Administrator role to SIB Gestion UI ») ne contient pas de fichier supabase/migrations/. Le patch porte sur index.html et ajoute notamment le rôle à l'interface et aux permissions applicatives. Ce commit n'est donc pas la source SQL de 20261028014348_add_super_administrator_role ni des migrations RLS associées.
+- L'arbre du commit eb4eeacc9e18d3786205052b8e97137c16c1327f (PR #35, demandes publiques de formation) contient 20261129004000_validate_and_rate_limit_public_formation_inquiries.sql, ainsi que 20261129002000_require_aal2_for_enrolled_mfa_users.sql et 20261129003000_require_aal2_for_privileged_edge_actions.sql. Cela confirme la présence des candidats dans cette chaîne Git, mais pas leur identité avec les versions enregistrées en production sous d'autres timestamps.
+
+### Inspection du SQL de limitation des demandes publiques
+
+Le fichier 20261129004000_validate_and_rate_limit_public_formation_inquiries.sql retrouvé dans security/public-formation-inquiry-rate-limit :
+- normalise et valide les champs nom, téléphone, email, formation, niveau et message ;
+- force le statut initial et la date de création côté serveur ;
+- prend des verrous transactionnels consultatifs par téléphone et email ;
+- limite les demandes répétées sur une fenêtre de dix minutes ;
+- installe un trigger BEFORE INSERT et limite les colonnes insérables par anon.
+
+La migration de production 20261129003916_serialize_formation_inquiry_rate_limits a un nom plus étroit. Le contenu retrouvé est donc un candidat plus large, pas une preuve d'équivalence. Il faut comparer la fonction et le trigger réellement présents en base avant de classer ce rapprochement.
+
+Le fichier 20261129003000_require_aal2_for_privileged_edge_actions.sql retrouvé définit public.sib_mfa_aal2_guard() en SECURITY INVOKER, avec refus pour les utilisateurs ayant un facteur MFA vérifié mais un JWT sans aal2. Son rapprochement avec 20261129003804_require_aal2_for_privileged_edge_actions reste sémantique ; l'identité du patch appliqué n'est pas démontrée.
+
+### Conclusion mise à jour
+
+- La piste « rôle Super Administrateur » a permis de retrouver un commit d'interface, mais pas la migration SQL appliquée ni la source des policies RLS correspondantes.
+- La piste « demandes publiques de formation » a permis de retrouver une version SQL concrète, mais son périmètre dépasse le libellé de la migration enregistrée ; elle reste candidate.
+- Les fichiers AAL2 sont retrouvés dans une chaîne Git pertinente, sans preuve d'identité avec les timestamps appliqués.
+- Aucun fichier n'a été restauré dans supabase/migrations/ et aucun SQL n'a été exécuté.
