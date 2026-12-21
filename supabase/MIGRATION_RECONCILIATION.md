@@ -64,7 +64,7 @@ Les **17 sources suivantes n'ont pas été retrouvées dans les branches histori
 20261129003916_serialize_formation_inquiry_rate_limits
 ```
 
-Pour ces 17 versions, rechercher encore les PR/artefacts et sauvegardes d'origine. Un dump du schéma courant peut servir à produire une photographie de l'état actuel, mais ne restitue pas le texte ni l'ordre exact des migrations historiques. Ne pas fabriquer des sources présentées comme originales.
+Pour ces 17 versions, rechercher encore les PR/artefacts et sauvegardes d'origine. Une source fonctionnelle a depuis été retrouvée dans la PR #35 : `supabase/migrations/20261129004000_validate_and_rate_limit_public_formation_inquiries.sql`. Elle regroupe la validation et la limitation par contact, correspondant fonctionnellement aux versions distantes `20261129003845` et `20261129003916`, mais ses horodatages et son découpage ne prouvent pas une identité octet pour octet avec les deux migrations exécutées. Un dump du schéma courant ne restitue pas le texte ni l'ordre exact des migrations historiques. Ne pas fabriquer des sources présentées comme originales.
 
 ### Fichiers locaux dont l'horodatage diffère de la version distante portant le même nom
 
@@ -106,7 +106,7 @@ Aucune modification des privilèges ou paramètres Auth n'a été effectuée pen
 
 Le fichier `formation/index.html` contient un formulaire de préinscription qui enregistre actuellement les demandes dans `localStorage` sous `sib-formation-requests`. La demande n'est donc pas transmise à Supabase et reste limitée au navigateur utilisé. Le texte de la page l'indique explicitement.
 
-La table `sib_formation_inquiries` et son déclencheur de validation/limitation existent, et une politique RLS autorise l'insertion du rôle `anon`. Toutefois, le contrôle des privilèges SQL indique que `anon` ne possède pas actuellement le privilège `INSERT` sur cette table ; une policy RLS ne suffit pas à accorder ce privilège. Aucune fonction Edge publique dédiée aux préinscriptions n'est actuellement déployée. Il faut donc préparer puis faire valider un accès serveur minimal (GRANT INSERT strictement limité avec RLS, ou fonction Edge dédiée), avant de raccorder le formulaire. Le panneau d'export local ne doit pas être présenté comme une administration centralisée.
+La table `sib_formation_inquiries`, son déclencheur de validation/limitation et une policy RLS `INSERT` pour `anon` existent. Le contrôle initial basé uniquement sur `has_table_privilege(..., 'INSERT')` était incomplet : la PR #35 accorde un privilège `INSERT` au niveau des colonnes `full_name`, `phone`, `email`, `level`, `course` et `message`, sans autoriser `id`, `status` ni `created_at`. Le contrôle corrigé avec `has_column_privilege` confirme ces six colonnes autorisées et les trois autres refusées. L'accès SQL public minimal est donc déjà configuré ; aucune fonction Edge dédiée n'est nécessaire pour ce modèle. En revanche, `formation/index.html` n'utilise toujours pas cet accès : le formulaire enregistre encore localement et ne soumet pas les données à Supabase. Le travail restant est le raccordement client, la gestion d'erreurs et la confirmation après réponse serveur, puis la suppression/remplacement du panneau d'administration local.
 
 Le stockage local utilisé par le client principal pour la politique d'expiration de session et le stockage technique de Supabase Auth est distinct du stockage de données métier. Le service worker principal est testé comme réservé aux notifications push, sans cache de pages ni de données métier.
 
