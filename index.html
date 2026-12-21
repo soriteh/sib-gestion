@@ -3213,7 +3213,7 @@ const bdg=(t,c)=>`<span class="bd ${esc(c)}">${esc(t)}</span>`,mois=m=>window.si
 const SAT=()=>(S.set.rh||{}).sam=="oui",CT=["CDI","CDD","Stage","Prestataire / formateur"];
 function wd(a,b,sat){return window.sibWorkingDays(a,b,sat,L)}
 const monthsBetween=(a,y)=>window.sibMonthsBetween(a,y);
-const eN=e=>(e.pn+" "+e.nm).trim(),eById=id=>S.emp.find(x=>x.id==id)||{},inLv=(e,d)=>window.sibIsEmployeeOnApprovedLeave(S.cg,e.id,d);
+const eN=e=>window.sibFormatEmployeeDisplayName(e),eById=id=>S.emp.find(x=>x.id==id)||{},inLv=(e,d)=>window.sibIsEmployeeOnApprovedLeave(S.cg,e.id,d);
 const acq=e=>window.sibCalculateLeaveBalance(e,S.cg,(S.set.rh||{}).cgm,new Date(),monthsBetween).accrued,taken=e=>window.sibCalculateLeaveBalance(e,S.cg,(S.set.rh||{}).cgm,new Date(),monthsBetween).taken,solde=e=>window.sibCalculateLeaveBalance(e,S.cg,(S.set.rh||{}).cgm,new Date(),monthsBetween).balance;
 const FL={pn:"prénom",nm:"nom",tel:"téléphone",mail:"email",adr:"adresse",poste:"poste",dep:"département",ct:"contrat",emb:"date d'embauche",fin:"date de fin",cnss:"n° CNSS",sal:"salaire"};
 const PRESENCE_START_DATE="2027-01-04";
