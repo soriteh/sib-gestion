@@ -7,6 +7,10 @@
     return record.nom || record.name || record.full_name || record.email || fallback;
   }
 
+  function formatEmployeeDisplayName(employee) {
+    return (employee.pn + " " + employee.nm).trim();
+  }
+
   function resolveEmployeeName(id, employees, users) {
     const key = String(id);
     const employeeList = Array.isArray(employees) ? employees : [];
@@ -22,5 +26,6 @@
     return displayName(user, "Utilisateur " + key.slice(0, 8));
   }
 
+  global.sibFormatEmployeeDisplayName = formatEmployeeDisplayName;
   global.sibResolveEmployeeName = resolveEmployeeName;
 })(window);
