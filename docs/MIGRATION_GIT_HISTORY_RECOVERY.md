@@ -201,3 +201,35 @@ Les recherches par nom exact et les arbres des branches examinées n'ont pas enc
 Pour ces entrées, l'absence de fichier dans les arbres actuellement inspectés ne prouve pas qu'aucune source n'a jamais existé : le fichier peut avoir été supprimé, renommé, squashé ou avoir été appliqué depuis le SQL Editor. La prochaine étape fiable est une comparaison ciblée du catalogue live (tables, colonnes, contraintes, policies, triggers, fonctions, publications) avec les candidats, puis une recherche par commits/branches et non une restauration spéculative.
 
 **Aucune migration n'a été ajoutée à supabase/migrations/, aucun SQL n'a été exécuté et aucune donnée ni policy de production n'a été modifiée.**
+
+## Inventaire étendu des migrations retrouvées dans les branches
+
+Les arbres `main`, `refactor/modular-architecture`, `feature/relational-documents-payments`, `security/*` et `audit/fix-all-anomalies` ont été comparés par commit SHA. Plusieurs migrations historiques précédemment repérées existent sous des timestamps alternatifs. Les fichiers ci-dessous ont été récupérés depuis `main` ; les versions de la branche `audit/fix-all-anomalies` ont les mêmes blob SHA pour les fichiers listés, ce qui établit l'identité du contenu entre ces deux branches, pas son application en production.
+
+| Source Git retrouvée | Blob SHA | Objet ou changement concerné | État live observé / qualification |
+|---|---|---|---|
+| 20261024011845_internal_communication.sql | c1eee7dccf9e8dc1821394db843ef20268411d6f | Conversations, membres, messages et communication interne. | Les trois tables principales existent en production ; la migration appliquée source exacte reste à retrouver. |
+| 20261024023937_sib_whatsapp_foundation.sql | 96167293e3c958e37cdf3028c03a76e670bc8309 | Contacts et journal de messages WhatsApp. | Les deux tables existent en production ; timestamp appliqué distinct de la source candidate. |
+| 20261024113838_harden_security_definer_function_grants.sql | 8b89aa8da5c81c5098efc36b9ad5ea18fa36aef7 | Révocation des EXECUTE PUBLIC/anon et grants ciblés. | Candidat de sécurité ; vérifier les ACL fonction par fonction avant rapprochement. |
+| 20261025013352_push_notification_subscriptions.sql | ed13e9b19e868298970711155d513ab555036233 | Table et policies d'abonnements push. | `sib_push_subscriptions` existe en production ; migration appliquée exacte non identifiée. |
+| 20261025013727_tighten_push_subscription_rls.sql | d90592cb0367f1dacc5673dc1233e7fbdca93447 | Restriction de l'UPDATE aux abonnements de membres actifs. | Table live présente ; policies exactes à comparer au catalogue live. |
+| 20261025141311_reconcile_core_collections.sql | 763602bf21e016a607412bc06c6fcf5ff1ceb6e7 | Réconciliation des miroirs relationnels clients/services depuis sib_app_state. | Source de données canonique confirmée dans les audits précédents ; correspondance avec l'entrée appliquée `20261025150303` non prouvée. |
+| 20261025145018_secure_shared_app_state_admin_read.sql | 8e19db76f3de301b739410b623f568b3bee08947 | Lecture de sib_app_state limitée aux administrateurs actifs. | La policy live doit être rapprochée de la version appliquée ; candidat de même domaine. |
+| 20261025150319_admin_only_core_relational_tables.sql | 822012a4d824586a2d0bde80cdfc907573953539 | Policies temporaires admin-only sur tables métier relationnelles. | À confronter aux policies actuelles ; potentiellement remplacé par le contrôle par rôle. |
+| 20261025150916_restrict_shared_state_writes_to_admins.sql | be0b1be818bb119ae3146e1f58d0b4e357bdc89b | Durcissement de sib_save_app_state. | La fonction existe live ; sa définition doit être comparée avant toute conclusion de correspondance. |
+| 20261025150958_fix_internal_message_membership_policy.sql | f940bcbfaf1e104b04827e4baf48671405540858 | Correction de la policy d'envoi des messages internes. | Tables de messagerie présentes ; policy exacte à comparer au catalogue live. |
+| 20261026011936_role_scoped_sensitive_data_policies.sql | ada7bd92ccb0394375479c38d33ce23985e48ddc | Policies profils, RH et audit par moindre privilège. | `sib_user_profiles`, `sib_attendance`, `sib_audit_log` existent ; policies exactes non encore attribuées à un patch. |
+| 20261026081355_role_scoped_module_access.sql | 0196e248546ac8db632cf57f52dc18d204191b1c | Fonction sib_has_active_role et policies d'accès par module. | Candidat à rapprocher des policies financières et métier live. |
+| 20261026081613_financial_write_integrity.sql | ab727d07eb6a699fb5da4718256a656ae39112f9 | Restrictions de suppression/modification des documents et paiements. | Les policies financières live sont décrites dans l'audit ; identité du patch appliqué non prouvée. |
+
+### Piste WhatsApp de présence
+
+Le fichier `20261022000000_whatsapp_attendance.sql` (blob `20d636ec6ba7c1361390cd94050001b1005977a3`) crée `public.whatsapp_attendance_employees`. Cette table n'apparaît pas dans le catalogue live consulté. Ce fichier ne peut donc pas être assimilé à la migration appliquée `20261024014403_attendance_checkin_0830` sur la seule proximité fonctionnelle : la piste reste non concordante et peut correspondre à une ancienne proposition jamais appliquée ou à un schéma abandonné.
+
+### Fichiers toujours sans source SQL historique identifiée
+
+Les migrations initiales suivantes demeurent sans source SQL récupérée dans les arbres examinés : `20261023044528_initialize_sib_gestion_core`, `20261023045320_fix_membership_rls_recursion`, `20261023045759_create_sib_business_module_tables`, `20261024014403_attendance_checkin_0830`, `20261024032803_create_public_formation_inquiries`, `20261024033859_sib_formation_admin_portal`, `20261025012147_fix_user_profile_missing_columns`, `20261028014348_add_super_administrator_role`, `20261028014439_allow_super_administrator_in_rls`, `20261029100636_allow_super_administrateur_shared_state`, `20261031003248_sib_user_retention_alerts`, `20261031235118_enable_app_state_realtime`, `20261102012427_publish_safe_branding_for_login` et `20261129003704_require_aal2_in_service_role_edge_actions`.
+
+### Décision de conservation
+
+Les migrations retrouvées sont conservées comme sources candidates et preuves Git documentaires. Aucun fichier n'est copié dans `supabase/migrations/`, aucun timestamp n'est réécrit, aucune migration n'est rejouée. La présence d'une table ou d'une policy live ne suffit pas à démontrer quel patch historique l'a créée ; les différences de séquencement, les corrections intermédiaires et les migrations ultérieures doivent être prises en compte.
