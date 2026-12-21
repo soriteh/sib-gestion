@@ -122,3 +122,7 @@ Le service `services/attendance-monthly-summary.js` isole le comptage des statut
 ## Résolution des noms d'employés
 
 Le service `services/employee-name.js` centralise la résolution du nom affiché à partir des identifiants d'un employé (identifiant métier, identifiant d'authentification ou identifiants utilisateur) puis, à défaut, du compte utilisateur associé. Il conserve l'ordre de priorité des champs `nom`, `name`, `full_name` et `email`, ainsi que le libellé de repli historique. Le module de fiche de présence utilise ce service via un adaptateur ; aucune donnée ni règle d'accès n'est modifiée. Les cas de correspondance et de repli sont couverts par `scripts/test-employee-name.mjs`.
+
+## Validation des données employés
+
+Le service `services/employee-validation.js` isole les contrôles synchrones du formulaire employé : champs obligatoires, salaire selon les droits existants, format d'adresse e-mail et de téléphone, cohérence des dates de contrat et détection des doublons d'adresse e-mail ou de numéro CNSS. Le contrôle d'autorisation de création/modification reste dans l'écran RH et les règles de durée des CDD restent dans le flux historique de confirmation. L'adaptateur transmet la liste des employés et l'identifiant du dossier modifié afin qu'un employé puisse conserver ses propres coordonnées. Les cas valides, invalides et de modification sont couverts par `scripts/test-employee-validation.mjs`.
