@@ -149,3 +149,16 @@ Le catalogue PostgreSQL confirme actuellement les éléments suivants :
 Ces observations augmentent le niveau de preuve sur les effets présents, mais **ne reconstituent pas les sources SQL historiques exactes**. Les fichiers alternatifs ne doivent pas être copiés ou renommés dans `supabase/migrations/` sur la seule base de leur proximité sémantique. Les migrations de production ne doivent pas être rejouées, corrigées ou recréées à partir de ces observations.
 
 Toutes les requêtes de ce contrôle étaient en lecture seule. Aucun schéma, privilège, policy, fonction, trigger, publication, historique de migration ou donnée métier n'a été modifié.
+
+
+### Clarification sur le périmètre WhatsApp — contrôle du 21 décembre 2026
+
+La policy WhatsApp contient l'UUID fixe `6070dc4b-5c5e-402c-911b-735cb754d241`. La configuration applicative et les scripts d'administration du dépôt identifient également cette même organisation comme l'organisation SIB. Dans le périmètre actuel de SIB Gestion (ERP non-SaaS, une seule organisation), ce filtre est cohérent avec le cloisonnement voulu et ne doit pas être qualifié isolément de fuite inter-organisation.
+
+En revanche, cette policy n'est pas portable vers un fonctionnement multi-organisation. Elle doit être conservée comme contrainte mono-organisation explicite tant que ce périmètre reste celui du produit. Toute évolution vers plusieurs organisations devra remplacer de manière coordonnée les UUID fixes dans les policies, fonctions Edge et configuration, puis faire l'objet de tests d'isolation multi-tenant. Aucune modification n'est proposée dans la base de production dans le cadre de cet audit.
+
+La policy live `sib_whatsapp_contacts_manage` autorise actuellement les rôles `Administrateur`, `Direction` et `RH`; la policy de lecture des logs ajoute `Comptable`. La policy des contacts n'inclut pas les variantes `super_admin` observées dans d'autres modules. Cette différence est à comparer aux droits métier attendus avant tout élargissement : ne pas ajouter automatiquement le rôle Super Administrateur aux opérations WhatsApp.
+
+### Validation CI après la mise à jour documentaire
+
+Le commit `de01fb819abc72c843fa74b7a656aa2067c4040f` a été contrôlé : les workflows **SIB Gestion validation** et **SIB security regression tests** se sont tous deux terminés avec la conclusion `success`. La PR #53 reste ouverte et en brouillon.
