@@ -77,6 +77,8 @@ begin
        or new.amount <> original.amount
        or new.currency <> original.currency
        or new.financial_account_id <> original.financial_account_id
+       or new.document_id is distinct from original.document_id
+       or new.client_id is distinct from original.client_id
        or new.direction = original.direction then
       raise exception 'Reversal must be validated, equal in amount/currency/account, and opposite in direction'
         using errcode = '23514';
