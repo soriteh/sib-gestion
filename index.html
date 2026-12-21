@@ -2582,7 +2582,7 @@ const V=i=>{const el=$(i);return el?el.value:""},tot=l=>l.reduce((s,x)=>s+x.q*x.
 const cnm=id=>(S.c.find(x=>x.id==id)||{}).n||"—",cid=n=>(S.c.find(x=>x.n==n)||{}).id;
 const sibLoggedEmployeePoste=()=>{const norm=v=>String(v||"").trim().toLocaleLowerCase("fr");const mail=norm(CU?.mail||CU?.login),full=norm(CU?.nom||[CU?.pn,CU?.nm].filter(Boolean).join(" "));const emp=(S.emp||[]).find(e=>mail&&(norm(e.mail)===mail||norm(e.email)===mail))||(S.emp||[]).find(e=>full&&norm(eN(e))===full);return emp?.poste||CU?.role||RO||"—"};
 const paid=f=>window.sibCalculateInvoicePaid(S.e,f);
-const stt=f=>{const p=paid(f),[t,c]=f.x?["Annulée","mu"]:p>=f.m?["Payée","ok"]:p>0?["Partielle","wa"]:["Impayée","no"];return`<span class="bd ${c}">${t}</span>`};
+const stt=f=>{const s=window.sibGetInvoicePaymentStatus(f,paid(f));return`<span class="bd ${s.className}">${s.label}</span>`};
 function lg(a){S.jr.unshift({d:new Date().toISOString(),u:(CU?CU.nom+" · ":"")+RO,a});S.jr=S.jr.slice(0,300)}
 
 
@@ -4121,6 +4121,7 @@ h1,h2,h3,h4,h5,h6,
 <script src="./services/supplier-payment-reconciliation.js"></script>
 <script src="./services/treasury-balance.js"></script>
 <script src="./services/invoice-payment-accounting.js"></script>
+<script src="./services/invoice-payment-status.js"></script>
 <script src="./services/purchase-receipt-status.js"></script>
 <script src="./services/supplier-purchase-summary.js"></script>
 <script src="./services/purchase-receipt-validation.js"></script>
