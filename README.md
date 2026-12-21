@@ -16,7 +16,7 @@ SIB Gestion est une application web monopage déployée sur GitHub Pages, avec u
 
 ## Connexion centrale et multi-appareils
 
-**Règle de persistance :** les données métier résident dans Supabase. Le stockage local éventuel de la session Supabase et de la politique d'expiration (30 minutes d'inactivité, 12 heures maximum) est un mécanisme d'authentification, pas un mode hors ligne ni un cache de données métier.
+**Règle de persistance :** les données métier résident dans Supabase. Le stockage local éventuel de la session Supabase et de la politique d'expiration (30 minutes d'inactivité, 12 heures maximum) est un mécanisme d'authentification, pas un mode hors ligne ni un cache de données métier. Une action métier sans réponse serveur confirmée doit rester en échec visible : aucun message de succès, aucune mise en file locale et aucune reprise automatique en arrière-plan.
 
 - `supabase-config.js` centralise l'URL, la clé publique Supabase et l'UUID de l'organisation SIB. La clé publique est destinée au navigateur ; ne jamais y mettre une clé `service_role`, un mot de passe ou un jeton privé.
 - `supabase-client.js` gère la session Supabase persistante, la connexion, la déconnexion, la vérification de l'appartenance active et la lecture/écriture versionnée de l'état central.
