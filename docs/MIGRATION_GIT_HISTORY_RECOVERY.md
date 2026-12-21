@@ -318,3 +318,19 @@ Le décompte corrigé reste : 51 versions appliquées ; 34 fichiers SQL dans le 
 
 Correction du libellé de la migration publique de formation : la version enregistrée est `20261024032842_create_public_formation_inquiries` ; la graphie `20261024032803` dans une note antérieure était erronée.
 
+
+## Récupération de la chaîne Git de la garde MFA Edge — précision
+
+Le commit Git `165cbf0af97b4943001f37859c2e6982549d11d4` (PR #34, « Sécuriser les fonctions Edge avec MFA AAL2 », 29 novembre 2026) a été retrouvé par recherche du message de commit et inspecté directement.
+
+Il ajoute explicitement le fichier `supabase/migrations/20261129003000_require_aal2_for_privileged_edge_actions.sql` (blob `2c7e48cc2a4c8cf423a69781487f078d568ffa99`) et ajoute les appels RPC `sib_mfa_aal2_guard` dans les fonctions Edge `sib-ai-agent`, `sib-email-send`, `sib-invite-user` et `sib-whatsapp-send`. Cela confirme la source Git du candidat 20261129003000 et l'origine du contrôle MFA pour ces actions privilégiées.
+
+Le commit confirme donc que la migration 20261129003000 a bien été créée dans Git, mais ne change pas le fait que le journal Supabase enregistre la fonction guard sous 20261129003804_require_aal2_for_privileged_edge_actions. La fonction live est concordante avec le contenu du fichier. Le patch exact de 20261129003704_require_aal2_in_service_role_edge_actions demeure distinct et non retrouvé ; il ne faut pas fusionner les deux entrées ni supposer qu'elles sont redondantes.
+
+Les quatre contrôles d'exécution MFA Edge du commit PR #34 sont :
+- `sib-ai-agent` : appel RPC avant les opérations privilégiées utilisant service_role ;
+- `sib-email-send` : appel RPC après validation de l'utilisateur et du rôle ;
+- `sib-invite-user` : appel RPC avant les opérations d'administration utilisateur ;
+- `sib-whatsapp-send` : appel RPC après authentification de l'utilisateur.
+
+Cette preuve Git améliore la traçabilité mais ne justifie pas de rejouer la migration. Aucun SQL n'a été exécuté.
