@@ -1,5 +1,5 @@
-const assert = require("node:assert/strict");
-const apply = require("../services/purchase-receipt-stock.js");
+import assert from "node:assert/strict";
+import apply from "../services/purchase-receipt-stock.js";
 const existing = { n: "Routeur MikroTik", q: 4, s: 2 };
 const stock = [existing];
 const result = apply(stock, [
