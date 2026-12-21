@@ -123,7 +123,7 @@ INSERT INTO public.sib_documents (organization_id, document_type, document_numbe
 VALUES ('00000000-0000-0000-0000-000000000002', 'Devis', 'DEV-ORG-2', 1000);
 
 -- A document cannot point to a client from another organization.
-DO $
+DO $tenantcheck$
 DECLARE other_client uuid;
 BEGIN
   SELECT id INTO other_client FROM public.sib_clients
@@ -134,10 +134,10 @@ BEGIN
     RAISE EXCEPTION 'Cross-organization document/client reference unexpectedly accepted';
   EXCEPTION WHEN foreign_key_violation THEN NULL;
   END;
-END $;
+END $tenantcheck$;
 
 -- A line cannot point to a document from another organization.
-DO $
+DO $tenantcheck$
 DECLARE other_document uuid;
 BEGIN
   SELECT id INTO other_document FROM public.sib_documents WHERE document_number = 'DEV-ORG-2';
@@ -147,11 +147,11 @@ BEGIN
     RAISE EXCEPTION 'Cross-organization line/document reference unexpectedly accepted';
   EXCEPTION WHEN foreign_key_violation THEN NULL;
   END;
-END $;
+END $tenantcheck$;
 
 -- A payment cannot point to a document, client or financial account
 -- belonging to another organization.
-DO $
+DO $tenantcheck$
 DECLARE
   other_document uuid;
   other_client uuid;
@@ -198,7 +198,7 @@ BEGIN
   ) VALUES (
     '00000000-0000-0000-0000-000000000001', own_client, own_document, own_account, 'PAY-SAME-ORG', 1
   );
-END $;
+END $tenantcheck$;
 SQL
 
 
