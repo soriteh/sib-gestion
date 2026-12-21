@@ -2223,9 +2223,9 @@ function renderClients(){
  const clients=(Array.isArray(S.c)?S.c:[]).filter(c=>c&&typeof c==="object");
  const invoices=Array.isArray(S.fa)?S.fa:[];
  const active=clients.filter(c=>c.active!==false&&c.actif!==false).length;
- const billedFor=c=>invoices.filter(f=>f&&String(f.c)===String(c.id)&&!f.x);
- const billed=clients.reduce((sum,c)=>sum+billedFor(c).reduce((v,f)=>v+(Number(f.m)||0),0),0);
- const due=clients.reduce((sum,c)=>sum+billedFor(c).reduce((v,f)=>v+Math.max(0,(Number(f.m)||0)-paid(f)),0),0);
+ const clientInvoiceSummary=c=>window.sibSummarizeClientInvoices(invoices,c.id,paid);
+ const billed=clients.reduce((sum,c)=>sum+clientInvoiceSummary(c).billed,0);
+ const due=clients.reduce((sum,c)=>sum+clientInvoiceSummary(c).due,0);
  const field=(id,label,type="text",placeholder="",group="all")=>'<div data-client-field="'+group+'"><label for="'+id+'">'+label+'</label><input id="'+id+'" type="'+type+'" placeholder="'+placeholder+'" /></div>';
  root.innerHTML='<h2>Gestion des clients</h2>'+
  '<div class="row" style="margin-bottom:14px">'+
@@ -2258,7 +2258,7 @@ function renderClients(){
    return [c.code,c.no,c.n,c.name,c.t,c.tel,c.phone,c.mail,c.email,c.a,c.address,c.ville,c.city,c.nif,c.tax_id].some(v=>String(v||"").toLocaleLowerCase("fr").includes(q));
   });
   tbody.innerHTML=rows.map(c=>{
-   const fs=billedFor(c),amount=fs.reduce((sum,f)=>sum+(Number(f.m)||0),0),balance=fs.reduce((sum,f)=>sum+Math.max(0,(Number(f.m)||0)-paid(f)),0);
+   const summary=clientInvoiceSummary(c),amount=summary.billed,balance=summary.due;
    const isActive=c.active!==false&&c.actif!==false;
    return '<tr><td>'+esc(c.code||"REFC-"+String(c.id).slice(-8))+'</td><td><b>'+esc(c.n||c.name||"Client")+'</b><br><small style="color:var(--mu)">'+esc(c.mail||c.email||"")+'</small></td><td>'+esc(c.type||"Particulier")+'</td><td>'+esc(c.t||c.tel||c.phone||"—")+'</td><td class="r">'+fm(amount)+'</td><td class="r">'+fm(balance)+'</td><td><span class="bd '+(isActive?"ok":"mu")+'">'+(isActive?"Actif":"Inactif")+'</span></td><td><button class="s" data-a="cdetail" data-i="'+esc(c.id)+'" title="Consulter">Voir</button> <button class="s" data-a="cedit" data-i="'+esc(c.id)+'" title="Modifier">Modifier</button> <button class="s" data-a="cstate" data-i="'+esc(c.id)+'">'+(isActive?"Désactiver":"Réactiver")+'</button></td></tr>';
   }).join("")||'<tr><td colspan="8" style="color:var(--mu);text-align:center;padding:20px">Aucun client ne correspond à votre recherche.</td></tr>';
@@ -4122,6 +4122,7 @@ h1,h2,h3,h4,h5,h6,
 <script src="./services/transaction-reversal.js"></script>
 <script src="./services/transaction-effects.js"></script>
 <script src="./services/reversed-transaction.js"></script>
+<script src="./services/client-invoice-summary.js"></script>
 <script src="./services/invoice-payment-accounting.js"></script>
 <script src="./services/invoice-payment-status.js"></script>
 <script src="./services/purchase-receipt-status.js"></script>
