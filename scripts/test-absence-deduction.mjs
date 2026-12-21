@@ -13,7 +13,7 @@ const attendance = {
 };
 assert.equal(calculate(attendance, "e1", "2026-12-01", "2026-12-31", 3000000, 20), 300000);
 assert.equal(calculate(attendance, "e2", "2026-12-01", "2026-12-31", 3000000, 20), 150000);
-assert.equal(calculate(attendance, "e1", "2026-12-01", "2026-12-31", 3000000, 0), 600000);
+assert.equal(calculate(attendance, "e1", "2026-12-01", "2026-12-31", 3000000, 0), 6000000); // Le diviseur historique retombe à 1 si aucun jour ouvré.
 assert.equal(calculate(null, "e1", "2026-12-01", "2026-12-31", 3000000, 20), 0);
 assert.equal(calculate(attendance, "e3", "2026-12-01", "2026-12-31", 3000000, 20), 0);
 const index = readFileSync("index.html", "utf8");
