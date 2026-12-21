@@ -43,7 +43,7 @@
   var invoicePaid = function (inv) { return invoiceAccounting.paid(inv); };
   var invoiceDue = function (inv) { return invoiceAccounting.due(inv); };
   var statusBadge = function (status) {
-    var cls = status === "Payée" || status === "Réceptionné" ? "ok" : status === "En retard" ? "no" : "wa";
+    var cls = status === "Payée" || status === "Réceptionné" || status === "Rapproché" ? "ok" : status === "En retard" ? "no" : "wa";
     return '<span class="bd ' + cls + '">' + esc(status) + '</span>';
   };
   var lineRow = function (line) {
