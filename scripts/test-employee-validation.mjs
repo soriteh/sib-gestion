@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 const window = {};
+vm.runInNewContext(readFileSync("services/employee-contract-validation.js", "utf8"), { window });
 vm.runInNewContext(readFileSync("services/employee-validation.js", "utf8"), { window });
 const validate = window.sibValidateEmployeeData;
 const valid = { pn: "Awa", nm: "Diallo", poste: "Comptable", emb: "2026-01-01", mail: "awa@example.com", tel: "+224 620000000", ct: "CDI", fin: "", cnss: "CNSS-1", sal: "250000" };
