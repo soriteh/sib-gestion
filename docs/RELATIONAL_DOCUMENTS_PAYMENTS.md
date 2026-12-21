@@ -27,7 +27,7 @@ Project: `czixjpeceofdtaqoqtva`.
 
 ## Important schema-source reconciliation
 
-The live Supabase catalog was inspected read-only on 2026-12-21. Its document/line/payment columns match the contract above, including `sib_document_lines.organization_id`, `sib_document_lines.discount_amount`, and `sib_payments.financial_account_id`.
+The live Supabase catalog was inspected read-only on 2026-12-21. Its document/line/payment columns match the contract above, including `sib_document_lines.organization_id`, `sib_document_lines.discount_amount`, and `sib_payments.financial_account_id`. The same audit found 51 applied migration records, 17 with no exact source file in the repository, and 8 additional source files whose timestamp differs from the applied version. The detailed list is in `supabase/MIGRATION_RECONCILIATION.md`; until that history is reconciled, no schema migration should be applied or promoted.
 
 However, the repository bootstrap file `supabase/01_core_schema.sql` describes an older/different shape: for example, it uses `discount`, `tax`, and `total` on documents, omits `amount_paid`, omits `organization_id` and `discount_amount` on document lines, and calls the payment account FK `account_id`. It also uses lower-case document/status values that do not match the live catalog. **Do not replay that bootstrap file against the existing production project, and do not use it as the authority for this migration.** The live catalog and the actual applied migration history must be reconciled with repository SQL before any schema change is promoted. This mismatch is a separate prerequisite, not something the legacy-ID proposal attempts to repair.
 
