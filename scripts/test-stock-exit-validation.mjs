@@ -1,0 +1,13 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+const window = {};
+vm.runInNewContext(readFileSync("services/stock-exit-validation.js", "utf8"), { window });
+const validate = window.sibValidateStockExit;
+assert.deepEqual(JSON.parse(JSON.stringify(validate(null, 1))), { valid: false, reason: "missing-item" });
+assert.deepEqual(JSON.parse(JSON.stringify(validate({ q: 5 }, 0))), { valid: false, reason: "invalid-quantity" });
+assert.deepEqual(JSON.parse(JSON.stringify(validate({ q: 5 }, -1))), { valid: false, reason: "invalid-quantity" });
+assert.deepEqual(JSON.parse(JSON.stringify(validate({ q: 5 }, 6))), { valid: false, reason: "invalid-quantity" });
+assert.deepEqual(JSON.parse(JSON.stringify(validate({ q: 5 }, 5))), { valid: true, reason: null });
+assert.deepEqual(JSON.parse(JSON.stringify(validate({ q: 5 }, 2))), { valid: true, reason: null });
+console.log("Stock exit validation tests passed.");
