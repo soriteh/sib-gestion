@@ -219,11 +219,7 @@
         var invalidReceiptLine = receiptValidation.line || {};
         return toastMsg("La quantité réceptionnée dépasse le reliquat disponible pour « " + invalidReceiptLine.name + " ». Quantité restante : " + receiptValidation.remaining + ".", "wa");
       }
-      lines.forEach(function (l) {
-        var stock = S.st.find(function (x) { return String(x.n || "").toLowerCase() === l.name.toLowerCase(); });
-        if (!stock) { stock = {n:l.name,q:0,s:0}; S.st.push(stock); }
-        stock.q = (Number(stock.q) || 0) + l.qty;
-      });
+      window.sibApplyPurchaseReceiptToStock(S.st, lines);
       receipts().push({id:uid("receipt"),ref:ref,orderId:o.id,orderRef:o.ref,supplierId:o.supplierId,supplierName:o.supplierName,date:$("sp-r-date").value || today(),lines:lines,createdAt:new Date().toISOString()});
       if (typeof lg === "function") {
         lines.forEach(function (line) {
