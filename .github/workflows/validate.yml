@@ -76,6 +76,8 @@ jobs:
         run: node scripts/test-compact-number.mjs
       - name: Test payroll calculation service
         run: node scripts/test-payroll-calculation.mjs
+      - name: Test employee name resolution service
+        run: node scripts/test-employee-name.mjs
       - name: Test payroll absence deduction calculation
         run: node scripts/test-absence-deduction.mjs
       - name: Test salary advance repayment calculation
