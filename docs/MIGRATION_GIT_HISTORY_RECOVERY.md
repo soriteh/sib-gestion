@@ -233,3 +233,66 @@ Les migrations initiales suivantes demeurent sans source SQL récupérée dans l
 ### Décision de conservation
 
 Les migrations retrouvées sont conservées comme sources candidates et preuves Git documentaires. Aucun fichier n'est copié dans `supabase/migrations/`, aucun timestamp n'est réécrit, aucune migration n'est rejouée. La présence d'une table ou d'une policy live ne suffit pas à démontrer quel patch historique l'a créée ; les différences de séquencement, les corrections intermédiaires et les migrations ultérieures doivent être prises en compte.
+
+## Contrôle croisé complet du journal Supabase et des effets live — 21 décembre 2026
+
+Le journal complet supabase_migrations.schema_migrations a été relu en lecture seule (51 entrées). Cette lecture corrige plusieurs rapprochements et confirme des fichiers dont le timestamp Git est exactement celui de la migration appliquée.
+
+### Sources Git retrouvées avec timestamp exact
+
+Les fichiers suivants existent dans l'arbre Git de main avec le même timestamp et le même nom de migration que l'historique Supabase :
+
+- 20261024011845_internal_communication.sql
+- 20261024023937_sib_whatsapp_foundation.sql
+- 20261024113838_harden_security_definer_function_grants.sql
+- 20261025013352_push_notification_subscriptions.sql et 20261025013727_tighten_push_subscription_rls.sql
+- 20261025141311_reconcile_core_collections.sql, 20261025145018_secure_shared_app_state_admin_read.sql, 20261025150319_admin_only_core_relational_tables.sql, 20261025150916_restrict_shared_state_writes_to_admins.sql et 20261025150958_fix_internal_message_membership_policy.sql
+- 20261026011936_role_scoped_sensitive_data_policies.sql, 20261026081355_role_scoped_module_access.sql, 20261026081613_financial_write_integrity.sql, 20261026081655_index_uncovered_foreign_keys.sql, 20261026100512_fix_internal_communication_rls_recursion.sql, 20261026101328_internal_conversation_creation_rpc.sql, 20261026101413_fix_internal_conversation_returning.sql, 20261026101437_fix_internal_member_insert_rls.sql et 20261026224703_enable_internal_notifications_realtime.sql
+- 20261106215425_optimize_rls_policy_initplans.sql, 20261106220051_move_security_definer_helpers_private.sql et 20261106220719_deny_site_admin_client_access.sql
+- 20261110092631_scope_monthly_payroll_to_sib_organization.sql
+- 20261128143156_least_privilege_data_api_grants.sql, 20261128143207_harden_remaining_definer_search_paths.sql et 20261128143730_split_public_course_rls_policy.sql
+- 20261129001000_lock_first_admin_bootstrap.sql, 20261129002000_require_aal2_for_enrolled_mfa_users.sql, 20261129003000_require_aal2_for_privileged_edge_actions.sql, 20261129004000_validate_and_rate_limit_public_formation_inquiries.sql, 20261129005000_lock_sib_audit_log_to_trigger_writes.sql, 20261129006000_audit_central_app_state_changes.sql et 20261129006100_enforce_audit_log_immutability.sql.
+
+Pour ces entrées, la source Git est retrouvée au bon timestamp. Cela ne dispense pas d'un contrôle de contenu avant toute reconstruction du dépôt complet, mais il ne faut plus les classer parmi les fichiers introuvables.
+
+### Journal Supabase : corrections de timestamp et de nom
+
+- La migration publique de demandes de formation est enregistrée en production sous 20261024032842_create_public_formation_inquiries (et non 20261024032803 comme indiqué dans une note de travail antérieure). Le fichier exact correspondant n'a pas été retrouvé dans les arbres et chemins examinés.
+- Les migrations WhatsApp sont deux entrées distinctes : 20261024023937_sib_whatsapp_foundation et 20261024023947_sib_whatsapp_rls_policy_fix. Le fichier Git de la fondation existe ; le patch séparé de correction RLS à +10 secondes n'a pas été retrouvé.
+- Le rapprochement historique complet confirme les 51 versions appliquées et permet de corriger l'inventaire antérieur ; les versions ne doivent pas être reconstituées à partir de seuls noms proches.
+
+### Effets live confirmés en lecture seule
+
+- WhatsApp : les tables sib_whatsapp_contacts et sib_whatsapp_message_log existent. Les policies live de gestion/lecture reprennent les rôles et le périmètre organisationnel présents dans la migration de fondation 20261024023937. Des policies MFA AAL2 additionnelles s'appliquent aussi. Le patch distinct 20261024023947 reste à isoler.
+- Pointage : sib_attendance_checkins existe avec organization_id, user_id, attendance_date, scheduled_at, deadline_at, confirmed_at et status. La lecture est limitée à l'utilisateur ou à l'administrateur interne ; une policy MFA AAL2 s'ajoute. La fonction sib_attendance_confirm() est SECURITY DEFINER et écrit un événement d'audit. Aucun trigger utilisateur n'est attaché à cette table. Le fichier source 20261024014403_attendance_checkin_0830 n'a pas été retrouvé.
+- Profils : sib_user_profiles comporte les colonnes first_name, last_name et avatar_data_url en plus des champs de base. Les policies live limitent SELECT/INSERT/UPDATE au profil propre de l'utilisateur et à une membership active ; MFA AAL2 s'applique. Cela confirme l'état fonctionnel attendu après fix_user_profile_missing_columns, mais ne révèle pas le patch SQL historique.
+- Realtime : la publication supabase_realtime contient bien sib_app_state et sib_internal_notifications. L'effet de 20261031235118_enable_app_state_realtime est donc confirmé, même si son fichier source reste introuvable. Le fichier 20261026224703_enable_internal_notifications_realtime, lui, est retrouvé avec son timestamp exact.
+- Branding public : get_sib_public_branding() existe, est SECURITY DEFINER et limite les logos aux formats image acceptés et aux tailles définies, avec valeurs par défaut pour le nom et le nom d'application. Le fichier historique 20261102012427_publish_safe_branding_for_login n'a pas été retrouvé.
+
+### Sources toujours absentes après recherche par chemin Git
+
+Une requête GitHub ciblant les chemins exacts (commits par chemin) n'a retourné aucun commit pour les fichiers suivants :
+
+- 20261023044528_initialize_sib_gestion_core.sql
+- 20261023045320_fix_membership_rls_recursion.sql
+- 20261023045759_create_sib_business_module_tables.sql
+- 20261024014403_attendance_checkin_0830.sql
+- 20261024023947_sib_whatsapp_rls_policy_fix.sql
+- 20261024032842_create_public_formation_inquiries.sql
+- 20261024033859_sib_formation_admin_portal.sql
+- 20261025012147_fix_user_profile_missing_columns.sql
+- 20261028014348_add_super_administrator_role.sql
+- 20261028014439_allow_super_administrator_in_rls.sql
+- 20261029100636_allow_super_administrateur_shared_state.sql
+- 20261031003248_sib_user_retention_alerts.sql
+- 20261031235118_enable_app_state_realtime.sql
+- 20261102012427_publish_safe_branding_for_login.sql
+- 20261129003704_require_aal2_in_service_role_edge_actions.sql
+
+Ce résultat porte sur les chemins exacts dans l'historique Git consulté, pas sur l'existence d'un patch SQL dans une autre forme. Les recherches par nom et branches ont également été infructueuses pour ces fichiers.
+
+### Réserve spécifique : alertes de rétention
+
+La migration 20261031003248_sib_user_retention_alerts est toujours présente dans l'historique Supabase, mais la recherche information_schema ciblée n'a pas trouvé de table nommée sib_user_retention_alerts. Cela ne suffit pas à conclure à une anomalie : la migration peut créer un autre nom de table, une fonction, une policy ou un autre objet. Il faut rechercher tous les objets dont le nom contient retention et inspecter le SQL historique disponible avant toute conclusion.
+
+**Aucune commande de modification SQL n'a été exécutée. Ces vérifications sont strictement en lecture seule.**
