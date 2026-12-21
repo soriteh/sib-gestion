@@ -2,9 +2,10 @@
 (function (root) {
   "use strict";
   function createSupplierInvoiceAccounting(payments) {
-    const list = Array.isArray(payments) ? payments : [];
+    const getPayments = typeof payments === "function" ? payments : function () { return Array.isArray(payments) ? payments : []; };
     function paid(invoice) {
-      return list.filter(payment => String(payment.invoiceId) === String(invoice && invoice.id))
+      const list = getPayments();
+      return (Array.isArray(list) ? list : []).filter(payment => String(payment.invoiceId) === String(invoice && invoice.id))
         .reduce((sum, payment) => sum + (Number(payment.amount) || 0), 0);
     }
     function due(invoice) {
