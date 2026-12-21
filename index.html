@@ -2655,14 +2655,15 @@ function renderFormation(){
  const money=n=>fm(Number(n)||0);
  const courses=S.courses,students=S.etudiants,trainers=S.trainers,sessions=S.trainingSessions,payments=S.trainingPayments;
  const activeCourses=courses.filter(x=>x.active!==false).length;
- const totalDue=students.reduce((sum,s)=>sum+Math.max(0,(Number(s.fee)||0)-payments.filter(p=>String(p.studentId)===String(s.id)).reduce((a,p)=>a+(Number(p.amount)||0),0)),0);
+ const trainingBalance=s=>window.sibCalculateTrainingStudentBalance(s,payments);
+ const totalDue=students.reduce((sum,s)=>sum+trainingBalance(s).due,0);
  const stat=(label,value,icon)=>'<div class="k"><span>'+label+'</span><b>'+value+'</b><small>'+icon+'</small></div>';
  const courseOpts=courses.map(x=>({id:x.id,label:x.name}));
  const studentOpts=students.map(x=>({id:x.id,label:x.name+' · '+x.matricule}));
  const trainerOpts=trainers.map(x=>({id:x.id,label:x.name}));
  const sessionOpts=sessions.map(x=>({id:x.id,label:x.name}));
  const courseRows=courses.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.category||"—")+'</td><td>'+esc(x.duration||"—")+'</td><td class="r">'+money(x.price)+'</td><td>'+esc(x.capacity||"—")+'</td><td>'+ (x.active===false?'Inactive':'Active')+'</td><td><button class="s dg" data-a="tr_course_del" data-i="'+esc(x.id)+'">Supprimer</button></td></tr>');
- const studentRows=students.map((x,i)=>{const paid=payments.filter(p=>String(p.studentId)===String(x.id)).reduce((a,p)=>a+(Number(p.amount)||0),0);return '<tr><td>'+(i+1)+'</td><td>'+esc(x.matricule)+'</td><td>'+esc(x.name)+'</td><td>'+esc(courses.find(c=>String(c.id)===String(x.courseId))?.name||"—")+'</td><td>'+esc(x.phone||"—")+'</td><td class="r">'+money(x.fee)+'</td><td class="r">'+money(paid)+'</td><td class="r">'+money(Math.max(0,(+x.fee||0)-paid))+'</td><td><button class="s dg" data-a="tr_student_del" data-i="'+esc(x.id)+'">Supprimer</button></td></tr>'});
+  const studentRows=students.map((x,i)=>{const balance=trainingBalance(x);return '<tr><td>'+(i+1)+'</td><td>'+esc(x.matricule)+'</td><td>'+esc(x.name)+'</td><td>'+esc(courses.find(c=>String(c.id)===String(x.courseId))?.name||"—")+'</td><td>'+esc(x.phone||"—")+'</td><td class="r">'+money(x.fee)+'</td><td class="r">'+money(balance.paid)+'</td><td class="r">'+money(balance.due)+'</td><td><button class="s dg" data-a="tr_student_del" data-i="'+esc(x.id)+'">Supprimer</button></td></tr>'});
  const sessionRows=sessions.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.name)+'</td><td>'+esc(courses.find(c=>String(c.id)===String(x.courseId))?.name||"—")+'</td><td>'+esc(trainers.find(t=>String(t.id)===String(x.trainerId))?.name||"—")+'</td><td>'+esc(x.start||"—")+'</td><td>'+esc(x.end||"—")+'</td><td>'+esc(x.schedule||"—")+'</td><td><button class="s dg" data-a="tr_session_del" data-i="'+esc(x.id)+'">Supprimer</button></td></tr>');
  const trainerRows=trainers.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.specialty||"—")+'</td><td>'+esc(x.phone||"—")+'</td><td>'+esc(x.email||"—")+'</td><td><button class="s dg" data-a="tr_trainer_del" data-i="'+esc(x.id)+'">Supprimer</button></td></tr>');
  const paymentRows=payments.slice().reverse().map((p,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(p.date||"—")+'</td><td>'+esc(students.find(s=>String(s.id)===String(p.studentId))?.name||"Apprenant supprimé")+'</td><td>'+esc(p.method||"—")+'</td><td>'+esc(p.reference||"—")+'</td><td class="r">'+money(p.amount)+'</td></tr>');
@@ -4123,6 +4124,7 @@ h1,h2,h3,h4,h5,h6,
 <script src="./services/transaction-effects.js"></script>
 <script src="./services/reversed-transaction.js"></script>
 <script src="./services/client-invoice-summary.js"></script>
+<script src="./services/training-student-balance.js"></script>
 <script src="./services/invoice-payment-accounting.js"></script>
 <script src="./services/invoice-payment-status.js"></script>
 <script src="./services/purchase-receipt-status.js"></script>
