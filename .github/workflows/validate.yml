@@ -82,6 +82,8 @@ jobs:
         run: node scripts/test-employee-name.mjs
       - name: Test employee contract expiry service
         run: node scripts/test-employee-contract-expiry.mjs
+      - name: Test employee contract date validation
+        run: node scripts/test-employee-contract-validation.mjs
       - name: Test payroll absence deduction calculation
         run: node scripts/test-absence-deduction.mjs
       - name: Test salary advance repayment calculation
