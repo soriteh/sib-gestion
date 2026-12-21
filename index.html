@@ -3223,7 +3223,7 @@ const bv=b=>b.st=="Validé"&&b.fz?b.fz:bcalc(b),bst=b=>b.st=="Brouillon"?"Brouil
 const noAcc=t=>`<div class="box">Accès réservé : ${t}.</div>`;
 // ---------- Employés
 function drawEmp(){const el=$("rh");if(!el)return;if(!can("rh")){el.innerHTML=noAcc("gestion RH");return}
- const A=S.emp.filter(e=>e.st==="Actif"),td=td0(),sal=can("pa"),deps=[...new Set(S.emp.map(e=>e.dep).filter(Boolean))].sort(),soon=new Date(Date.now()+30*864e5).toISOString().slice(0,10),ending=A.filter(e=>e.fin&&e.fin>=td&&e.fin<=soon).length,leave=A.filter(e=>inLv(e,td)).length;
+ const A=S.emp.filter(e=>e.st==="Actif"),td=td0(),sal=can("pa"),deps=[...new Set(S.emp.map(e=>e.dep).filter(Boolean))].sort(),soon=new Date(Date.now()+30*864e5).toISOString().slice(0,10),ending=window.sibCountExpiringEmployeeContracts(A,td,soon),leave=A.filter(e=>inLv(e,td)).length;
  const k=(label,value,icon,color,detail)=>'<div class="k sib-emp-k"><div class="sib-emp-k-icon" style="--emp-icon:'+color+'"><span aria-hidden="true">'+icon+'</span></div><div><span>'+label+'</span><b>'+value+'</b><small>'+detail+'</small></div></div>';
  el.innerHTML='<div class="sib-emp-head"><div><div class="sib-emp-eyebrow">RESSOURCES HUMAINES</div><h2>Gestion des employés</h2><p>Centralisez les dossiers du personnel, les contrats et les informations professionnelles.</p></div>'+(canCreateEmployee()?'<button class="p" data-a="eadd">＋ Nouvel employé</button>':'')+'</div>'
  +'<div class="gd sib-emp-stats">'+k("Effectif total",S.emp.length,"◎","#0057B9","Tous les dossiers") +k("Employés actifs",A.length,"✓","#16803d","En poste") +k("En congé aujourd’hui",leave,"◷","#FF7800","Congés approuvés") +k("Contrats à échéance",ending,"▤","#b77900","Dans les 30 jours")+'</div>'
@@ -3653,6 +3653,7 @@ window.addEventListener("sib:internal-refresh",()=>refresh());
 </script>
 <script src="./ai-agent.js?v=20261029-maya-firefox-audio-1" defer></script>
 <script src="./services/employee-name.js"></script>
+<script src="./services/employee-contract-expiry.js"></script>
 <script>
 /* SIB Attendance UI: fiche de présence synchronisée avec Supabase */
 (function(){
