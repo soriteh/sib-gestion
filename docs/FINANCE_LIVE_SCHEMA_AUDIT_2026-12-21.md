@@ -136,3 +136,33 @@ Il s'agit d'un **écart de définition entre le fichier de migration versionné 
 - Les variantes de rôle attendues dans le fichier versionné ne doivent pas être considérées comme actives en production sur la seule base du fichier Git.
 
 **Décision :** ne pas rejouer la migration, ne pas remplacer la policy live et ne pas ajouter de rôles automatiquement. La divergence est inscrite comme point de réconciliation prioritaire. Avant toute correction, il faudra récupérer les migrations ultérieures manquantes, confirmer les libellés de rôles réellement utilisés dans l'application, puis tester les accès positifs et négatifs dans un environnement isolé.
+
+
+## 9. Relecture des advisors Supabase — contrôle du 21 décembre 2026
+
+Le contrôle actuel des issues Supabase retourne toujours :
+
+- 1 avertissement sur `get_sib_public_branding()`, accessible à `anon` en `SECURITY DEFINER`. L'accès public semble cohérent avec le chargement de la marque sur l'écran de connexion ; il doit être conservé uniquement si cette fonction ne retourne que des éléments de marque publics.
+- 5 avertissements de fonctions `SECURITY DEFINER` accessibles à `authenticated` (dont la fonction de branding). Elles ont déjà été examinées individuellement dans les sections précédentes ; aucune n'a été modifiée.
+- 1 avertissement indiquant que la protection contre les mots de passe compromis est désactivée.
+- 1 avertissement sur le nombre de méthodes MFA activées.
+- 40 avertissements `auth_rls_initplan` sur les policies MFA restrictives.
+
+### Vérification de la policy MFA
+
+Le fichier versionné `20261129002000_require_aal2_for_enrolled_mfa_users.sql` construit les deux expressions d'accès avec des sous-requêtes scalaires `(select private.sib_has_verified_mfa_factor())` et `(select auth.jwt() ->> 'aal')`. Les expressions live inspectées présentent également cette forme. L'advisor continue néanmoins à signaler 40 policies MFA.
+
+La cause de cette alerte persistante n'est pas démontrée. Elle peut être un signal de linter, une dépendance indirecte dans la fonction helper ou un écart non visible dans la définition simplifiée. Il faut examiner les plans de requêtes représentatifs et le comportement du linter avant de modifier les 40 policies. Aucun remplacement global n'est autorisé sur la seule base du nombre d'alertes.
+
+### Mesures d'authentification
+
+La protection contre les mots de passe compromis et les méthodes MFA supplémentaires doivent être examinées dans les paramètres Auth du projet. Leur activation peut modifier les parcours d'inscription, de connexion ou de récupération ; elles ne sont donc pas activées automatiquement dans le cadre de cet audit.
+
+Les liens de remédiation Supabase sont disponibles dans le tableau de bord des issues :
+- [SECURITY DEFINER accessible anonymement](https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable)
+- [SECURITY DEFINER accessible aux utilisateurs authentifiés](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable)
+- [Optimisation des policies RLS](https://supabase.com/docs/guides/database/database-linter?lint=0003_auth_rls_initplan)
+- [Protection contre les mots de passe compromis](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection)
+- [Méthodes MFA](https://supabase.com/docs/guides/auth/auth-mfa)
+
+Aucun paramètre Auth, privilège, policy ou fonction n'a été modifié pendant ce contrôle.
