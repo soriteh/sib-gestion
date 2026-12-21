@@ -1,0 +1,14 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+const window = {};
+vm.runInNewContext(readFileSync("services/employee-contract-validation.js", "utf8"), { window });
+const validate = window.sibValidateEmployeeContractDates;
+assert.equal(validate("CDI", "2026-01-01", ""), "");
+assert.equal(validate("CDD", "2026-01-01", ""), "La date de fin est requise pour un CDD ou un stage.");
+assert.equal(validate("Stage", "2026-01-01", ""), "La date de fin est requise pour un CDD ou un stage.");
+assert.equal(validate("CDD", "2026-01-01", "2026-12-31"), "");
+assert.equal(validate("Stage", "2026-01-01", "2025-12-31"), "La date de fin doit suivre la date d'embauche.");
+assert.equal(validate("CDI", "2026-01-01", "2025-12-31"), "La date de fin doit suivre la date d'embauche.");
+assert.equal(validate("Prestataire / formateur", "2026-01-01", ""), "");
+console.log("Employee contract date validation tests passed.");
