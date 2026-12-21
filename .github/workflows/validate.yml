@@ -44,6 +44,8 @@ jobs:
         run: node scripts/test-supplier-payment-reconciliation.mjs
       - name: Test treasury balance aggregation
         run: node scripts/test-treasury-balance.mjs
+      - name: Test transaction reversal lookup
+        run: node scripts/test-transaction-reversal.mjs
       - name: Test client invoice payment accounting
         run: node scripts/test-invoice-payment-accounting.mjs
       - name: Test client invoice payment status
