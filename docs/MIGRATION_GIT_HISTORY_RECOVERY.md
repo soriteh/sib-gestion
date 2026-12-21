@@ -133,3 +133,31 @@ Le fichier 20261129003000_require_aal2_for_privileged_edge_actions.sql retrouvé
 - La piste « demandes publiques de formation » a permis de retrouver une version SQL concrète, mais son périmètre dépasse le libellé de la migration enregistrée ; elle reste candidate.
 - Les fichiers AAL2 sont retrouvés dans une chaîne Git pertinente, sans preuve d'identité avec les timestamps appliqués.
 - Aucun fichier n'a été restauré dans supabase/migrations/ et aucun SQL n'a été exécuté.
+
+## Confrontation des candidats AAL2 et formation avec le schéma live — lecture seule
+
+Une comparaison ciblée a été effectuée sur le projet Supabase de production (catalogue PostgreSQL uniquement). Elle permet de renforcer le rapprochement des deux candidats précédents, sans établir à elle seule quel fichier exact a été exécuté à chaque timestamp.
+
+### Garde MFA AAL2
+
+- La fonction public.sib_mfa_aal2_guard() existe en production.
+- Sa définition live correspond au SQL retrouvé dans 20261129003000_require_aal2_for_privileged_edge_actions.sql : SECURITY INVOKER, STABLE, search_path vide, et contrôle du claim JWT aal2 lorsqu'un facteur MFA vérifié existe.
+- ACL live : EXECUTE accordé à authenticated ; refus pour anon. La fonction n'est pas SECURITY DEFINER.
+- La migration enregistrée est 20261129003804_require_aal2_for_privileged_edge_actions. Le fichier 20261129003000 est donc qualifié « contenu de fonction concordant avec l'état live », mais l'identité historique du fichier appliqué n'est pas prouvée.
+
+### Validation et limitation des demandes de formation
+
+- La fonction private.sib_validate_formation_inquiry() existe en production et sa définition correspond au fichier retrouvé 20261129004000_validate_and_rate_limit_public_formation_inquiries.sql : normalisation et validation des champs, statut/date contrôlés par le serveur, verrous consultatifs par téléphone/email, limite de trois demandes sur dix minutes.
+- Le trigger live trg_sib_validate_formation_inquiry est bien BEFORE INSERT sur public.sib_formation_inquiries et appelle cette fonction privée.
+- ACL live de la fonction privée : seul postgres possède EXECUTE ; anon, authenticated et service_role n'ont pas EXECUTE direct. L'exécution intervient par le trigger.
+- L'historique contient deux entrées successives : 20261129003845_validate_and_rate_limit_public_formation_inquiries et 20261129003916_serialize_formation_inquiry_rate_limits. Le fichier candidat 20261129004000 regroupe la validation et la sérialisation dans une seule définition. Il correspond à l'état live observé, mais ne permet pas de séparer avec certitude le contenu de chacune des deux migrations appliquées.
+
+### Qualification actualisée
+
+| Entrée appliquée | Résultat de la confrontation | Statut documentaire |
+|---|---|---|
+| 20261129003804_require_aal2_for_privileged_edge_actions | Définition live de sib_mfa_aal2_guard concordante avec le candidat 20261129003000. | Contenu fonctionnel confirmé ; fichier/timestamp exact non prouvé. |
+| 20261129003845_validate_and_rate_limit_public_formation_inquiries | La fonction et le trigger live existent et concordent avec la version consolidée retrouvée. | État final confirmé ; contenu propre à cette migration non isolé. |
+| 20261129003916_serialize_formation_inquiry_rate_limits | Verrous consultatifs et limitation par contact présents dans la fonction live. | Comportement final confirmé ; patch isolé non prouvé. |
+
+Ces résultats réduisent l'incertitude fonctionnelle, mais ne justifient pas de renommer les fichiers, de fabriquer des migrations historiques ou de rejouer du SQL. Aucune modification de schéma, ACL, policy, donnée ou migration n'a été effectuée pendant cette vérification.
