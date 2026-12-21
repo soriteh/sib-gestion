@@ -29,6 +29,6 @@ assert.equal(result[1].entryCount, 0);
 assert.equal(result[2].journalAmount, 90);
 assert.equal(result[3].entryCount, 2);
 assert.equal(result[4].journalAmount, 0);
-assert.deepEqual(reconcile(null, null), []);
+assert.equal(reconcile(null, null).length, 0);
 assert.equal(reconcile([{ id: "x", amount: 10 }], [])[0].status, "Non rapproché");
 console.log("Supplier payment reconciliation tests passed.");
