@@ -40,7 +40,31 @@ Projet Supabase : `czixjpeceofdtaqoqtva` (`sib-gestion`).
 20261129005904_enforce_audit_log_immutability
 ```
 
-Les 25 chemins exacts listés ci-dessus ont également été recherchés dans l'historique GitHub du dépôt (historique de commits par chemin sur la branche par défaut) : aucune entrée de commit n'a été retournée pour ces chemins. Le contenu source exact n'est donc pas récupérable par cette voie. Il faudra examiner les branches/PR historiques et les scripts d'origine disponibles avant de reconstruire quoi que ce soit ; le schéma courant ne permet pas de prétendre retrouver le texte original des migrations.
+Les 25 chemins exacts listés ci-dessus ne retournent aucun commit dans l'historique de la branche par défaut. L'examen de branches historiques (notamment `refactor/modular-architecture`, `security/public-formation-inquiry-rate-limit`, `security/edge-functions-mfa-aal2` et `security/app-state-audit-trigger`) a toutefois retrouvé 8 fichiers ayant le même nom fonctionnel mais un horodatage différent ; ils sont listés dans le tableau ci-dessous. Leur contenu est disponible dans le dépôt, mais il ne peut pas être déclaré identique au contenu exécuté dans Supabase sans preuve supplémentaire.
+
+Les **17 sources suivantes n'ont pas été retrouvées dans les branches historiques examinées** :
+
+```text
+20261023044528_initialize_sib_gestion_core
+20261023045320_fix_membership_rls_recursion
+20261023045759_create_sib_business_module_tables
+20261024014403_attendance_checkin_0830
+20261024023947_sib_whatsapp_rls_policy_fix
+20261024032842_create_public_formation_inquiries
+20261024033859_sib_formation_admin_portal
+20261025012147_fix_user_profile_missing_columns
+20261025150303_reconcile_core_collections_verify
+20261028014348_add_super_administrator_role
+20261028014439_allow_super_administrator_in_rls
+20261029100636_allow_super_administrateur_shared_state
+20261031003248_sib_user_retention_alerts
+20261031235118_enable_app_state_realtime
+20261102012427_publish_safe_branding_for_login
+20261129003704_require_aal2_in_service_role_edge_actions
+20261129003916_serialize_formation_inquiry_rate_limits
+```
+
+Pour ces 17 versions, rechercher encore les PR/artefacts et sauvegardes d'origine. Un dump du schéma courant peut servir à produire une photographie de l'état actuel, mais ne restitue pas le texte ni l'ordre exact des migrations historiques. Ne pas fabriquer des sources présentées comme originales.
 
 ### Fichiers locaux dont l'horodatage diffère de la version distante portant le même nom
 
