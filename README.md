@@ -86,6 +86,10 @@ Le service `services/payroll-calculation.js` isole le calcul arithmétique du br
 Le service `services/leave-balance.js` centralise le calcul des jours acquis, des jours de congé annuel approuvés et du solde restant. Il conserve la règle existante d'acquisition mensuelle configurée dans les paramètres RH, le calcul en dixièmes de jour et l'exclusion des demandes en attente, refusées ou des congés d'un autre type. Les adaptateurs historiques de l'écran RH sont conservés ; aucune donnée ni règle de validation des demandes n'est modifiée. Les cas de calcul sont couverts par un test automatisé.
 
 
+## Retenue de paie liée aux absences
+
+Le service `services/absence-deduction.js` isole le comptage des absences du salarié sur la période du bulletin et le calcul de la retenue proportionnelle au salaire de base et au nombre de jours ouvrés de référence. Les bornes de période restent inclusives et le calcul conserve l'arrondi historique. Le service ne modifie pas les pointages ; la génération du bulletin l'appelle via un adaptateur. Les cas de période, d'employé et de données absentes sont testés dans `scripts/test-absence-deduction.mjs`.
+
 ## Remboursements des avances sur salaire
 
 Le service `services/advance-repayments.js` calcule les retenues mensuelles dues au titre des avances actives d'un employé. Il conserve le plafond du montant restant à rembourser, exclut les avances suspendues ou déjà soldées et ne modifie aucune donnée. La génération des bulletins utilise ce calcul via un adaptateur global ; les remboursements restent enregistrés dans le bulletin comme auparavant. Le comportement est couvert par `scripts/test-advance-repayments.mjs` et exécuté en CI.
