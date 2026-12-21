@@ -26,6 +26,8 @@ jobs:
         run: node scripts/test-supabase-client.mjs
       - name: Test online-only mode and push service worker
         run: node scripts/test-service-worker.mjs
+      - name: Test relational documents and payments baseline
+        run: node scripts/test-relational-finance-contract.mjs
       - name: Test sync conflict safety
         run: node scripts/test-sync-conflict.mjs
       - name: Test shared-state authorization
