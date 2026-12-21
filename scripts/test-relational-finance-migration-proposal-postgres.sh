@@ -155,6 +155,42 @@ BEGIN
   END;
 END $$;
 
+-- Each target table enforces legacy identity per organization, not globally.
+INSERT INTO public.sib_document_lines (organization_id, document_id, description, legacy_id)
+SELECT organization_id, id, 'Legacy line identity', 'legacy-line-1'
+FROM public.sib_documents WHERE document_number = 'DEV-001';
+INSERT INTO public.sib_payments (
+  organization_id, document_id, financial_account_id, payment_number, amount, legacy_id
+)
+SELECT d.organization_id, d.id, a.id, 'PAY-LEGACY-1', 1000, 'legacy-payment-1'
+FROM public.sib_documents d
+JOIN public.sib_financial_accounts a ON a.organization_id = d.organization_id
+WHERE d.document_number = 'DEV-001';
+
+DO $
+BEGIN
+  BEGIN
+    INSERT INTO public.sib_document_lines (organization_id, document_id, description, legacy_id)
+    SELECT organization_id, id, 'Duplicate line', 'legacy-line-1'
+    FROM public.sib_documents WHERE document_number = 'DEV-001';
+    RAISE EXCEPTION 'Duplicate line legacy ID unexpectedly accepted';
+  EXCEPTION WHEN unique_violation THEN
+    NULL;
+  END;
+  BEGIN
+    INSERT INTO public.sib_payments (
+      organization_id, document_id, financial_account_id, payment_number, amount, legacy_id
+    )
+    SELECT d.organization_id, d.id, a.id, 'PAY-LEGACY-2', 1000, 'legacy-payment-1'
+    FROM public.sib_documents d
+    JOIN public.sib_financial_accounts a ON a.organization_id = d.organization_id
+    WHERE d.document_number = 'DEV-001';
+    RAISE EXCEPTION 'Duplicate payment legacy ID unexpectedly accepted';
+  EXCEPTION WHEN unique_violation THEN
+    NULL;
+  END;
+END $;
+
 -- All pre-existing business rows and their values must survive unchanged.
 DO $$
 BEGIN
