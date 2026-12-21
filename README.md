@@ -102,3 +102,11 @@ Le service `services/attendance-monthly-summary.js` isole le comptage des statut
 - Seules les demandes au statut `Approuvé` couvrant la date sont considérées.
 - Le module RH conserve son adaptateur historique `inLv`.
 - Test automatisé : `scripts/test-employee-approved-leave.mjs`.
+
+
+### Validation des demandes de congé
+- Service pur : `services/leave-request-validation.js`.
+- Fonction : `sibValidateLeaveRequest(input)`.
+- Vérifie les dates, les chevauchements actifs, les jours ouvrés et le solde annuel disponible.
+- Le rendu et les messages restent gérés par l'interface RH via l'adaptateur historique `updCg`.
+- Test automatisé : `scripts/test-leave-request-validation.mjs`.
