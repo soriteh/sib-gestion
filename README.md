@@ -9,8 +9,8 @@ SIB Gestion est une application web monopage déployée sur GitHub Pages, avec u
 - La connexion principale utilise Supabase Auth lorsque `SIBCloud.ready` est actif et vérifie l'appartenance à l'organisation SIB.
 - L'état métier de l'interface est enregistré dans `sib_app_state` (JSONB) avec contrôle de version. Le client ne doit pas conserver de copie locale des données métier ni de file d'attente hors ligne. Le stockage local utilisé par le client est limité aux éléments techniques de session/authentification ; il ne constitue pas une sauvegarde métier.
 - Le miroir relationnel automatique actuellement implémenté dans `supabase-client.js` ne couvre que les clients et services. Les devis/factures, paiements, dépenses, stock, projets, formations et RH nécessitent encore une intégration relationnelle complète et des rapprochements avant d'utiliser leurs tables comme source de rapports.
-- Contrôle Supabase du 26 octobre 2026 : état central version 106, 14 services, 46 entrées de journal et 0 client dans le JSON central. Les tables relationnelles consultées contiennent 14 services, 0 client, 0 document, 0 paiement, 0 dépense et 0 employé. Les données relationnelles vides ne prouvent pas que chaque module métier est intégré.
-- Une migration de sécurité additive protège maintenant les profils personnels, limite la gestion des employés et des présences aux rôles autorisés et rend le journal d'audit non modifiable/supprimable par les clients. La migration a été appliquée puis vérifiée sur Supabase.
+- Contrôle Supabase du 21 décembre 2026 : 40 tables publiques avec RLS activé, une ligne dans `sib_app_state` et 36 propriétés JSON. Les tables relationnelles Clients et Services contiennent respectivement 3 et 14 lignes. Les tables relationnelles Documents, Paiements, Dépenses, Stock, Formations, Projets et RH/Paie consultées sont vides ; plusieurs collections correspondantes existent encore dans l'état JSON central. Voir `supabase/MIGRATION_RECONCILIATION.md` pour le détail de l'audit.
+- Une migration de sécurité additive protège les profils personnels, limite la gestion des employés et des présences aux rôles autorisés et rend le journal d'audit non modifiable/supprimable par les clients. La migration a été appliquée puis vérifiée sur Supabase.
 - Une sauvegarde JSON manuelle est disponible dans l'interface. Elle contient des données sensibles : stocker le fichier de façon sécurisée et tester une restauration avant toute migration importante.
 - Ne pas utiliser les rapports issus des tables relationnelles comme source comptable tant que la synchronisation des modules et le rapprochement ne sont pas validés.
 
@@ -21,8 +21,9 @@ SIB Gestion est une application web monopage déployée sur GitHub Pages, avec u
 - `supabase-config.js` centralise l'URL, la clé publique Supabase et l'UUID de l'organisation SIB. La clé publique est destinée au navigateur ; ne jamais y mettre une clé `service_role`, un mot de passe ou un jeton privé.
 - `supabase-client.js` gère la session Supabase persistante, la connexion, la déconnexion, la vérification de l'appartenance active et la lecture/écriture versionnée de l'état central.
 - `supabase-test.html` sert au diagnostic de connexion et d'appartenance ; il ne valide pas les parcours métier.
-- L'application fonctionne en ligne uniquement : les pages et ressources sont servies par le réseau, le service worker est réservé aux notifications push et ne met pas les pages en cache. Les écritures métier sont envoyées à Supabase ; en cas d'échec réseau, l'utilisateur doit être averti et la modification ne doit pas être présentée comme enregistrée. Les conflits de version doivent être bloqués plutôt qu'écrasés silencieusement. La révocation d'accès et les scénarios multi-appareils doivent encore être testés en navigateur.
-- Les contrôles GitHub Actions de syntaxe, gestion de connexion, persistance en ligne, conflits de synchronisation, autorisation de l'état partagé, compatibilité du schéma et politiques de données sensibles passent sur le commit `4148fbf5ac10a8667a12511be895bff95bd4fef3`. Ces tests automatisés ne remplacent pas les essais de bout en bout dans un vrai navigateur.
+- L'application principale fonctionne en ligne uniquement : les pages et ressources sont servies par le réseau, le service worker est réservé aux notifications push et ne met pas les pages en cache. Les écritures métier sont envoyées à Supabase ; en cas d'échec réseau, l'utilisateur doit être averti et la modification ne doit pas être présentée comme enregistrée. Les conflits de version doivent être bloqués plutôt qu'écrasés silencieusement. La révocation d'accès et les scénarios multi-appareils doivent encore être testés en navigateur.
+- **Exception encore ouverte :** `formation/index.html` stocke les demandes de préinscription dans `localStorage` (`sib-formation-requests`) et ne les transmet pas au serveur. Cette page publique n'est donc pas encore conforme à la règle en ligne uniquement. Le formulaire doit être raccordé au flux sécurisé `sib_formation_inquiries` ou à une fonction Edge, avec confirmation serveur et administration authentifiée, avant de déclarer tout le dépôt conforme.
+- Les contrôles GitHub Actions de syntaxe, gestion de connexion, persistance en ligne, conflits de synchronisation, autorisation de l'état partagé, compatibilité du schéma et politiques de données sensibles passent sur le commit de validation correspondant. Ces tests automatisés ne remplacent pas les essais de bout en bout dans un vrai navigateur.
 
 ## Scripts et migrations Supabase
 
@@ -35,14 +36,17 @@ SIB Gestion est une application web monopage déployée sur GitHub Pages, avec u
 
 La présence d'un script dans GitHub ne signifie pas à elle seule qu'il a été exécuté dans Supabase. Pour cette dernière migration, l'exécution et les politiques actives ont été vérifiées sur le projet cible. Ne jamais exposer de clé `service_role`, mot de passe ou jeton dans le frontend.
 
+L'historique de migrations présente une divergence : au contrôle du 21 décembre 2026, Supabase enregistre 51 versions et le dépôt contient 34 fichiers de migration. 25 versions distantes n'ont pas de fichier portant exactement leur version et 8 fichiers locaux ont un horodatage différent de la version distante de même nom. Aucune migration ne doit être rejouée ni l'historique corrigé par des migrations fictives. Voir `supabase/MIGRATION_RECONCILIATION.md` et réconcilier sur un projet isolé avant toute opération de production.
+
 ## Priorités restantes avant mise en service
 
 1. Migrer progressivement les modules vers des tables relationnelles et des opérations transactionnelles.
-2. Implémenter le chargement des données et l'interface selon les rôles ; ne pas ouvrir l'état JSON partagé à tous les membres.
-3. Vérifier les totaux comptables, les paiements partiels, les transferts caisse/banque, les annulations et la numérotation des pièces.
-4. Tester la création, modification, rechargement, déconnexion/reconnexion et synchronisation depuis un deuxième appareil.
-5. Tester le refus des écritures sans réseau, les conflits, la restauration de sauvegarde, la révocation de session et l'impression A5/thermique.
-6. Confirmer les configurations SMTP, Web Push et WhatsApp Business avant d'utiliser ces canaux en production.
+2. Corriger le formulaire public de préinscription pour qu'il enregistre les demandes sur le serveur et non dans le navigateur.
+3. Implémenter le chargement des données et l'interface selon les rôles ; ne pas ouvrir l'état JSON partagé à tous les membres.
+4. Vérifier les totaux comptables, les paiements partiels, les transferts caisse/banque, les annulations et la numérotation des pièces.
+5. Tester la création, modification, rechargement, déconnexion/reconnexion et synchronisation depuis un deuxième appareil.
+6. Tester le refus des écritures sans réseau, les conflits, la restauration de sauvegarde, la révocation de session et l'impression A5/thermique.
+7. Confirmer les configurations SMTP, Web Push et WhatsApp Business avant d'utiliser ces canaux en production.
 
 Ne déclarer l'application « opérationnelle » qu'après validation des parcours critiques, des droits par rôle et des totaux financiers dans un environnement de test.
 
@@ -59,7 +63,6 @@ La configuration SMTP et les tests d'envoi réel restent à confirmer dans Supab
 ## Module Achats & Fournisseurs
 
 Le module `achats-fournisseurs.js` complète l'ancien écran fournisseurs/achats : répertoire fournisseurs, commandes fournisseurs avec lignes d'articles, réceptions partielles ou complètes, mise à jour du stock, factures fournisseurs, échéances, dettes, règlements partiels et intégration des paiements au journal de trésorerie. Les nouvelles données (`purchaseOrders`, `purchaseReceipts`, `supplierInvoices`, `supplierPayments`) sont conservées dans l'état central JSON `sib_app_state` via `save()` ; elles ne constituent pas encore un miroir relationnel dédié. L'historique des achats de l'ancien module (`S.ac`) et les fournisseurs existants (`S.fo`) sont conservés. Les parcours doivent encore être testés dans un navigateur connecté avant exploitation réelle.
-
 
 ## Module Gestion des contrats
 
