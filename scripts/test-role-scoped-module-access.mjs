@@ -93,4 +93,16 @@ assert.match(indexSql, /create index if not exists/i);
 assert.match(indexSql, /cardinality\(c\.conkey\) = 1/i);
 assert.match(indexSql, /i\.indisvalid[\s\S]*?i\.indkey\[0\] = c\.conkey\[1\]/i);
 
+
+const appPath = new URL("../index.html", import.meta.url);
+const appHtml = readFileSync(appPath, "utf8");
+assert.ok(
+  appHtml.includes(String.raw\`if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))\`),
+  "User invitation form must use whitespace-aware email validation (single regex escapes)."
+);
+const emailPattern = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+assert.equal(emailPattern.test("mariacires244@gmail.com"), true, "A standard Gmail address must be accepted.");
+assert.equal(emailPattern.test("user name@gmail.com"), false, "Whitespace must be rejected.");
+assert.equal(emailPattern.test("user@domain"), false, "A domain suffix is required.");
+
 console.log(`Role-scoped module access, financial integrity and FK index migrations checked (${requiredPolicies.length} role policies plus finance controls).`);
