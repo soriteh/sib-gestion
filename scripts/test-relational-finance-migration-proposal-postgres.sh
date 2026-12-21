@@ -390,4 +390,73 @@ BEGIN
 END $$;
 SQL
 
+
+# Concurrency regression: two sessions race to reverse one validated payment.
+# Exactly one insert may commit; the second must fail on the unique reversal key.
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
+INSERT INTO public.sib_payments (
+  organization_id, document_id, financial_account_id, payment_number,
+  direction, payment_method, amount, currency, status
+)
+SELECT organization_id, document_id, financial_account_id, 'PAY-RACE-ORIG',
+       direction, payment_method, amount, currency, status
+FROM public.sib_payments WHERE payment_number = 'PAY-001';
+SQL
+
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 > /tmp/sib-reversal-race-first.log 2>&1 <<'SQL' &
+BEGIN;
+INSERT INTO public.sib_payments (
+  organization_id, document_id, financial_account_id, payment_number,
+  direction, payment_method, amount, currency, status, reversal_of_payment_id, reversal_reason
+)
+SELECT organization_id, document_id, financial_account_id, 'PAY-RACE-REV-A',
+       'Sortie', payment_method, amount, currency, 'Validé', id, 'Concurrent reversal A'
+FROM public.sib_payments WHERE payment_number = 'PAY-RACE-ORIG';
+SELECT pg_sleep(2);
+COMMIT;
+SQL
+first_pid=$!
+
+sleep 0.4
+set +e
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 > /tmp/sib-reversal-race-second.log 2>&1 <<'SQL'
+INSERT INTO public.sib_payments (
+  organization_id, document_id, financial_account_id, payment_number,
+  direction, payment_method, amount, currency, status, reversal_of_payment_id, reversal_reason
+)
+SELECT organization_id, document_id, financial_account_id, 'PAY-RACE-REV-B',
+       'Sortie', payment_method, amount, currency, 'Validé', id, 'Concurrent reversal B'
+FROM public.sib_payments WHERE payment_number = 'PAY-RACE-ORIG';
+SQL
+second_status=$?
+wait "$first_pid"
+first_status=$?
+set -e
+
+if [ "$first_status" -ne 0 ]; then
+  cat /tmp/sib-reversal-race-first.log
+  echo "First concurrent reversal unexpectedly failed" >&2
+  exit 1
+fi
+if [ "$second_status" -eq 0 ]; then
+  cat /tmp/sib-reversal-race-second.log
+  echo "Both concurrent reversals committed; expected one unique-key rejection" >&2
+  exit 1
+fi
+if ! grep -Eqi 'duplicate key|unique constraint' /tmp/sib-reversal-race-second.log; then
+  cat /tmp/sib-reversal-race-second.log
+  echo "Second reversal failed for an unexpected reason" >&2
+  exit 1
+fi
+
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
+DO $racecheck$
+BEGIN
+  IF (SELECT count(*) FROM public.sib_payments
+      WHERE payment_number IN ('PAY-RACE-REV-A','PAY-RACE-REV-B')) <> 1 THEN
+    RAISE EXCEPTION 'Concurrent reversal race did not leave exactly one reversal';
+  END IF;
+END $racecheck$;
+SQL
+
 echo "PostgreSQL migration proposal integration checks passed against the verified production schema shape."
