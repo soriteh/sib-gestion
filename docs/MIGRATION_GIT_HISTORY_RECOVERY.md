@@ -80,3 +80,27 @@ Ces fichiers sont des sources Git concrètes. Les noms et dates indiquent une s�
 Les fichiers de communication interne ont également une suite de correctifs datés du 26 octobre : création atomique des conversations, correction de visibilité RLS, correction d'insertion des membres et activation de Realtime. Ils constituent des modifications successives de `20261024000000_internal_communication.sql`, et non des sources autonomes à rejouer isolément.
 
 Aucune de ces sources n'a été copiée dans le répertoire des migrations actives ou exécutée sur Supabase.
+
+
+## Recherche croisée des branches historiques
+
+L'examen des arbres Git de plusieurs branches de sécurité a permis de retrouver des versions supplémentaires du répertoire de migrations. Certaines sont des versions horodatées différemment de celles de la branche courante. Elles apportent des candidats concrets pour le rapprochement, sans autoriser à les rejouer.
+
+| Source candidate | Branche où elle est présente | Migration appliquée potentiellement liée | Conclusion |
+|---|---|---|---|
+| `20261024011845_internal_communication.sql` | `security/least-privilege-20261127` et branches sécurité dérivées | Plusieurs correctifs de communication interne d'octobre | Schéma de base retrouvé, mais pas une des migrations manquantes identifiée à ce stade. Les correctifs du 26 octobre doivent être appliqués à l'analyse comme chaîne d'évolution, pas rejoués isolément. |
+| `20261024023937_sib_whatsapp_foundation.sql` | Branches sécurité | `20261024023947_sib_whatsapp_rls_policy_fix` | Candidat WhatsApp voisin de dix secondes ; la fondation ne prouve pas l'identité avec la migration de correction RLS appliquée. |
+| `20261025141311_reconcile_core_collections.sql` | Branches sécurité | `20261025150303_reconcile_core_collections_verify` | Même objectif général de miroir clients/services depuis `sib_app_state`, mais horodatage et suffixe différents ; équivalence non établie. |
+| `20261129002000_require_aal2_for_enrolled_mfa_users.sql` | `security/edge-functions-mfa-aal2` et branches dérivées | `20261129001451_require_aal2_for_enrolled_mfa_users` | Correspondance sémantique forte et fichier complet retrouvé ; comparer le SQL exact à l'objet/policy live avant de qualifier « identique ». |
+| `20261129003000_require_aal2_for_privileged_edge_actions.sql` | `security/edge-functions-mfa-aal2` et branches dérivées | `20261129003804_require_aal2_for_privileged_edge_actions` | Correspondance sémantique forte ; fichier complet retrouvé, identité exacte non encore démontrée. |
+| `20261129004000_validate_and_rate_limit_public_formation_inquiries.sql` | `security/public-formation-inquiry-rate-limit` et branches dérivées | `20261129003916_serialize_formation_inquiry_rate_limits` | Même domaine de limitation des demandes publiques, mais le patch retrouvé valide également les champs et ajoute un trigger ; ne pas confondre sans comparaison du contenu live. |
+
+### Autres fichiers découverts dans les arbres de branches
+
+Les branches `audit/private-security-definer-helpers` et `security/least-privilege-20261127` contiennent aussi des migrations de correctifs pour la messagerie interne, la performance RLS, le déplacement des helpers SECURITY DEFINER vers le schéma privé, le refus d'accès client au site-admin, les privilèges Data API et les search_path. Certaines sont déjà des migrations courantes ou des changements ultérieurs ; leur présence est utile pour reconstituer la chronologie, pas pour conclure qu'elles sont absentes de la production.
+
+### Sources toujours non retrouvées dans les arbres examinés
+
+Aucune source suffisamment probante n'a été identifiée pour les migrations appliquées relatives au check-in de présence à 08:30, au portail d'administration des formations, à la correction des colonnes de profil, à la création initiale des demandes publiques de formation, à l'ajout du rôle Super Administrateur, aux policies associées, aux alertes de rétention, au Realtime de `sib_app_state` et à la publication du branding public de connexion. Elles restent donc classées « non retrouvées » dans le périmètre Git examiné.
+
+Cette recherche est limitée aux branches et arbres Git examinés à cette date. Une source peut exister dans un commit inaccessible par le chemin courant ou avoir été appliquée depuis SQL Editor sans être versionnée.
