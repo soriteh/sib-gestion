@@ -2216,7 +2216,7 @@ function eff(e){return window.sibGetTransactionEffects(S.e,e)}
 const gone=e=>window.sibIsTransactionReversed(S.e,e);
 function bal(){return window.sibCalculateTreasuryBalances(S.e,eff)}
 function add(e){e.id=Date.now()+Math.random();e.d=new Date().toISOString();S.e.push(e);lg(e.no+" · "+e.t+" · "+fm(e.m));save()}
-function ctx(e){const r=S.e.find(x=>x.id==e.rev);return r}
+function ctx(e){return window.sibGetReversedTransaction(S.e,e)}
 function renderClients(){
  const root=$("cli");if(!root)return;
  ensureClientReferences();
@@ -4121,6 +4121,7 @@ h1,h2,h3,h4,h5,h6,
 <script src="./services/treasury-balance.js"></script>
 <script src="./services/transaction-reversal.js"></script>
 <script src="./services/transaction-effects.js"></script>
+<script src="./services/reversed-transaction.js"></script>
 <script src="./services/invoice-payment-accounting.js"></script>
 <script src="./services/invoice-payment-status.js"></script>
 <script src="./services/purchase-receipt-status.js"></script>
