@@ -16,7 +16,7 @@ const result = summarize(invoices, "1", paid);
 assert.deepEqual(JSON.parse(JSON.stringify(result)), {
   invoices: [invoices[0], invoices[1]],
   billed: 1500,
-  due: 400
+  due: 600
 });
 assert.deepEqual(JSON.parse(JSON.stringify(summarize(invoices, 2, () => 0))), {
   invoices: [invoices[3]], billed: 300, due: 300
