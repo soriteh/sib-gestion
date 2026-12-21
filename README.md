@@ -118,3 +118,7 @@ Le service `services/attendance-monthly-summary.js` isole le comptage des statut
 - Vérifie les dates, les chevauchements actifs, les jours ouvrés et le solde annuel disponible.
 - Le rendu et les messages restent gérés par l'interface RH via l'adaptateur historique `updCg`.
 - Test automatisé : `scripts/test-leave-request-validation.mjs`.
+
+## Résolution des noms d'employés
+
+Le service `services/employee-name.js` centralise la résolution du nom affiché à partir des identifiants d'un employé (identifiant métier, identifiant d'authentification ou identifiants utilisateur) puis, à défaut, du compte utilisateur associé. Il conserve l'ordre de priorité des champs `nom`, `name`, `full_name` et `email`, ainsi que le libellé de repli historique. Le module de fiche de présence utilise ce service via un adaptateur ; aucune donnée ni règle d'accès n'est modifiée. Les cas de correspondance et de repli sont couverts par `scripts/test-employee-name.mjs`.
