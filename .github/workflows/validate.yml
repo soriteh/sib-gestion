@@ -76,6 +76,8 @@ jobs:
         run: node scripts/test-compact-number.mjs
       - name: Test payroll calculation service
         run: node scripts/test-payroll-calculation.mjs
+      - name: Test salary advance repayment calculation
+        run: node scripts/test-advance-repayments.mjs
       - name: Test annual leave balance service
         run: node scripts/test-leave-balance.mjs
       - name: Test leave request overlap detection
