@@ -334,3 +334,13 @@ Les quatre contrôles d'exécution MFA Edge du commit PR #34 sont :
 - `sib-whatsapp-send` : appel RPC après authentification de l'utilisateur.
 
 Cette preuve Git améliore la traçabilité mais ne justifie pas de rejouer la migration. Aucun SQL n'a été exécuté.
+
+## Correspondance de contenu et commit Super Administrateur / performance RLS
+
+Le commit `d65d4bf3fa50b0b9ec79810557eed2a7aaec78a9` (« Fix SIB Gestion synchronization, email and RLS issues ») contient une migration de performance RLS nommée `20261106010000_optimize_rls_policy_initplans.sql` dont le blob Git est `5396572a4b12910b42ee74b11f4c05e31498434e`. Le fichier présent dans main sous le timestamp `20261106215425_optimize_rls_policy_initplans.sql` a le même SHA de blob. C'est donc une identité de contenu démontrée malgré deux noms/timestamps historiques dans Git. Le journal Supabase applique `20261106215425_optimize_rls_policy_initplans` : la source au timestamp de production est retrouvée et le doublon de nom dans le commit antérieur est documenté.
+
+Le commit `d65d4bf` inclut également un test ciblant la migration de performance RLS, ainsi que des changements d'interface/synchronisation et de fonction Edge email. Il ne constitue pas la source des migrations fondatrices encore absentes.
+
+Pour `20261129003704_require_aal2_in_service_role_edge_actions`, le catalogue live expose actuellement `private.sib_has_verified_mfa_factor()` et `public.sib_mfa_aal2_guard()`. Le garde public est SECURITY INVOKER et délègue au helper privé SECURITY DEFINER, tandis que les Edge Functions concernées appellent ce garde avant les opérations privilégiées. Cela confirme l'architecture MFA en place, mais ne permet pas d'isoler une deuxième migration appliquée au timestamp 03704. Cette entrée reste classée « effet/objet live partiellement confirmé, source exacte non retrouvée ».
+
+Les fonctions MFA/AAL2 visibles dans le catalogue sont précisément `private.sib_has_verified_mfa_factor()` et `public.sib_mfa_aal2_guard()` ; aucune autre fonction dont le nom contient mfa ou aal2 n'a été trouvée dans les schémas public/private.
