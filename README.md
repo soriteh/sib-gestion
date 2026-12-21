@@ -36,7 +36,7 @@ SIB Gestion est une application web monopage déployée sur GitHub Pages, avec u
 
 La présence d'un script dans GitHub ne signifie pas à elle seule qu'il a été exécuté dans Supabase. Pour cette dernière migration, l'exécution et les politiques actives ont été vérifiées sur le projet cible. Ne jamais exposer de clé `service_role`, mot de passe ou jeton dans le frontend.
 
-L'historique de migrations présente une divergence : au contrôle du 21 décembre 2026, Supabase enregistre 51 versions et le dépôt contient 34 fichiers de migration. 25 versions distantes n'ont pas de fichier portant exactement leur version et 8 fichiers locaux ont un horodatage différent de la version distante de même nom. Aucune migration ne doit être rejouée ni l'historique corrigé par des migrations fictives. Voir `supabase/MIGRATION_RECONCILIATION.md` et réconcilier sur un projet isolé avant toute opération de production.
+L'historique de migrations présente une divergence : au contrôle du 21 décembre 2026, Supabase enregistre 51 versions et le dépôt contient 34 fichiers de migration. 25 versions distantes n'ont pas de fichier portant exactement leur version. L'examen des branches historiques a retrouvé 8 fichiers de même nom fonctionnel avec un horodatage différent ; 17 sources restent introuvables dans les branches examinées. Aucune migration ne doit être rejouée ni l'historique corrigé par des migrations fictives. Voir `supabase/MIGRATION_RECONCILIATION.md` et réconcilier sur un projet isolé avant toute opération de production.
 
 ## Priorités restantes avant mise en service
 
