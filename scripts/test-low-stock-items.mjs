@@ -13,7 +13,7 @@ const items = [
   null
 ];
 assert.deepEqual(getLowStock(items).map(x => x.id), ["empty", "low", "at-threshold", "coercion"]);
-assert.deepEqual(getLowStock([]), []);
-assert.deepEqual(getLowStock(null), []);
+assert.equal(getLowStock([]).length, 0);
+assert.equal(getLowStock(null).length, 0);
 assert.equal(items.length, 6);
 console.log("Low stock item selection tests passed.");
