@@ -35,3 +35,25 @@ La comparaison du journal des commits avec les fichiers présents montre que plu
 ## Limites et sécurité
 
 Cette étape n'a pas modifié le dépôt Supabase de production, les données, les politiques RLS, les rôles ou les privilèges. Aucun fichier n'a été réintroduit dans `supabase/migrations/`. Aucune migration n'a été rejouée.
+
+
+## Complément de recherche — sources supplémentaires identifiées
+
+Une seconde lecture des commits du chemin `supabase/migrations` a permis d'identifier d'autres fichiers historiques et leurs commits d'ajout ou de modification. Ils sont classés comme **sources Git retrouvées**, sans les assimiler aux 17 migrations manquantes du journal Supabase.
+
+| Source Git | Commit | Contenu vérifié dans le patch | Qualification actuelle |
+|---|---|---|---|
+| `20261024000000_sib_whatsapp_foundation.sql` | `a71676eb4685` | Tables `sib_whatsapp_contacts` et `sib_whatsapp_message_log`, contraintes de téléphone/statut, RLS et policies. | Source retrouvée ; rapprochement avec la migration appliquée `20261024023947_sib_whatsapp_rls_policy_fix` non établi. |
+| `20261024000000_internal_communication.sql` | `63172135e827` puis corrections `7fb2e3b06052` et `b8497aa53042`, compléments `999ea9c8f5c4` | Conversations, membres, messages, annonces, notifications, audit ; corrections des policies et délimiteurs SQL ; triggers de notification/audit. | Source et chaîne de modifications retrouvées ; aucun rapprochement prouvé avec les migrations manquantes de la liste de production. |
+| `20261025060000_restrict_shared_state_writes_to_admins.sql` | `829e4fa5c283` | Remplacement de `sib_save_app_state` avec contrôle d'appartenance admin actif et contrôle de version optimiste. | Source retrouvée ; ne pas assimiler à `20261029100636_allow_super_administrateur_shared_state` sans comparaison du SQL et de l'objet live. |
+| `20261025030000_reconcile_core_collections.sql` | `1245252c53d7` | Synchronisation non destructive des collections clients/services depuis `sib_app_state`. | Source retrouvée ; correspondance exacte avec `20261025150303_reconcile_core_collections_verify` non démontrée. |
+| `20261025050000_admin_only_core_relational_tables.sql` | `776bd86b1d62` | Policies admin-only temporaires sur tables relationnelles métier. | Source retrouvée ; aucune équivalence présumée avec une migration appliquée différente. |
+
+### Éléments à ne pas confondre
+
+- Le fichier WhatsApp de fondation et une migration ultérieure de correction RLS peuvent appartenir à la même évolution fonctionnelle, mais ils ne sont pas interchangeables.
+- La migration de communication interne a été amendée plusieurs fois ; seule la version consolidée de son historique peut servir de référence documentaire.
+- La fonction `sib_save_app_state` a connu plusieurs évolutions de sécurité. Le patch de restriction admin retrouvé ne suffit pas à prouver qu'il correspond à la migration appliquée en octobre 29.
+- La source de réconciliation clients/services porte un timestamp et un suffixe différents de la migration appliquée. Elle reste classée « rapprochement non établi ».
+
+Aucun des fichiers ci-dessus n'a été réintroduit dans `supabase/migrations/` ni exécuté. La suite consiste à examiner les commits historiques non rattachés au chemin actuel, puis à confronter les définitions finales aux objets live déjà inventoriés en lecture seule.
