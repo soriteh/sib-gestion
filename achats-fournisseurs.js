@@ -99,23 +99,7 @@
     var list = Array.isArray(window.AC) ? AC : ["Caisse", "Banque", "Mobile Money"];
     return list.map(function (a) { return '<option ' + (a === selected ? "selected" : "") + '>' + esc(a) + '</option>'; }).join("");
   };
-  var orderStatus = function (o) {
-    var related = receipts().filter(function (r) { return String(r.orderId) === String(o.id); });
-    var anyReceived = false;
-    var allReceived = (o.lines || []).length > 0 && (o.lines || []).every(function (line, index) {
-      var received = related.reduce(function (sum, receipt) {
-        return sum + (receipt.lines || []).filter(function (item) {
-          if (item.orderLineIndex != null) return Number(item.orderLineIndex) === index;
-          return String(item.name || "").trim().toLowerCase() === String(line.name || "").trim().toLowerCase();
-        }).reduce(function (qty, item) { return qty + (Number(item.qty) || 0); }, 0);
-      }, 0);
-      if (received > 0) anyReceived = true;
-      return received >= Number(line.qty || 0);
-    });
-    if (allReceived) return "Réceptionné";
-    if (anyReceived) return "Partiellement reçu";
-    return o.status || "Brouillon";
-  };
+  var orderStatus = function (o) { return window.sibGetPurchaseOrderReceiptStatus(o, receipts()); };
   var render = function () {
     if (!ensure() || !root()) return;
     var supplierRows = suppliers().map(function (s, i) {
