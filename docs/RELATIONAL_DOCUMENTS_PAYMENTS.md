@@ -105,3 +105,23 @@ The proposal preserves the existing document-line cascade behavior and uses rest
 The PostgreSQL 17 ephemeral integration test now applies both additive proposals to a disposable fixture, verifies normal same-organization references, and expects foreign-key rejection for synthetic cross-organization document, line, payment, client and account references. This test is a schema-level guardrail, not a substitute for JWT/RLS tests.
 
 The proposal must remain outside `supabase/migrations/` until the missing migration history is reconciled and a disposable Supabase environment is available for RLS and role verification. No production SQL has been applied.
+
+
+## Payment ledger and reversal proposal
+
+A third SQL proposal is stored outside active migrations at `supabase/proposals/20261221110000_immutable_payments_and_reversals.sql`.
+
+The proposal:
+- adds a nullable `reversal_of_payment_id` self-reference and `reversal_reason`;
+- scopes the self-reference to the same organization;
+- permits at most one reversal per original payment;
+- requires a reversal to target an existing validated, non-reversal payment;
+- requires the reversal to be validated, have the same amount/currency/account, and use the opposite direction;
+- requires a non-empty reason;
+- rejects UPDATE and DELETE of any validated payment, including reversal entries.
+
+The trigger function is `SECURITY INVOKER` (the PostgreSQL default) and has an empty search path. It does not grant privileges or bypass RLS. A reversal is an additional ledger entry; it does not mutate the original payment.
+
+The PostgreSQL 17 disposable integration test now exercises a valid reversal, rejects updates/deletes of validated originals and reversals, rejects duplicate reversals, and rejects mismatched reversal amounts. These checks are schema-level only. Role-based RLS, concurrent reversal attempts, and atomic invoice-balance recalculation still require isolated Supabase/JWT tests before production use.
+
+This proposal remains outside `supabase/migrations/`; no production schema or data has been changed.
