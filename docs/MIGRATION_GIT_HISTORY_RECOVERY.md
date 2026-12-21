@@ -57,3 +57,26 @@ Une seconde lecture des commits du chemin `supabase/migrations` a permis d'ident
 - La source de réconciliation clients/services porte un timestamp et un suffixe différents de la migration appliquée. Elle reste classée « rapprochement non établi ».
 
 Aucun des fichiers ci-dessus n'a été réintroduit dans `supabase/migrations/` ni exécuté. La suite consiste à examiner les commits historiques non rattachés au chemin actuel, puis à confronter les définitions finales aux objets live déjà inventoriés en lecture seule.
+
+
+## Chaîne de commits de sécurité et de finance retrouvée
+
+L'historique du dossier contient aussi des migrations additionnelles qui expliquent plusieurs évolutions du schéma et des contrôles d'accès. Elles sont recensées ici pour éviter de les confondre avec les entrées manquantes du journal de production.
+
+| Fichier retrouvé | Commit | Objet |
+|---|---|---|
+| `20261025000000_harden_security_definer_function_grants.sql` | `2f1b407f43b976c78dd0115cdf7b4c619a659bdb` | Révocation des exécutions par `PUBLIC/anon` et attribution explicite à `authenticated/service_role` pour plusieurs RPC SECURITY DEFINER. |
+| `20261025013000_push_notification_subscriptions.sql` | `a91fe00f889859b38271af091e556e19451ad6c5` | Table des abonnements push et policy de lecture propre à l'utilisateur. |
+| `20261025020000_tighten_push_subscription_rls.sql` | `f42d78a646af3cb040b5b4995700cc7213e918e5` | Renforcement des policies UPDATE des abonnements push avec appartenance active. |
+| `20261025040000_secure_shared_app_state_admin_read.sql` | `7b27e3fbbd92f7425e7c467b6069ee354a90f778` | Lecture de `sib_app_state` réservée aux administrateurs actifs. |
+| `20261026010000_role_scoped_sensitive_data_policies.sql` | `cc2ca60173842d9bc1af4c2776611a77d034766a` | Policies de moindre privilège pour profils, RH et audit. |
+| `20261026020000_role_scoped_module_access.sql` | `a341a78b2d548ffac169f1cbd203cc27399ec8de` | Fonction `sib_has_active_role` en SECURITY INVOKER et policies par rôle pour modules métier. |
+| `20261026030000_financial_write_integrity.sql` | `42e2510b86703508136ab52b1dda2032233356cf` | Intégrité des écritures financières et limitation des suppressions/modifications destructrices. |
+
+### Qualification par rapport au journal Supabase
+
+Ces fichiers sont des sources Git concrètes. Les noms et dates indiquent une séquence cohérente de sécurisation, mais ils ne sont pas automatiquement des correspondances avec les 17 migrations sans source exacte. En particulier, la source de sécurité de `sib_app_state` du 25 octobre ne doit pas être assimilée à la migration de rôle Super Administrateur enregistrée le 29 octobre. Les objets live et les patches complets doivent encore être rapprochés avant toute restauration.
+
+Les fichiers de communication interne ont également une suite de correctifs datés du 26 octobre : création atomique des conversations, correction de visibilité RLS, correction d'insertion des membres et activation de Realtime. Ils constituent des modifications successives de `20261024000000_internal_communication.sql`, et non des sources autonomes à rejouer isolément.
+
+Aucune de ces sources n'a été copiée dans le répertoire des migrations actives ou exécutée sur Supabase.
