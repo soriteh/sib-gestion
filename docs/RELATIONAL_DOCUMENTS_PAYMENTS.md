@@ -116,7 +116,7 @@ The proposal:
 - scopes the self-reference to the same organization;
 - permits at most one reversal per original payment;
 - requires a reversal to target an existing validated, non-reversal payment;
-- requires the reversal to be validated, have the same amount/currency/account, and use the opposite direction;
+- requires the reversal to be validated, have the same amount/currency/account/document/client, and use the opposite direction;
 - requires a non-empty reason;
 - rejects UPDATE and DELETE of any validated payment, including reversal entries.
 
