@@ -7,7 +7,7 @@ Application de gestion de Soritech Innov Business (SIB) : encaissements, caisse 
 SIB Gestion est une application web monopage déployée sur GitHub Pages, avec un client Supabase et un état applicatif JSON central versionné. Elle n'est pas encore validée pour une exploitation comptable complète sans supervision.
 
 - La connexion principale utilise Supabase Auth lorsque `SIBCloud.ready` est actif et vérifie l'appartenance à l'organisation SIB.
-- L'état métier de l'interface est enregistré dans `sib_app_state` (JSONB) avec contrôle de version. Le navigateur conserve aussi un cache local et une file d'attente hors ligne ; cette copie locale n'est pas une sauvegarde serveur.
+- L'état métier de l'interface est enregistré dans `sib_app_state` (JSONB) avec contrôle de version. Le client ne doit pas conserver de copie locale des données métier ni de file d'attente hors ligne. Le stockage local utilisé par le client est limité aux éléments techniques de session/authentification ; il ne constitue pas une sauvegarde métier.
 - Le miroir relationnel automatique actuellement implémenté dans `supabase-client.js` ne couvre que les clients et services. Les devis/factures, paiements, dépenses, stock, projets, formations et RH nécessitent encore une intégration relationnelle complète et des rapprochements avant d'utiliser leurs tables comme source de rapports.
 - Contrôle Supabase du 26 octobre 2026 : état central version 106, 14 services, 46 entrées de journal et 0 client dans le JSON central. Les tables relationnelles consultées contiennent 14 services, 0 client, 0 document, 0 paiement, 0 dépense et 0 employé. Les données relationnelles vides ne prouvent pas que chaque module métier est intégré.
 - Une migration de sécurité additive protège maintenant les profils personnels, limite la gestion des employés et des présences aux rôles autorisés et rend le journal d'audit non modifiable/supprimable par les clients. La migration a été appliquée puis vérifiée sur Supabase.
@@ -16,11 +16,13 @@ SIB Gestion est une application web monopage déployée sur GitHub Pages, avec u
 
 ## Connexion centrale et multi-appareils
 
+**Règle de persistance :** les données métier résident dans Supabase. Le stockage local éventuel de la session Supabase et de la politique d'expiration (30 minutes d'inactivité, 12 heures maximum) est un mécanisme d'authentification, pas un mode hors ligne ni un cache de données métier.
+
 - `supabase-config.js` centralise l'URL, la clé publique Supabase et l'UUID de l'organisation SIB. La clé publique est destinée au navigateur ; ne jamais y mettre une clé `service_role`, un mot de passe ou un jeton privé.
 - `supabase-client.js` gère la session Supabase persistante, la connexion, la déconnexion, la vérification de l'appartenance active et la lecture/écriture versionnée de l'état central.
 - `supabase-test.html` sert au diagnostic de connexion et d'appartenance ; il ne valide pas les parcours métier.
-- Le mode hors ligne conserve des changements sur l'appareil et tente une synchronisation après reconnexion. Les conflits sont bloqués plutôt qu'écrasés silencieusement. La révocation d'accès, les droits hors ligne et les scénarios multi-appareils doivent encore être testés en navigateur.
-- Les contrôles GitHub Actions de syntaxe, gestion de connexion, cache hors ligne, conflits de synchronisation, autorisation de l'état partagé, compatibilité du schéma et politiques de données sensibles passent sur le commit `4148fbf5ac10a8667a12511be895bff95bd4fef3`. Ces tests automatisés ne remplacent pas les essais de bout en bout dans un vrai navigateur.
+- L'application fonctionne en ligne uniquement : les pages et ressources sont servies par le réseau, le service worker est réservé aux notifications push et ne met pas les pages en cache. Les écritures métier sont envoyées à Supabase ; en cas d'échec réseau, l'utilisateur doit être averti et la modification ne doit pas être présentée comme enregistrée. Les conflits de version doivent être bloqués plutôt qu'écrasés silencieusement. La révocation d'accès et les scénarios multi-appareils doivent encore être testés en navigateur.
+- Les contrôles GitHub Actions de syntaxe, gestion de connexion, persistance en ligne, conflits de synchronisation, autorisation de l'état partagé, compatibilité du schéma et politiques de données sensibles passent sur le commit `4148fbf5ac10a8667a12511be895bff95bd4fef3`. Ces tests automatisés ne remplacent pas les essais de bout en bout dans un vrai navigateur.
 
 ## Scripts et migrations Supabase
 
@@ -39,7 +41,7 @@ La présence d'un script dans GitHub ne signifie pas à elle seule qu'il a été
 2. Implémenter le chargement des données et l'interface selon les rôles ; ne pas ouvrir l'état JSON partagé à tous les membres.
 3. Vérifier les totaux comptables, les paiements partiels, les transferts caisse/banque, les annulations et la numérotation des pièces.
 4. Tester la création, modification, rechargement, déconnexion/reconnexion et synchronisation depuis un deuxième appareil.
-5. Tester hors ligne, conflit, restauration de sauvegarde, révocation de session et impression A5/thermique.
+5. Tester le refus des écritures sans réseau, les conflits, la restauration de sauvegarde, la révocation de session et l'impression A5/thermique.
 6. Confirmer les configurations SMTP, Web Push et WhatsApp Business avant d'utiliser ces canaux en production.
 
 Ne déclarer l'application « opérationnelle » qu'après validation des parcours critiques, des droits par rôle et des totaux financiers dans un environnement de test.
