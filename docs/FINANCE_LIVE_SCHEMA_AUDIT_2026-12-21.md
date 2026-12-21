@@ -74,3 +74,27 @@ Les avertissements SECURITY DEFINER sont des points de revue, pas la preuve d'un
 - Consultation des advisors de sécurité et de performance.
 - Aucune écriture SQL, aucun changement d'authentification, de rôle, de privilège ou de politique.
 - Aucun backfill, aucune modification de données métier, aucun déploiement.
+
+
+## 7. Contrôle complémentaire des politiques RLS — 21 décembre 2026
+
+### Sémantique de la policy MFA
+
+La policy `mfa_aal2_for_enrolled_users` est présente sur 32 tables publiques contrôlées. Le catalogue `pg_policies` indique explicitement `permissive = RESTRICTIVE` pour ces policies, et non `PERMISSIVE`. Elles sont donc combinées avec les policies permissives de portée métier et ne constituent pas, à elles seules, une autorisation alternative qui contournerait les contrôles de rôle ou d'organisation. Le risque de contournement par OR, évoqué lors du premier examen des expressions, n'est donc pas confirmé par la configuration live.
+
+### Politique WhatsApp et portée organisationnelle
+
+La policy `sib_whatsapp_contacts_manage` et la policy `sib_whatsapp_logs_read` contiennent une condition sur l'organisation `6070dc4b-5c5e-402c-911b-735cb754d241`. Le contrôle de cohérence en lecture seule a confirmé que :
+
+- cette organisation existe ;
+- elle est actuellement la seule organisation présente dans `public.organizations` ;
+- elle possède trois memberships actifs ;
+- les tables `sib_whatsapp_contacts` et `sib_whatsapp_message_log` ne contiennent actuellement aucune ligne.
+
+Conclusion : la condition fixe ne bloque pas l'organisation actuellement configurée et aucune donnée WhatsApp existante n'est affectée. Elle reste toutefois un **risque de portabilité multi-organisation** : si une autre organisation est ajoutée, ces policies ne lui donneront pas accès à ses propres données. Avant toute ouverture multi-tenant, remplacer cette condition fixe par une vérification de membership liée à l'organisation de la ligne, avec tests négatifs entre deux organisations et vérification des rôles autorisés. Aucun changement de policy n'a été effectué.
+
+### Contrôles associés
+
+Les policies d'accès aux présences utilisent les memberships actifs et les rôles autorisés ; la policy de lecture des check-ins limite l'accès à l'utilisateur concerné ou à un administrateur interne. Les demandes de formation restent publiquement insérables via une policy dédiée, tandis que la lecture, la modification et la suppression sont réservées à l'administration du site. Les cours publiés sont lisibles publiquement et leur gestion reste réservée à l'administration.
+
+Ces constats décrivent les expressions live observées ; ils ne remplacent pas les tests d'autorisation exécutés avec des sessions réelles de chaque rôle.
