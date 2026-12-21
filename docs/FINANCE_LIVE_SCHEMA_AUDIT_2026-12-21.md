@@ -117,26 +117,28 @@ Cet inventaire est un relevé du catalogue, pas un test d'accès exécuté sous 
 Aucune policy, fonction, ACL, table ou donnée n'a été modifiée pendant ce contrôle.
 
 
-## 8. Écart confirmé entre la migration WhatsApp versionnée et la policy live
+## 8. Double définition des policies WhatsApp dans la migration versionnée
 
-Une comparaison directe a été réalisée entre le fichier versionné `supabase/migrations/20261106215425_optimize_rls_policy_initplans.sql` et le catalogue Supabase :
+La relecture complète de `supabase/migrations/20261106215425_optimize_rls_policy_initplans.sql` a permis de corriger l'interprétation précédente.
 
-- Le journal `supabase_migrations.schema_migrations` contient bien la version `20261106215425`, nommée `optimize_rls_policy_initplans`.
-- Le fichier versionné de cette migration redéfinit `sib_whatsapp_contacts_manage` avec les rôles normalisés `administrateur`, `admin`, `direction`, `rh`, `super_admin`, `super admin` et `super administrateur`.
-- Le fichier versionné redéfinit `sib_whatsapp_logs_read` avec les mêmes variantes, en ajoutant `comptable`.
-- La policy live observée ne contient pas ces variantes normalisées : elle utilise encore les libellés exacts `Administrateur`, `Direction`, `RH` et, pour les journaux, `Comptable`.
+- Le fichier contient une première définition de `sib_whatsapp_contacts_manage` et `sib_whatsapp_logs_read`, avec des rôles normalisés (minuscules et alias de Super Administrateur).
+- Plus bas, dans le bloc transactionnel `BEGIN ... COMMIT`, il supprime puis recrée les deux mêmes policies avec les libellés exacts `Administrateur`, `Direction`, `RH` et, pour les journaux, `Comptable`.
+- En SQL, la seconde séquence `DROP POLICY` / `CREATE POLICY` remplace la première. L'état final produit par le fichier est donc celui des libellés exacts, ce qui correspond à la définition live observée dans le catalogue Supabase.
 
-Il s'agit d'un **écart de définition entre le fichier de migration versionné et l'état live**, même si les noms des policies et la restriction d'organisation concordent. Le journal de migrations n'enregistre pas le corps SQL réellement exécuté ; une migration historique manquante ou une modification ultérieure non versionnée peut expliquer cet écart. La cause exacte n'est pas établie.
+**Conclusion corrigée :** il n'y a pas, sur ce point, de divergence démontrée entre la définition finale de cette migration et la policy live. L'écart apparent provenait de la lecture isolée de la première définition sans prendre en compte sa redéfinition ultérieure.
 
-### Impact constaté et précautions
+### Défaut de qualité du fichier source
 
-- La restriction de l'organisation fixe reste présente.
-- Les trois memberships actifs observés pour l'organisation SIB ne sont pas affectés par ce constat.
-- Les tables WhatsApp étaient vides lors de l'audit précédent ; aucun enregistrement métier n'a été modifié.
-- Les variantes de rôle attendues dans le fichier versionné ne doivent pas être considérées comme actives en production sur la seule base du fichier Git.
+La migration conserve deux définitions concurrentes des mêmes policies. Cette duplication est trompeuse et fragile : une lecture partielle peut laisser croire que les alias normalisés sont actifs alors qu'ils sont remplacés plus bas. Le test de régression doit donc contrôler le nombre de définitions et la dernière définition effective, pas seulement rechercher la présence des noms de policies ou d'alias dans le fichier.
 
-**Décision :** ne pas rejouer la migration, ne pas remplacer la policy live et ne pas ajouter de rôles automatiquement. La divergence est inscrite comme point de réconciliation prioritaire. Avant toute correction, il faudra récupérer les migrations ultérieures manquantes, confirmer les libellés de rôles réellement utilisés dans l'application, puis tester les accès positifs et négatifs dans un environnement isolé.
+### Impact et précautions
 
+- La restriction sur l'organisation fixe `6070dc4b-5c5e-402c-911b-735cb754d241` reste présente.
+- Les trois memberships actifs observés pour l'organisation SIB ne sont pas affectés par cette correction d'analyse.
+- Les tables WhatsApp étaient vides lors de l'audit précédent.
+- Les libellés de rôles réellement attendus par l'application doivent être confirmés avant de proposer une migration corrective.
+
+**Décision :** ne pas rejouer la migration et ne pas modifier les policies live. La duplication doit être corrigée dans le code source lors d'une intervention dédiée, après confirmation du contrat de rôles et ajout de tests positifs/négatifs isolés. Aucune modification de base n'est autorisée par ce constat.
 
 ## 9. Relecture des advisors Supabase — contrôle du 21 décembre 2026
 
