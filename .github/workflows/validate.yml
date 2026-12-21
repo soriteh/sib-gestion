@@ -52,6 +52,8 @@ jobs:
         run: node scripts/test-reversed-transaction.mjs
       - name: Test client invoice summary
         run: node scripts/test-client-invoice-summary.mjs
+      - name: Test training student balance
+        run: node scripts/test-training-student-balance.mjs
       - name: Test client invoice payment accounting
         run: node scripts/test-invoice-payment-accounting.mjs
       - name: Test client invoice payment status
