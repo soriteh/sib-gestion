@@ -1,0 +1,15 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+const window = {};
+vm.runInNewContext(readFileSync("services/reversed-transaction.js", "utf8"), { window });
+const resolve = window.sibGetReversedTransaction;
+const original = { id: 101, no: "REC-001", m: 500 };
+const reversal = { id: 202, rev: "101", no: "AV-001" };
+const entries = [original, reversal];
+assert.equal(resolve(entries, reversal), original);
+assert.equal(resolve(entries, { rev: 999 }), undefined);
+assert.equal(resolve([], reversal), undefined);
+assert.equal(resolve(entries, { id: 303 }), undefined);
+assert.equal(original.m, 500);
+console.log("Reversed transaction lookup tests passed.");
