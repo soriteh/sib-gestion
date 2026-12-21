@@ -335,14 +335,21 @@
       e.preventDefault();
       var value = Number(amountInput.value);
       var account = accountInput.value;
-      if (!Number.isFinite(value) || value <= 0 || value > due || Math.floor(value) !== value) {
+      var paymentValidation = window.sibValidateSupplierPayment({
+        amount: value,
+        due: due,
+        account: account,
+        balance: typeof bal === "function" && bal() ? bal()[account] : undefined,
+        balanceAvailable: typeof bal === "function" && !!bal()
+      });
+      if (!paymentValidation.valid && paymentValidation.reason === "invalid-amount") {
         error.textContent = "Saisissez un montant entier positif, inférieur ou égal au reste dû (" + money(due) + " GNF).";
         error.hidden = false; amountInput.focus(); return;
       }
-      if (["Caisse", "Banque", "Mobile Money"].indexOf(account) < 0) {
+      if (!paymentValidation.valid && paymentValidation.reason === "invalid-account") {
         error.textContent = "Sélectionnez un compte de règlement valide."; error.hidden = false; accountInput.focus(); return;
       }
-      if (typeof bal !== "function" || Number(bal()[account]) < value) {
+      if (!paymentValidation.valid) {
         error.textContent = "Solde insuffisant sur le compte " + account + ".";
         error.hidden = false; accountInput.focus(); return;
       }
