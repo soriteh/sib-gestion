@@ -296,3 +296,25 @@ Ce résultat porte sur les chemins exacts dans l'historique Git consulté, pas s
 La migration 20261031003248_sib_user_retention_alerts est toujours présente dans l'historique Supabase, mais la recherche information_schema ciblée n'a pas trouvé de table nommée sib_user_retention_alerts. Cela ne suffit pas à conclure à une anomalie : la migration peut créer un autre nom de table, une fonction, une policy ou un autre objet. Il faut rechercher tous les objets dont le nom contient retention et inspecter le SQL historique disponible avant toute conclusion.
 
 **Aucune commande de modification SQL n'a été exécutée. Ces vérifications sont strictement en lecture seule.**
+
+## Rectificatif — statut exact des 13 fichiers retrouvés
+
+Ce rectificatif prévaut sur la section « Inventaire étendu des migrations retrouvées dans les branches » ci-dessus, dont la formulation « timestamps alternatifs » était trop large.
+
+La relecture directe du journal `supabase_migrations.schema_migrations` confirme que les 13 fichiers ci-dessous ont exactement le même timestamp et le même nom que des migrations enregistrées en production. Ils ne sont pas des candidats à timestamp alternatif et ne font pas partie des sources absentes :
+
+- `20261024011845_internal_communication.sql` — appliquée sous `20261024011845_internal_communication` ;
+- `20261024023937_sib_whatsapp_foundation.sql` — appliquée sous `20261024023937_sib_whatsapp_foundation` ;
+- `20261024113838_harden_security_definer_function_grants.sql` — appliquée sous le même identifiant ;
+- `20261025013352_push_notification_subscriptions.sql` et `20261025013727_tighten_push_subscription_rls.sql` — toutes deux appliquées sous les mêmes identifiants ;
+- `20261025141311_reconcile_core_collections.sql`, `20261025145018_secure_shared_app_state_admin_read.sql`, `20261025150319_admin_only_core_relational_tables.sql`, `20261025150916_restrict_shared_state_writes_to_admins.sql` et `20261025150958_fix_internal_message_membership_policy.sql` — toutes appliquées sous les mêmes identifiants ;
+- `20261026011936_role_scoped_sensitive_data_policies.sql`, `20261026081355_role_scoped_module_access.sql` et `20261026081613_financial_write_integrity.sql` — toutes appliquées sous les mêmes identifiants.
+
+Les blobs de ces 13 fichiers sont identiques entre `main` et `audit/fix-all-anomalies`. Cette identité Git entre branches et l'égalité timestamp/nom du journal Supabase confirment la provenance versionnée attendue. Cela ne constitue pas une vérification octet pour octet du corps SQL stocké par Supabase (le journal ne conserve pas ce corps), mais ces fichiers sont bien les sources versionnées portant les versions appliquées.
+
+Le rapprochement `20261025141311_reconcile_core_collections` ne doit pas être confondu avec l'entrée distincte `20261025150303_reconcile_core_collections_verify`, qui reste sans fichier source exact.
+
+Le décompte corrigé reste : 51 versions appliquées ; 34 fichiers SQL dans le dépôt ; 17 versions appliquées sans fichier portant leur version exacte (15 historiques plus `20261129003704` et `20261129003916`) ; 8 fichiers ayant un nom sémantique correspondant à une version appliquée, mais un timestamp différent. Les 13 fichiers énumérés ci-dessus sont déjà des sources exactes et ne doivent pas être comptés comme manquants.
+
+Correction du libellé de la migration publique de formation : la version enregistrée est `20261024032842_create_public_formation_inquiries` ; la graphie `20261024032803` dans une note antérieure était erronée.
+
