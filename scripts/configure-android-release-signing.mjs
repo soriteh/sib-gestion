@@ -12,7 +12,8 @@ for (const name of required) {
 }
 
 let gradle = readFileSync(gradlePath, 'utf8');
-if (!gradle.includes('buildTypes {')) {
+const buildTypesIndex = gradle.indexOf('buildTypes {');
+if (buildTypesIndex < 0) {
   throw new Error('Unsupported Android Gradle layout: buildTypes block not found.');
 }
 if (gradle.includes('signingConfigs {') && gradle.includes('signingConfig signingConfigs.release')) {
@@ -30,11 +31,16 @@ const signingConfig = `
     }
 
 `;
-gradle = gradle.replace('    buildTypes {', signingConfig + '    buildTypes {');
-const releaseBlock = /release\s*\{/;
-if (!releaseBlock.test(gradle)) {
+gradle = gradle.slice(0, buildTypesIndex) + signingConfig + gradle.slice(buildTypesIndex);
+
+const updatedBuildTypesIndex = gradle.indexOf('buildTypes {');
+const releaseIndex = gradle.indexOf('release {', updatedBuildTypesIndex);
+if (releaseIndex < 0) {
   throw new Error('Unsupported Android Gradle layout: release build type not found.');
 }
-gradle = gradle.replace(releaseBlock, 'release {\n            signingConfig signingConfigs.release');
+const insertionPoint = releaseIndex + 'release {'.length;
+gradle = gradle.slice(0, insertionPoint) +
+  '\n            signingConfig signingConfigs.release' +
+  gradle.slice(insertionPoint);
 writeFileSync(gradlePath, gradle);
 console.log('Android release signing configured from environment secrets.');
