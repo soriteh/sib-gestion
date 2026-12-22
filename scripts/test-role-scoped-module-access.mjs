@@ -97,8 +97,8 @@ assert.match(indexSql, /i\.indisvalid[\s\S]*?i\.indkey\[0\] = c\.conkey\[1\]/i);
 const appPath = new URL("../index.html", import.meta.url);
 const appHtml = readFileSync(appPath, "utf8");
 assert.ok(
-  appHtml.includes("if(!/^[^@\\s]+@"),
-  "User invitation form must use whitespace-aware email validation (single regex escapes)."
+  appHtml.includes("emailField.validity.valid") && appHtml.includes("normalize(\"NFKC\")"),
+  "User invitation form must normalize email input and use native email validity."
 );
 const emailPattern = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 assert.equal(emailPattern.test("mariacires244@gmail.com"), true, "A standard Gmail address must be accepted.");
