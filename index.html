@@ -1165,6 +1165,35 @@ nav .lob{min-height:34px;font-size:11px}
  #mb:focus-visible,#nv button:focus-visible{outline:3px solid #ff7800;outline-offset:2px}
 }
 @media(max-width:380px){@media(max-width:720px){nav{width:min(300px,calc(100vw - 44px))!important}}}
+
+/* Navigation mobile dédiée : panneau plein écran, lisible et entièrement tactile. */
+@media(max-width:720px){
+ body.mo{overflow:hidden!important}
+ .app{display:block!important;min-width:0!important;width:100%!important}
+ .app>nav#sib-main-nav{
+  position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:0!important;
+  width:100vw!important;max-width:100vw!important;height:100vh!important;height:100dvh!important;
+  min-height:0!important;margin:0!important;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(14px + env(safe-area-inset-bottom,0px))!important;
+  display:flex!important;flex-direction:column!important;overflow:hidden!important;
+  border-radius:0!important;z-index:99999!important;background:#071a36!important;
+  visibility:hidden!important;pointer-events:none!important;transform:translate3d(-102%,0,0)!important;
+  transition:transform .22s ease,visibility .22s ease!important;box-shadow:none!important
+ }
+ body.mo .app>nav#sib-main-nav{
+  visibility:visible!important;pointer-events:auto!important;transform:translate3d(0,0,0)!important
+ }
+ #sib-main-nav .br{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px;flex:0 0 auto!important;padding:6px 2px 18px!important;border-bottom:1px solid rgba(255,255,255,.14);margin-bottom:10px}
+ #sib-main-nav .sib-nav-brand{display:flex;align-items:center;gap:11px;min-width:0}
+ #sib-mobile-close{display:grid!important;place-items:center!important;flex:0 0 46px!important;width:46px!important;height:46px!important;border:1px solid rgba(255,255,255,.24)!important;border-radius:12px!important;background:#17345d!important;color:#fff!important;font-size:23px!important;font-weight:500!important;touch-action:manipulation!important}
+ #sib-main-nav #nv{display:block!important;flex:1 1 auto!important;min-height:0!important;width:100%!important;overflow-y:auto!important;overflow-x:hidden!important;padding:4px 2px 18px!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important}
+ #sib-main-nav #nv .gt{margin:14px 8px 6px!important;font-size:12px!important;color:#aebed8!important}
+ #sib-main-nav #nv button{display:flex!important;align-items:center!important;width:100%!important;min-height:52px!important;padding:13px 14px!important;margin:2px 0!important;border-radius:12px!important;font-size:16px!important;line-height:1.35!important;color:#f2f6ff!important;touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important}
+ #sib-main-nav #nv button span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important}
+ #sib-main-nav .ft{display:block!important;flex:0 0 auto!important;margin:0!important;padding:12px 2px calc(8px + env(safe-area-inset-bottom,0px))!important;border-top:1px solid rgba(255,255,255,.16)!important}
+ #bk{display:block!important;position:fixed!important;inset:0!important;z-index:99998!important;background:rgba(3,8,18,.66)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+ body.mo #bk{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+ #mb{display:grid!important;place-items:center!important;width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;z-index:12!important;touch-action:manipulation!important}
+}
 </style>
 <script>
 /* Thème automatique selon l'heure, avec bascule manuelle par icône. */
@@ -1936,7 +1965,7 @@ input,select,textarea,button{max-width:100%}
 </head><body>
 <div id="sib-startup" role="status" aria-live="polite"><div class="sib-startup-inner"><div class="sib-startup-logo" aria-hidden="true">SIB</div><div class="sib-startup-name">SIB Gestion</div><div class="sib-startup-label">Chargement de votre espace…</div><div class="sib-startup-track" aria-hidden="true"></div></div></div>
 <div class="app">
-<nav aria-label="Menu principal"><div class="br"><div class="mk">SIB</div><div><b id="bnm">SIB Gestion</b><small>Innover • Connecter • Développer</small></div></div><div id="nv"></div><div class="ft"><div class="me" data-go="prof" title="Mon profil"><span class="av2" id="unm0"></span><div><b id="unm"></b><small id="urr"></small></div></div><button class="lob" data-u="out">Se déconnecter</button></div></nav>
+<nav id="sib-main-nav" aria-label="Menu principal"><div class="br"><div class="sib-nav-brand"><div class="mk">SIB</div><div><b id="bnm">SIB Gestion</b><small>Innover • Connecter • Développer</small></div></div><button id="sib-mobile-close" type="button" aria-label="Fermer le menu" onclick="sibCloseMobileMenu()">✕</button></div><div id="nv"></div><div class="ft"><div class="me" data-go="prof" title="Mon profil"><span class="av2" id="unm0"></span><div><b id="unm"></b><small id="urr"></small></div></div><button class="lob" data-u="out">Se déconnecter</button></div></nav>
 <div class="col"><header class="top"><button id="mb" aria-label="Ouvrir le menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button id="cbt" class="ib" aria-label="Réduire ou agrandir le menu"><svg viewBox="0 0 24 24"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button><h1 id="pt"></h1><span class="sp"></span><div class="sib-global-search" id="sib-global-search-wrap">
  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg>
  <input id="sib-global-search" type="search" placeholder="Rechercher dans SIB Gestion…" autocomplete="off" aria-label="Recherche globale" aria-controls="sib-global-search-results" aria-expanded="false">
@@ -2788,7 +2817,7 @@ function sibUpdateDateTime(){
 }
 sibUpdateDateTime();
 window.setInterval(sibUpdateDateTime,15000);
-function sibOpenMobileMenu(){if(!matchMedia("(max-width:720px)").matches)return;document.body.classList.add("mo");$("mb").setAttribute("aria-expanded","true");$("mb").setAttribute("aria-label","Fermer le menu");$("bk").setAttribute("aria-hidden","false");$("bk").setAttribute("role","button");$("bk").setAttribute("tabindex","0");document.body.dataset.sibMenuOpen="1";}function sibCloseMobileMenu(){document.body.classList.remove("mo");$("mb").setAttribute("aria-expanded","false");$("mb").setAttribute("aria-label","Ouvrir le menu");$("bk").setAttribute("aria-hidden","true");$("bk").removeAttribute("role");$("bk").removeAttribute("tabindex");delete document.body.dataset.sibMenuOpen;} $("mb").type="button";$("mb").setAttribute("aria-controls","nv");$("mb").setAttribute("aria-expanded","false");$("mb").onclick=()=>document.body.classList.contains("mo")?sibCloseMobileMenu():sibOpenMobileMenu();$("bk").onclick=sibCloseMobileMenu;$("bk").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();sibCloseMobileMenu();}};document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("mo")){$("mb").focus();sibCloseMobileMenu();}});$("nv").addEventListener("click",e=>{if(e.target.closest("button"))sibCloseMobileMenu();});
+function sibOpenMobileMenu(){if(!matchMedia("(max-width:720px)").matches)return;document.body.classList.add("mo");$("mb").setAttribute("aria-expanded","true");$("mb").setAttribute("aria-label","Fermer le menu");$("bk").setAttribute("aria-hidden","false");$("bk").setAttribute("role","button");$("bk").setAttribute("tabindex","0");document.body.dataset.sibMenuOpen="1";}function sibCloseMobileMenu(){document.body.classList.remove("mo");$("mb").setAttribute("aria-expanded","false");$("mb").setAttribute("aria-label","Ouvrir le menu");$("bk").setAttribute("aria-hidden","true");$("bk").removeAttribute("role");$("bk").removeAttribute("tabindex");delete document.body.dataset.sibMenuOpen;} $("mb").type="button";$("mb").setAttribute("aria-controls","nv");$("mb").setAttribute("aria-expanded","false");$("mb").onclick=()=>document.body.classList.contains("mo")?sibCloseMobileMenu():sibOpenMobileMenu();$("sib-mobile-close").onclick=sibCloseMobileMenu;$("bk").onclick=sibCloseMobileMenu;$("bk").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();sibCloseMobileMenu();}};document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("mo")){$("mb").focus();sibCloseMobileMenu();}});$("nv").addEventListener("click",e=>{if(e.target.closest("button"))sibCloseMobileMenu();});
 const PV={},RM2=matchMedia("(prefers-reduced-motion:reduce)");
 function cu(){document.querySelectorAll("[data-n]").forEach(el=>{const to=+el.dataset.n,k=el.dataset.k,from=PV[k]||0,f=x=>el.dataset.m?fm(x):String(Math.round(x));PV[k]=to;
  if(from==to||RM2.matches){el.textContent=f(to);return}el.textContent=f(from);const t0=performance.now();
