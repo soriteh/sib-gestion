@@ -34,8 +34,8 @@ if (fs.existsSync(androidRes)) {
   for (const [density, size] of Object.entries(densities)) {
     const dir = path.join(androidRes, `mipmap-${density}`);
     fs.mkdirSync(dir, { recursive: true });
-    await sharp(svg).resize(size, size).png().toFile(path.join(dir, 'ic_launcher.png'));
-    await sharp(svg).resize(size, size).png().toFile(path.join(dir, 'ic_launcher_round.png'));
+    await sharp(logo).resize(contain(size)).png().toFile(path.join(dir, 'ic_launcher.png'));
+    await sharp(logo).resize(contain(size)).png().toFile(path.join(dir, 'ic_launcher_round.png'));
   }
   const anydpi = path.join(androidRes, 'mipmap-anydpi-v26');
   fs.mkdirSync(anydpi, { recursive: true });
