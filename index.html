@@ -3357,7 +3357,7 @@ function mergeSibUsers(remoteUsers,previousUsers){if(!Array.isArray(remoteUsers)
 Object.assign(ACT,{ugen(){$("up").value=gp()},
  async uadd(){if(!["Administrateur","Super Administrateur"].includes(RO))return;const pn=V("un").trim(),nm=V("un2").trim(),em=V("ue").trim().toLowerCase(),r=V("ur");
   if(!pn||!nm)return toast("Veuillez renseigner le prénom et le nom.");
-  if(!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(em))return toast("Veuillez saisir une adresse e-mail valide.");
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return toast("Veuillez saisir une adresse e-mail valide.");
   if(!r||!Object.prototype.hasOwnProperty.call(PM,r)||r==="Super Administrateur")return toast("Veuillez sélectionner un rôle autorisé.");
   if(S.us.some(u=>(u.mail||"").toLowerCase()===em))return toast("Cette adresse e-mail est déjà utilisée.");
   if(!window.SIBCloud?.ready||!CU?.cloud)return toast("Connectez-vous avec un compte administrateur Supabase pour envoyer une invitation. Aucun compte local ne sera créé.","wa");

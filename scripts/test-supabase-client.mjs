@@ -99,7 +99,8 @@ function makeHarness({ membershipError = null, stateError = null, bootstrapError
     setItem(key, value) { storage.set(key, String(value)); },
     removeItem(key) { storage.delete(key); }
   };
-  vm.runInNewContext(clientSource, { window, localStorage, console, Promise, String, Number, Error });
+  const document = { visibilityState: "hidden", addEventListener() {} };
+  vm.runInNewContext(clientSource, { window, document, localStorage, console, Promise, String, Number, Error, Date, AbortController });
   return { cloud: window.SIBCloud, upsertCalls, get signOutCalls() { return signOutCalls; } };
 }
 
