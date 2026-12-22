@@ -15,9 +15,9 @@ assert.match(client, /mfa\.challenge\(\{ factorId: factor\.id \}\)/);
 assert.match(client, /mfa\.verify\(\{[\s\S]*challengeId: challenge\.data\.id[\s\S]*code/);
 assert.match(client, /async function manageMfa\(\)/);
 assert.match(client, /factorType: "totp"/);
-assert.match(client, /await ensureMfaIfRequired\(\);[\s\S]*initializeSessionPolicy\(data\.session, true\)/,
+assert.match(client, /await ensureMfaIfRequired\(data\.session\);[\s\S]*initializeSessionPolicy\(data\.session, true\)/,
   "Password login must complete MFA before initializing the authenticated workspace");
-assert.match(client, /await ensureMfaIfRequired\(\);[\s\S]*if \(!initializeSessionPolicy\(data\.session, false\)\)/,
+assert.match(client, /await ensureMfaIfRequired\(session\);[\s\S]*if \(!initializeSessionPolicy\(session, false\)\)/,
   "Restored sessions must also complete MFA before protected data access");
 
 assert.match(index, /data-a="mfamanage"/);
