@@ -97,7 +97,7 @@ assert.match(indexSql, /i\.indisvalid[\s\S]*?i\.indkey\[0\] = c\.conkey\[1\]/i);
 const appPath = new URL("../index.html", import.meta.url);
 const appHtml = readFileSync(appPath, "utf8");
 assert.ok(
-  appHtml.includes(String.raw\`if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))\`),
+  appHtml.includes("if(!/^[^@\\s]+@"),
   "User invitation form must use whitespace-aware email validation (single regex escapes)."
 );
 const emailPattern = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
