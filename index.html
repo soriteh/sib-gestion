@@ -1165,6 +1165,40 @@ nav .lob{min-height:34px;font-size:11px}
  #mb:focus-visible,#nv button:focus-visible{outline:3px solid #ff7800;outline-offset:2px}
 }
 @media(max-width:380px){@media(max-width:720px){nav{width:min(300px,calc(100vw - 44px))!important}}}
+
+/* Mobile menu: supprimer totalement le flou du voile et garder le panneau net. */
+@media(max-width:720px){
+ #bk{
+  background:rgba(3,8,18,.62)!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  filter:none!important;
+  opacity:0!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+  z-index:9998!important
+ }
+ body.mo #bk{
+  opacity:1!important;
+  visibility:visible!important;
+  pointer-events:auto!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  filter:none!important
+ }
+ body.mo nav{
+  z-index:9999!important;
+  filter:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important
+ }
+ body.mo nav *{filter:none!important}
+ body.mo .app,body.mo .col,body.mo main,body.mo .top{
+  filter:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important
+ }
+}
 </style>
 <script>
 /* Thème automatique selon l'heure, avec bascule manuelle par icône. */
