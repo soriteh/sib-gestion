@@ -4,19 +4,21 @@ import sharp from 'sharp';
 import pngToIco from 'png-to-ico';
 
 const root = process.cwd();
-const source = path.join(root, 'assets', 'sib-mark.svg');
+const source = path.join(root, 'assets', 'sib-logo-complet.webp');
 const output = path.join(root, 'build-resources');
 fs.mkdirSync(output, { recursive: true });
 
-const svg = fs.readFileSync(source);
+// Use the complete official SIB logo asset. Never crop, stretch, recolor, or redraw it.
+const logo = fs.readFileSync(source);
+const contain = (size) => ({ width: size, height: size, fit: 'contain', background: { r: 255, g: 255, b: 255, alpha: 1 } });
 const basePng = path.join(output, 'sib-app-icon.png');
-await sharp(svg).resize(1024, 1024).png().toFile(basePng);
+await sharp(logo).resize(contain(1024)).png().toFile(basePng);
 
 const ico = await pngToIco([
-  await sharp(svg).resize(256, 256).png().toBuffer(),
-  await sharp(svg).resize(128, 128).png().toBuffer(),
-  await sharp(svg).resize(64, 64).png().toBuffer(),
-  await sharp(svg).resize(48, 48).png().toBuffer()
+  await sharp(logo).resize(contain(256)).png().toBuffer(),
+  await sharp(logo).resize(contain(128)).png().toBuffer(),
+  await sharp(logo).resize(contain(64)).png().toBuffer(),
+  await sharp(logo).resize(contain(48)).png().toBuffer()
 ]);
 fs.writeFileSync(path.join(output, 'sib-app-icon.ico'), ico);
 
@@ -42,7 +44,7 @@ if (fs.existsSync(androidRes)) {
   fs.writeFileSync(path.join(anydpi, 'ic_launcher_round.xml'),
     '<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/sib_launcher_background"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>\n');
   const foregroundDir = path.join(androidRes, 'mipmap-xxxhdpi');
-  await sharp(svg).resize(432, 432).png().toFile(path.join(foregroundDir, 'ic_launcher_foreground.png'));
+  await sharp(logo).resize(contain(432)).png().toFile(path.join(foregroundDir, 'ic_launcher_foreground.png'));
   const valuesDir = path.join(androidRes, 'values');
   fs.mkdirSync(valuesDir, { recursive: true });
   fs.writeFileSync(path.join(valuesDir, 'sib_launcher_colors.xml'),
