@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const html=readFileSync("index.html","utf8");
 assert.ok(html.includes("raw.toLowerCase().replace("),"Template names must be normalized.");
-assert.ok(html.includes('replace(/[\\s-]+/g,"_")'),"Spaces and hyphens must become underscores.");
+assert.ok(html.includes('replace(/[\s-]+/g,"_")'),"Spaces and hyphens must become underscores.");
 assert.ok(html.includes("Modèle WhatsApp "),"Validation message must identify the affected event.");
 assert.ok(html.includes("lettres sans accent, chiffres et tirets bas"),"Validation message must explain allowed characters.");
 assert.ok(html.includes("sib_alerte_rh"),"Validation message must provide a valid HR example.");
