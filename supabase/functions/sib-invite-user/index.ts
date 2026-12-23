@@ -159,6 +159,33 @@ Deno.serve(async (req: Request) => {
   }
   const actorIsSuperAdmin = membership.role === "Super Administrateur";
 
+  // Retrait d'une appartenance SIB uniquement : le compte Auth et l'historique métier sont conservés.
+  if (payload.action === "remove_membership") {
+    const targetUserId = typeof payload.user_id === "string" ? payload.user_id.trim() : "";
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(targetUserId)) return respond(400, { error: "Identifiant utilisateur invalide." });
+    if (targetUserId === actor.id) return respond(400, { error: "Vous ne pouvez pas supprimer votre propre accès." });
+    const { data: target, error: targetError } = await adminClient.from("organization_memberships").select("user_id, role, active").eq("organization_id", ORG_ID).eq("user_id", targetUserId).maybeSingle();
+    if (targetError) return respond(500, { error: "Impossible de vérifier l'utilisateur ciblé." });
+    if (!target) return respond(404, { error: "Aucune appartenance SIB trouvée pour cet utilisateur." });
+    if (target.role === "Super Administrateur") return respond(403, { error: "Le compte Super Administrateur principal est protégé." });
+    if (target.active && target.role === "Administrateur") {
+      const { count, error: countError } = await adminClient.from("organization_memberships").select("user_id", { count: "exact", head: true }).eq("organization_id", ORG_ID).eq("active", true).in("role", ["Administrateur", "Super Administrateur"]);
+      if (countError) return respond(500, { error: "Impossible de vérifier le nombre d'administrateurs actifs." });
+      if ((count || 0) <= 1) return respond(409, { error: "Impossible de retirer le dernier administrateur actif." });
+    }
+    const { data: removed, error: removeError } = await adminClient.from("organization_memberships").delete().eq("organization_id", ORG_ID).eq("user_id", targetUserId).select("user_id").maybeSingle();
+    if (removeError || !removed) return respond(500, { error: "L'appartenance SIB n'a pas pu être supprimée." });
+    const { data: targetAuth, error: authLookupError } = await adminClient.auth.admin.getUserById(targetUserId);
+    if (!authLookupError && targetAuth.user && String(targetAuth.user.app_metadata?.organization_id || "") === ORG_ID) {
+      const nextMetadata = { ...(targetAuth.user.app_metadata || {}) };
+      delete nextMetadata.organization_id;
+      delete nextMetadata.sib_invitation_pending;
+      const { error: metadataError } = await adminClient.auth.admin.updateUserById(targetUserId, { app_metadata: nextMetadata });
+      if (metadataError) console.error("Appartenance retirée mais nettoyage des métadonnées impossible:", metadataError.message);
+    }
+    return respond(200, { ok: true, membershipRemoved: true, message: "Accès SIB retiré. Compte Supabase et historique conservés." });
+  }
+
   // Le rôle Super Administrateur est réservé au compte principal et ne peut pas être attribué ici.
   if (payload.action === "update_role") {
     const targetUserId = typeof payload.user_id === "string" ? payload.user_id.trim() : "";
