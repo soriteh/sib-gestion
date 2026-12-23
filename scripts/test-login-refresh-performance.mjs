@@ -1,0 +1,16 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const html = readFileSync("index.html", "utf8");
+const client = readFileSync("supabase-client.js", "utf8");
+const signInStart = client.indexOf("async function signIn(");
+const signInEnd = client.indexOf("\n  async function signOut(", signInStart);
+assert.ok(signInStart >= 0 && signInEnd > signInStart, "signIn function must exist");
+const signIn = client.slice(signInStart, signInEnd);
+assert.match(signIn, /loadAppState\(\)/, "Admin login must still load the central state.");
+assert.doesNotMatch(signIn, /syncCoreCollections\(/, "Login must not upsert all relational mirrors.");
+assert.match(client, /async function saveAppState[\s\S]*syncCoreCollections\(state\)/, "Relational mirrors must still sync on actual saves.");
+assert.match(html, /window\.setInterval\(\(\)=>checkSibMembership\(false\),60000\)/, "Membership polling must be less frequent.");
+assert.match(html, /sibMembershipCheckTimer=setTimeout\(\(\)=>\{sibMembershipCheckTimer=null;checkSibMembership\(true\);\},1200\)/, "Foreground membership checks must be debounced.");
+assert.match(html, /now-sibLastForegroundSync<30000/, "Foreground full-state reconciliation must be throttled.");
+assert.match(html, /subscribeAppState/, "Realtime subscription must remain enabled.");
+console.log("SIB login and refresh performance regression tests passed.");
