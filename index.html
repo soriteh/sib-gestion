@@ -99,6 +99,7 @@ h2{margin:0 0 14px;font-size:19px}
 label{display:block;font-size:13px;color:var(--mu);margin-bottom:4px;font-weight:500}
 input,select{width:100%;padding:9px 10px;border:1px solid var(--ln);border-radius:9px;background:var(--bg);color:var(--tx);font:inherit;transition:border-color .2s,box-shadow .2s}
 input:focus,select:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 25%,transparent)}
+input.field-error,select.field-error,textarea.field-error{border:2px solid #dc2626!important;background:color-mix(in srgb,#fee2e2 42%,var(--bg))!important;box-shadow:0 0 0 3px color-mix(in srgb,#dc2626 16%,transparent)!important}input.field-error:focus,select.field-error:focus,textarea.field-error:focus{border-color:#b91c1c!important;box-shadow:0 0 0 3px color-mix(in srgb,#dc2626 24%,transparent)!important}
 button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 button.p{background:linear-gradient(135deg,var(--ac),#1f56b8);color:#fff;border:0;border-radius:9px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 4px 12px color-mix(in srgb,var(--ac) 35%,transparent);transition:transform .15s,box-shadow .2s,filter .2s}
 button.p:hover{filter:brightness(1.1);box-shadow:0 6px 18px color-mix(in srgb,var(--ac) 45%,transparent)}
@@ -3200,7 +3201,22 @@ Object.assign(ACT,{
   for(const [k,l] of [["DEV","devis"],["FAC","factures"],["REC","reçus"]])if(!/^[A-Z0-9]{2,6}$/.test(n.pre[k]))E.push("préfixe des "+l+" : 2 à 6 lettres ou chiffres");
   if(new Set(Object.values(n.pre)).size<3&&!E.length)E.push("les trois préfixes doivent être différents");
   if(!(+n.rh.cgm>0&&+n.rh.cgm<=10))E.push("jours de congé par mois : valeur entre 0,5 et 10");for(const k of ["cs","cp"])if(n.rh[k]===""||!(+n.rh[k]>=0&&+n.rh[k]<=100))E.push("les taux de cotisation sont compris entre 0 et 100 %");
-  if(E.length){smsg("er","Enregistrement impossible : "+E.join(" ; ")+".");return toast("Corrigez les champs signalés")}
+  if(E.length){
+   const invalidFields=[
+    ["s_nom",!n.nom],["s_court",!n.court||n.court.length>12],["s_app",!n.app],
+    ["s_mail",!!n.mail&&!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(n.mail)],
+    ["s_web",!!n.web&&!/^(https?:\\/\\/)?[\\w.-]+\\.[a-z]{2,}(\\/\\S*)?$/i.test(n.web)],
+    ["s_tel",!!n.tel&&!/^\\+?[\\d\\s().-]{6,20}$/.test(n.tel)],["s_wa",!!n.wa&&!/^\\+?[\\d\\s().-]{6,20}$/.test(n.wa)],
+    ["s_cc",!/^[A-Z]{3}$/.test(n.cc)],["s_cn",!n.cn],["s_sy",!n.sym||n.sym.length>6],
+    ["s_pd",!/^[A-Z0-9]{2,6}$/.test(n.pre.DEV)],["s_pf",!/^[A-Z0-9]{2,6}$/.test(n.pre.FAC)],["s_pr",!/^[A-Z0-9]{2,6}$/.test(n.pre.REC)],
+    ["s_cgm",!(+n.rh.cgm>0&&+n.rh.cgm<=10)],["s_cs",n.rh.cs===""||!(+n.rh.cs>=0&&+n.rh.cs<=100)],["s_cp",n.rh.cp===""||!(+n.rh.cp>=0&&+n.rh.cp<=100)],
+    ...waEvents.map(k=>["wa_tpl_"+k,!!waConfig.templates[k]&&!/^[a-z0-9_]{1,128}$/.test(waConfig.templates[k])])
+   ];
+   document.querySelectorAll("#app input.field-error,#app select.field-error,#app textarea.field-error").forEach(el=>{el.classList.remove("field-error");el.removeAttribute("aria-invalid")});
+   invalidFields.filter(([,bad])=>bad).forEach(([id])=>{const el=$(id);if(el){el.classList.add("field-error");el.setAttribute("aria-invalid","true")}});
+   const first=document.querySelector("#app .field-error");if(first){first.focus({preventScroll:true});first.scrollIntoView({behavior:"smooth",block:"center"})}
+   smsg("er","Enregistrement impossible : "+E.join(" ; ")+".");return toast("Corrigez les champs signalés")
+  }
   const LB={nom:"nom de l'entreprise",court:"nom court",pays:"pays",ville:"ville",adr:"adresse",tel:"téléphone",mail:"email",web:"site Web",wa:"WhatsApp",app:"nom de l'application",cc:"code de la devise",cn:"nom de la devise",sym:"symbole de la devise"},ch=Object.keys(LB).filter(k=>String(s[k]||"")!=n[k]).map(k=>LB[k]);
   for(const [k,l] of [["DEV","préfixe des devis"],["FAC","préfixe des factures"],["REC","préfixe des reçus"]])if((s.pre[k]||"")!=n.pre[k])ch.push(l);
   [["cgm","jours de congé par mois"],["sam","samedi travaillé"],["cs","taux de cotisation salarié"],["cp","taux de cotisation patronal"]].forEach(([k,l])=>{if(String((s.rh||{})[k]??"")!=String(n.rh[k]))ch.push(l)});

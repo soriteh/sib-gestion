@@ -36,6 +36,8 @@ jobs:
         run: node scripts/test-whatsapp-automation-settings.mjs
       - name: Test WhatsApp template name validation
         run: node scripts/test-whatsapp-template-validation.mjs
+      - name: Test invalid field highlighting
+        run: node scripts/test-invalid-field-highlighting.mjs
       - name: Test online-only mode and push service worker
         run: node scripts/test-service-worker.mjs
       - name: Test sync conflict safety
