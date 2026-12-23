@@ -588,13 +588,8 @@
         }
         throw stateError;
       }
-      if (appState?.state) {
-        try { await syncCoreCollections(appState.state); }
-        catch (syncError) {
-          relationalSyncError = String(syncError?.message || syncError);
-          console.error("SIB relational sync on sign-in failed:", syncError);
-        }
-      }
+      // Avoid bulk upserts during authentication. Relational mirrors are
+      // synchronized on actual data saves, not on every login.
     }
     try {
       const savedProfile = await loadUserProfile();

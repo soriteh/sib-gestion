@@ -28,6 +28,8 @@ jobs:
         run: node scripts/test-user-password-reset-ui.mjs
       - name: Test user membership removal safeguards
         run: node scripts/test-user-membership-removal.mjs
+      - name: Test login and refresh performance safeguards
+        run: node scripts/test-login-refresh-performance.mjs
       - name: Test online-only mode and push service worker
         run: node scripts/test-service-worker.mjs
       - name: Test sync conflict safety

@@ -2188,7 +2188,9 @@ let sibLastForegroundSync=0;
 function reconcileSibCloudOnForeground(){
  if(document.visibilityState==="hidden"||!cloudSessionReady||!window.SIBCloud?.ready||!window.SIBCloud.isAdminRole(RO))return;
  const now=Date.now();
- if(now-sibLastForegroundSync<1500)return;
+ // Realtime already streams changes. Reconcile only after a meaningful
+ // background interval instead of downloading the full state on every focus.
+ if(now-sibLastForegroundSync<30000)return;
  sibLastForegroundSync=now;
  refreshCloudStateFromRealtime(Number(window.SIBCloud.appStateVersion||0)+1);
 }
@@ -3469,12 +3471,14 @@ if(window.SIBCloud?.ready){try{const authClient=window.SIBCloud.client();authCli
  // Révoquer rapidement l’interface si un administrateur désactive l’appartenance.
  // Les erreurs réseau transitoires ne déconnectent pas l’utilisateur : le mode hors ligne reste possible.
  if(window.SIBCloud?.ready){
-  let sibMembershipCheckRunning=false;
-  const checkSibMembership=async()=>{
+  let sibMembershipCheckRunning=false,sibLastMembershipCheck=0,sibMembershipCheckTimer=null;
+  const checkSibMembership=async(force=false)=>{
+   const now=Date.now();
    if(sibMembershipCheckRunning||!CU?.cloud||!cloudSessionReady||SIBInvitationPending||!navigator.onLine)return;
+   if(!force&&now-sibLastMembershipCheck<60000)return;
    const userId=CU.id;const orgId=window.SIB_SUPABASE_CONFIG?.organizationId;
    if(!userId||!orgId)return;
-   sibMembershipCheckRunning=true;
+   sibMembershipCheckRunning=true;sibLastMembershipCheck=now;
    try{
     const c=window.SIBCloud.client();
     const {data,error}=await c.from("organization_memberships").select("active").eq("organization_id",orgId).eq("user_id",userId).maybeSingle();
@@ -3486,9 +3490,14 @@ if(window.SIBCloud?.ready){try{const authClient=window.SIBCloud.client();authCli
    }catch(membershipCheckError){console.warn("Vérification périodique de l’appartenance SIB reportée:",membershipCheckError);}
    finally{sibMembershipCheckRunning=false;}
   };
-  window.setInterval(checkSibMembership,45000);
-  window.addEventListener("focus",checkSibMembership);
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkSibMembership();});
+  const scheduleSibMembershipCheck=()=>{
+   if(document.hidden)return;
+   if(sibMembershipCheckTimer)clearTimeout(sibMembershipCheckTimer);
+   sibMembershipCheckTimer=setTimeout(()=>{sibMembershipCheckTimer=null;checkSibMembership(true);},1200);
+  };
+  window.setInterval(()=>checkSibMembership(false),60000);
+  window.addEventListener("focus",scheduleSibMembershipCheck);
+  document.addEventListener("visibilitychange",scheduleSibMembershipCheck);
  }
 
 drawCart();boot().catch(err=>{console.error("SIB startup error:",err);const d=document.getElementById("dash");if(d){d.classList.remove("hide");d.innerHTML='<div class="box"><h2>Erreur au démarrage</h2><pre style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></div>';d.querySelector("pre").textContent=err&&(err.stack||err.message)||String(err)}}).finally(()=>{const splash=document.getElementById("sib-startup");if(splash){splash.classList.add("done");setTimeout(()=>splash.remove(),350)}});
