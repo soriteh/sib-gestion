@@ -1,0 +1,15 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const html = readFileSync("index.html", "utf8");
+const client = readFileSync("supabase-client.js", "utf8");
+const edge = readFileSync("supabase/functions/sib-invite-user/index.ts", "utf8");
+assert.match(html, /data-a="udelete"/, "User row must expose a remove action.");
+assert.match(html, /async udelete\(id\)[\s\S]*removeUserFromOrganization\(id\)/, "UI must call the authenticated removal service.");
+assert.match(client, /async function removeUserFromOrganization[\s\S]*action: "remove_membership"/, "Client must call the Edge Function action.");
+assert.match(edge, /payload\.action === "remove_membership"/, "Edge Function must implement membership removal.");
+assert.match(edge, /targetUserId === actor\.id/, "Self-removal must be rejected.");
+assert.match(edge, /target\.role === "Super Administrateur"/, "Super Administrator must be protected.");
+assert.match(edge, /last administrator|dernier administrateur actif/i, "Last administrator guard must exist.");
+assert.match(edge, /adminClient\.from\("organization_memberships"\)[\s\S]*\.delete\(\)/, "Only organization membership is deleted.");
+assert.doesNotMatch(edge, /auth\.admin\.deleteUser\(targetUserId\)/, "Supabase Auth identity must not be deleted.");
+console.log("SIB user membership removal regression tests passed.");

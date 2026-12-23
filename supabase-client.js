@@ -892,6 +892,21 @@
     return data;
   }
 
+  async function removeUserFromOrganization(userId) {
+    await requireSession();
+    if (!client) throw new Error("Supabase n'est pas configuré.");
+    const { data, error } = await client.functions.invoke("sib-invite-user", { body: { action: "remove_membership", user_id: userId } });
+    if (error) {
+      let detail = data?.error || "";
+      if (!detail && error.context && typeof error.context.clone === "function") {
+        try { const body = await error.context.clone().json(); detail = body?.error || body?.message || ""; } catch (_) {}
+      }
+      throw new Error(detail || error.message || "Impossible de supprimer l'utilisateur de l'organisation.");
+    }
+    if (!data?.ok) throw new Error(data?.error || "La suppression n'a pas été confirmée.");
+    return data;
+  }
+
   async function setUserActive(userId, active) {
     await requireSession();
     if (!client) throw new Error("Supabase n'est pas configuré.");
@@ -954,6 +969,7 @@
     updateUserRole,
     resetUserPassword,
     deactivateUser,
+    removeUserFromOrganization,
     setUserActive,
     signOut,
     currentUser,
