@@ -32,6 +32,8 @@ jobs:
         run: node scripts/test-login-refresh-performance.mjs
       - name: Test avatar settings shortcut
         run: node scripts/test-avatar-settings-shortcut.mjs
+      - name: Test WhatsApp automation settings
+        run: node scripts/test-whatsapp-automation-settings.mjs
       - name: Test online-only mode and push service worker
         run: node scripts/test-service-worker.mjs
       - name: Test sync conflict safety
