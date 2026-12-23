@@ -21,3 +21,16 @@ La fonction `sib-whatsapp-send` existe déjà. Elle nécessite `WHATSAPP_ACCESS_
 
 ## Sécurité
 Les abonnements push sont limités à l'utilisateur authentifié par RLS. Les clés privées VAPID et les secrets Meta doivent rester dans les secrets Supabase. Les notifications métier et WhatsApp ne sont pas considérées comme validées en production avant un test réel contrôlé.
+
+## Paramétrage des automatisations WhatsApp
+
+Les paramètres SIB proposent six règles configurables : nouvelle facture, nouveau devis, paiement reçu, échéance, stock faible et alerte RH. Chaque règle possède un interrupteur et un nom de modèle Meta approuvé. Ces réglages constituent une configuration métier uniquement : ils ne déclenchent pas encore d'envoi automatique.
+
+Avant activation, il faut :
+- renseigner les secrets `WHATSAPP_ACCESS_TOKEN` et `WHATSAPP_PHONE_NUMBER_ID` dans les secrets Supabase Edge Functions ;
+- valider les modèles correspondants dans WhatsApp Manager ;
+- raccorder chaque événement métier à un workflow serveur authentifié et idempotent ;
+- contrôler le consentement du contact avant chaque envoi, journaliser le résultat et traiter les webhooks de statut ;
+- effectuer un test limité sur un numéro de test approuvé.
+
+Ne jamais appeler l'API Meta directement depuis le navigateur et ne jamais placer de jeton Meta dans le state de l'application.
