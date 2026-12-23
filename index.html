@@ -3190,7 +3190,7 @@ Object.assign(ACT,{
  setsave(){if(!["Administrateur","Super Administrateur"].includes(RO))return;const g=i=>$(i).value.trim(),E=[],s=S.set;
   const n={nom:g("s_nom"),court:g("s_court"),pays:g("s_pays"),ville:g("s_ville"),adr:g("s_adr"),tel:g("s_tel"),mail:g("s_mail"),web:g("s_web"),wa:g("s_wa"),rccm:g("s_rccm"),nif:g("s_nif"),app:g("s_app"),cc:g("s_cc").toUpperCase(),cn:g("s_cn"),sym:g("s_sy"),pre:{DEV:g("s_pd").toUpperCase(),FAC:g("s_pf").toUpperCase(),REC:g("s_pr").toUpperCase()}};n.rh={cgm:g("s_cgm"),sam:$("s_sam").value,cs:g("s_cs"),cp:g("s_cp")};
   const waEvents=["invoice_created","quote_created","payment_received","payment_due","stock_low","hr_alert"],waConfig={events:{},templates:{}};
-  waEvents.forEach(k=>{waConfig.events[k]=$("wa_evt_"+k)?.checked===true;waConfig.templates[k]=g("wa_tpl_"+k);if(waConfig.templates[k]&&!/^[a-z0-9_]{1,128}$/i.test(waConfig.templates[k]))E.push("nom de modèle WhatsApp invalide pour "+k)});
+  waEvents.forEach(k=>{waConfig.events[k]=$("wa_evt_"+k)?.checked===true;const raw=g("wa_tpl_"+k);waConfig.templates[k]=raw.toLowerCase().replace(/[\s-]+/g,"_");if(waConfig.templates[k]&&!/^[a-z0-9_]{1,128}$/.test(waConfig.templates[k]))E.push("Modèle WhatsApp "+k+" : utilisez uniquement des lettres sans accent, chiffres et tirets bas (_), sans espace. Exemple : sib_alerte_rh.")});
   n.whatsappAutomation=waConfig;
 
   if(!n.nom)E.push("le nom de l'entreprise est requis");if(!n.court)E.push("le nom court est requis");else if(n.court.length>12)E.push("le nom court dépasse 12 caractères");if(!n.app)E.push("le nom de l'application est requis");
