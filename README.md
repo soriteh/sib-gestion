@@ -64,3 +64,10 @@ Le module `achats-fournisseurs.js` complète l'ancien écran fournisseurs/achats
 Le module `gestion-contrats.js` permet d'enregistrer et de suivre les contrats clients, fournisseurs, employés, partenaires et prestataires. Il comprend les références automatiques `CTR-AAAA-NNNNN`, les dates de signature et de validité, le montant, les statuts, le préavis, le renouvellement automatique, les modalités de paiement, les clauses et observations, un lien vers le document signé, la recherche, les indicateurs d'échéance et l'impression PDF A4.
 
 Les contrats sont conservés dans la propriété `contracts` de l'état applicatif central `sib_app_state`. Aucune table relationnelle dédiée n'a été créée : le module suit donc le mécanisme de sauvegarde central existant et devra être migré vers un stockage relationnel lors de la consolidation des modules métier. Le parcours doit encore être testé dans un navigateur connecté, avec plusieurs rôles et plusieurs appareils, avant exploitation réelle.
+
+
+## Module Badges professionnels
+
+Le module `badges-professionnels.js` est intégré à la rubrique **Ressources humaines → Badges professionnels**. Il gère les badges du personnel permanent, du personnel temporaire, des visiteurs et des stagiaires, avec référence `SIB-BDG-AAAA-NNNNN`, jeton QR sans données personnelles, validité, renouvellement, désactivation, réactivation et réimpression. Le format physique est une carte PVC 85,60 × 53,98 mm, recto uniquement ; l'option PDF A4 utilise la boîte d'impression du navigateur.
+
+Les enregistrements sont conservés dans `S.badges` au sein de l'état partagé `sib_app_state`, conformément au stockage central actuel de l'application. Ce module ne crée pas de table RH relationnelle dédiée. Les droits d'accès suivent la permission RH `badges`. Les badges de personnel permanent et temporaire doivent être liés à une fiche employé existante ; les visiteurs et stagiaires peuvent être enregistrés manuellement.
