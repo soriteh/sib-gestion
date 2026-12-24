@@ -6,7 +6,7 @@ const types=["Personnel permanent","Personnel temporaire","Visiteur","Stagiaire"
 const S=()=>{if(!window.S)return null;if(!Array.isArray(window.S.badges))window.S.badges=[];return window.S};
 const list=()=>S()?.badges||[], emps=()=>Array.isArray(window.S?.emp)?window.S.emp:[];
 const emp=id=>emps().find(e=>String(e.id)===String(id)), full=e=>[e.pn,e.nm].filter(Boolean).join(" ").trim()||e.nom||e.name||"Employé";
-const can=()=>["Super Administrateur","Administrateur","Direction","RH"].includes(String(window.RO||""))||(typeof window.can==="function"&&window.can("rh"));
+const can=()=>typeof window.SIBCanManageBadges==="function"&&window.SIBCanManageBadges();
 const msg=(m,t)=>typeof window.toast==="function"?window.toast(m,t||"ok"):alert(m);
 const save=async()=>{if(typeof window.save!=="function")throw Error("Sauvegarde SIB indisponible.");const r=await window.save();if(r===false)throw Error("Sauvegarde non confirmée. Vérifiez votre session.")};
 const token=()=>crypto.randomUUID?crypto.randomUUID():"sib-"+Date.now()+"-"+Math.random().toString(36).slice(2);
