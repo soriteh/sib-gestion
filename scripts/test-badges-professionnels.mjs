@@ -5,7 +5,7 @@ const js=readFileSync("badges-professionnels.js","utf8");
 assert.match(html,/<section id="badges" class="hide"><\/section>/);
 assert.match(html,/\["badges","Badges professionnels"\]/);
 assert.match(html,/\["Ressources humaines",\["rh","cg","pr","pa","badges"\]\]/);
-assert.match(html,/SIBCanManageBadges=\\(\\)=>can\\("badges"\\)/);
+assert.match(html,/SIBCanManageBadges=\(\)=>can\("badges"\)/);
 assert.match(html,/badges-professionnels\.js/);
 assert.match(js,/Personnel permanent/);
 assert.match(js,/Personnel temporaire/);
