@@ -26,6 +26,8 @@ jobs:
         run: node scripts/test-supabase-client.mjs
       - name: Test user password reset UI routing
         run: node scripts/test-user-password-reset-ui.mjs
+      - name: Test professional badge management module
+        run: node scripts/test-badges-professionnels.mjs
       - name: Test user membership removal safeguards
         run: node scripts/test-user-membership-removal.mjs
       - name: Test login and refresh performance safeguards
