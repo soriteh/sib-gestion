@@ -8,7 +8,7 @@ const list=()=>S()?.badges||[], emps=()=>Array.isArray(window.S?.emp)?window.S.e
 const emp=id=>emps().find(e=>String(e.id)===String(id)), full=e=>[e.pn,e.nm].filter(Boolean).join(" ").trim()||e.nom||e.name||"Employé";
 const can=()=>typeof window.SIBCanManageBadges==="function"&&window.SIBCanManageBadges();
 const employeePhoto=e=>{if(!e)return"";const direct=[e.photoUrl,e.photo_url,e.avatarUrl,e.avatar_url,e.photo,e.ph,e.avatar,e.avatar_data_url,e.photo_data_url,e.photoDataUrl,e.imageUrl,e.image_url,e.image,e.image_data_url,e.imageDataUrl,e.photoProfil,e.photo_profil,e.picture].find(v=>typeof v==="string"&&v.trim());if(direct)return direct.trim();const profile=window.S?.profile;if(profile){const norm=v=>String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");const employeeName=norm(full(e)),profileName=norm([profile.pn,profile.nm].filter(Boolean).join(" ")||profile.full_name||profile.nom);if(employeeName&&employeeName===profileName&&typeof profile.ph==="string")return profile.ph}return""};
-const badgePhoto=b=>employeePhoto(emp(b.employeeId))||b.photo||"";
+const badgePhoto=b=>{const e=emp(b.employeeId)||emps().find(x=>String(x.mat||"")===String(b.employeeNumber||""))||emps().find(x=>full(x).trim().toLowerCase()===String(b.name||"").trim().toLowerCase());return employeePhoto(e)||b.photo||""};
 const msg=(m,t)=>typeof window.toast==="function"?window.toast(m,t||"ok"):alert(m);
 const save=async()=>{if(typeof window.save!=="function")throw Error("Sauvegarde SIB indisponible.");const r=await window.save();if(r===false)throw Error("Sauvegarde non confirmée. Vérifiez votre session.")};
 const token=()=>crypto.randomUUID?crypto.randomUUID():"sib-"+Date.now()+"-"+Math.random().toString(36).slice(2);
