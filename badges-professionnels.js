@@ -7,8 +7,22 @@ const S=()=>{if(!window.S)return null;if(!Array.isArray(window.S.badges))window.
 const list=()=>S()?.badges||[], emps=()=>Array.isArray(window.S?.emp)?window.S.emp:[];
 const emp=id=>emps().find(e=>String(e.id)===String(id)), full=e=>[e.pn,e.nm].filter(Boolean).join(" ").trim()||e.nom||e.name||"Employé";
 const can=()=>typeof window.SIBCanManageBadges==="function"&&window.SIBCanManageBadges();
-const employeePhoto=e=>e&&[e.photoUrl,e.photo_url,e.avatarUrl,e.photo,e.avatar,e.imageUrl,e.image,e.photoProfil,e.photo_profil,e.picture].find(v=>typeof v==="string"&&v.trim())||"";
-const badgePhoto=b=>b.photo||employeePhoto(emp(b.employeeId));
+const imageValue=o=>o&&[o.ph,o.photo,o.photoUrl,o.photo_url,o.avatar_data_url,o.avatarUrl,o.avatar_url,o.avatar,o.imageUrl,o.image,o.photoProfil,o.photo_profil,o.picture].find(v=>typeof v==="string"&&v.trim())||"";
+const employeePhoto=e=>{
+ if(!e)return "";
+ const direct=imageValue(e);if(direct)return direct;
+ const users=Array.isArray(S.us)?S.us:[];
+ const linked=users.find(u=>[e.user_id,e.auth_id,e.uid,e.userId].some(id=>id!=null&&[u.id,u.auth_id,u.user_id,u.uid].some(uid=>uid!=null&&String(uid)===String(id))))||
+  users.find(u=>{const em=String(e.mail||e.email||"").trim().toLowerCase();return em&&em===String(u.mail||u.email||u.login||"").trim().toLowerCase()});
+ const fromUser=imageValue(linked);if(fromUser)return fromUser;
+ const current=window.CU||CU;
+ const employeeMail=String(e.mail||e.email||"").trim().toLowerCase();
+ const currentMail=String(current?.mail||current?.email||current?.login||"").trim().toLowerCase();
+ const samePerson=(employeeMail&&currentMail&&employeeMail===currentMail)||([e.id,e.user_id,e.auth_id].some(id=>id!=null&&String(id)===String(current?.id)));
+ if(samePerson)return imageValue(current)||imageValue(S.profile);
+ return "";
+};
+const badgePhoto=b=>imageValue(b)||employeePhoto(emp(b.employeeId));
 const msg=(m,t)=>typeof window.toast==="function"?window.toast(m,t||"ok"):alert(m);
 const save=async()=>{if(typeof window.save!=="function")throw Error("Sauvegarde SIB indisponible.");const r=await window.save();if(r===false)throw Error("Sauvegarde non confirmée. Vérifiez votre session.")};
 const token=()=>crypto.randomUUID?crypto.randomUUID():"sib-"+Date.now()+"-"+Math.random().toString(36).slice(2);
