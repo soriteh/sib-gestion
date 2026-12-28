@@ -11,6 +11,7 @@ assert.equal(styleTags.length, 0, "All static CSS blocks must live in styles/app
 assert.ok(html.includes("./styles/app.css?v=20261228-phase2-2"), "Extracted stylesheet must be loaded");
 assert.ok(css.includes(":root") && css.includes("#lgn") && css.includes("@media"), "Core theme, login and responsive rules must remain");
 assert.equal(inlineScripts.length, 0, "All non-empty inline scripts must be externalized");
+assert.ok(scripts.every(match => /\\bdefer\\b/i.test(match[1])), "All external scripts must be deferred while preserving document order");
 
 const legacy = readdirSync("scripts/legacy-inline").filter(name => name.endsWith(".js")).sort();
 assert.equal(legacy.length, 11, "All 11 legacy inline scripts must be present");
