@@ -4,9 +4,9 @@ import { resolve } from "node:path";
 
 const html = readFileSync("index.html", "utf8");
 const css = readFileSync("styles/app.css", "utf8");
-const styleTags = [...html.matchAll(/<style\\b[^>]*>[\\s\\S]*?<\\/style\\s*>/gi)];
-const scripts = [...html.matchAll(/<script\\b([^>]*)>[\\s\\S]*?<\\/script\\s*>/gi)];
-const inlineScripts = scripts.filter(match => !/\\bsrc\\s*=/.test(match[1]) && match[0].replace(/<script\\b[^>]*>|<\\/script\\s*>/gi, "").trim());
+const styleTags = [...html.matchAll(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi)];
+const scripts = [...html.matchAll(/<script\b([^>]*)>[\s\S]*?<\/script\s*>/gi)];
+const inlineScripts = scripts.filter(match => !/\bsrc\s*=/.test(match[1]) && match[0].replace(/<script\b[^>]*>|<\/script\s*>/gi, "").trim());
 assert.equal(styleTags.length, 0, "All static CSS blocks must live in styles/app.css");
 assert.ok(html.includes("./styles/app.css?v=20261228-phase2-1"), "Extracted stylesheet must be loaded");
 assert.ok(css.includes(":root") && css.includes("#lgn") && css.includes("@media"), "Core theme, login and responsive rules must remain");
@@ -26,6 +26,6 @@ const core = [
   "./scripts/legacy-inline/inline-01.js?v=20261228-phase2-1"
 ].map(src => html.indexOf('src="' + src + '"'));
 assert.ok(core.every(x => x >= 0) && core.every((x, i) => i === 0 || core[i - 1] < x), "Supabase core and initial bootstrap order must be preserved");
-assert.match(html, /id="sib-internal-communication" src="\\.\\/scripts\\/legacy-inline\\/inline-07\\.js/);
-assert.match(html, /id="sib-global-search-script" src="\\.\\/scripts\\/legacy-inline\\/inline-11\\.js/);
+assert.match(html, /id="sib-internal-communication" src="\.\/scripts\/legacy-inline\/inline-07\.js/);
+assert.match(html, /id="sib-global-search-script" src="\.\/scripts\/legacy-inline\/inline-11\.js/);
 console.log("SIB Phase 2 HTML/CSS/JavaScript extraction safeguards passed.");
