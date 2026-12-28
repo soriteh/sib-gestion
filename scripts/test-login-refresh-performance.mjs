@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-const html = readFileSync("index.html", "utf8");
+const html =readFileSync("index.html", "utf8") + Array.from({ length: 11 }, (_, i) => readFileSync(`scripts/legacy-inline/inline-${String(i + 1).padStart(2, "0")}.js`, "utf8")).join("\n");
 const client = readFileSync("supabase-client.js", "utf8");
 const signInStart = client.indexOf("async function signIn(");
 const signInEnd = client.indexOf("\n  async function signOut(", signInStart);

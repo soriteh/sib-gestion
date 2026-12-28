@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const client = readFileSync("supabase-client.js", "utf8");
-const app = readFileSync("index.html", "utf8");
+const app = readFileSync("index.html", "utf8") + Array.from({ length: 11 }, (_, i) => readFileSync(`scripts/legacy-inline/inline-${String(i + 1).padStart(2, "0")}.js`, "utf8")).join("\n");
 
 assert.match(client, /if \(isAdminRole\(membership\.role\)\)\s*\{\s*try\s*\{\s*appState = await loadAppState\(\)/,
   "Only administrator roles may load the shared JSON state");

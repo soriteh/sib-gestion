@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-const html=readFileSync("index.html","utf8");
+const html=readFileSync("index.html", "utf8") + Array.from({ length: 11 }, (_, i) => readFileSync(`scripts/legacy-inline/inline-${String(i + 1).padStart(2, "0")}.js`, "utf8")).join("\n");
 assert.match(html,/Automatisations WhatsApp Business/);
 assert.match(html,/events=\[\["invoice_created"/,"Automation event definitions must be present.");
 assert.match(html,/id="wa_evt_\x27\+k\+\x27"/,"Each event must render an activation toggle.");

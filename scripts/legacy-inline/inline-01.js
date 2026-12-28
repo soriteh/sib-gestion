@@ -1,0 +1,1 @@
+window.SIB_AUTH_INVITATION_LINK=/(?:^|[&#])type=invite(?:&|$)/i.test(window.location.hash||"")||/(?:^|[?&])type=invite(?:&|$)/i.test(window.location.search||"");

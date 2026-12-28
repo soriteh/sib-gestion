@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-const html=readFileSync("index.html","utf8");
+const html=readFileSync("index.html", "utf8") + Array.from({ length: 11 }, (_, i) => readFileSync(`scripts/legacy-inline/inline-${String(i + 1).padStart(2, "0")}.js`, "utf8")).join("\n");
 assert.match(html,/localStorage\.removeItem\(K\)/,"Legacy local business cache must be cleared");
 assert.doesNotMatch(html,/localStorage\.getItem\(K\)/,"Business state must never hydrate from localStorage");
 assert.doesNotMatch(html,/localStorage\.setItem\(SIB_PENDING_KEY/,"No pending business snapshot may be written locally");
