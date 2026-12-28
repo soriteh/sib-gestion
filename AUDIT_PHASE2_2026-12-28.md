@@ -89,33 +89,29 @@ Les tests Playwright ont été exécutés avec succès sur un serveur HTTP local
 
 ## 7. Mesures navigateur — exécution locale (code final de la branche)
 
-Mesures Playwright sur le serveur HTTP local de la branche, pas sur le réseau Vercel/Internet. Les profils mobiles ont été testés avec écran tactile, CPU limité à 4×, 150 ms de latence, 1,6 Mbit/s descendant et 384 kbit/s montant.
+Mesures Playwright sur le serveur HTTP local de la branche, avec Chromium desktop, Chromium mobile, Chromium tablette et Firefox desktop. Les profils mobiles ont été testés en mode tactile avec CPU limité à 4×, 150 ms de latence, 1,6 Mbit/s descendant et 384 kbit/s montant.
 
 | Navigateur / profil | TTFB local | FCP | LCP | CLS | Durée max des événements observés | DOMContentLoaded | Load |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Chromium desktop 1365×900 | 4,1 ms | 392 ms | 392 ms | 0,0403 | 576 ms | 313 ms | 329 ms |
-| Chromium mobile 390×844 | 0,8 ms | 2 668 ms | 4 356 ms | 0,0414 | 200 ms | 4 425 ms | 4 462 ms |
-| Chromium mobile 360×844 | 4,8 ms | 2 772 ms | 4 632 ms | 0,0413 | 256 ms | 4 367 ms | 4 465 ms |
-| Chromium tablette 768×1024 | 1,6 ms | 316 ms | 316 ms | 0,0400 | 464 ms | 258 ms | 271 ms |
-| Firefox desktop 1365×900 | 1,0 ms | 335 ms | 533 ms | 0,0000 | 104 ms | 381 ms | 449 ms |
+| Chromium desktop 1365×900 | 5,1 ms | 488 ms | 488 ms | 0,0403 | 952 ms | 392 ms | 416 ms |
+| Chromium mobile 390×844 | 4,0 ms | 2 836 ms | 4 844 ms | 0,0414 | 344 ms | 4 492 ms | 4 530 ms |
+| Chromium mobile 360×844 | 5,1 ms | 2 660 ms | 4 604 ms | 0,0413 | 224 ms | 4 310 ms | 4 359 ms |
+| Chromium tablette 768×1024 | 0,9 ms | 428 ms | 428 ms | 0,0400 | 512 ms | 361 ms | 380 ms |
+| Firefox desktop 1365×900 | 2,0 ms | 461 ms | 725 ms | 0,0000 | 224 ms | 517 ms | 607 ms |
 
-Chaque profil a chargé 21 ressources first-party attendues (25 à 31 ressources totales selon le navigateur). Aucun statut HTTP en erreur pour les ressources first-party, aucune exception JavaScript non interceptée et aucune erreur console dans les tests.
+Les cinq profils ont chargé toutes les ressources first-party attendues (21 ressources). Aucun statut HTTP en erreur pour ces ressources, aucune exception JavaScript non interceptée, aucune erreur console et aucun débordement horizontal sur les deux tailles mobiles.
 
-La durée maximale des événements est une mesure de durée d'événements d'interaction observés dans ce smoke test, pas une valeur INP officielle. Les TTFB sont ceux du serveur local ; ils ne représentent pas la latence de production. Les résultats ne constituent pas un audit Lighthouse complet ni un test sur appareil mobile physique.
-
-### Décision mesurée sur le chargement différé
-
-Une expérimentation a ajouté \`defer\` aux 21 scripts, y compris le bootstrap Supabase et les scripts applicatifs centraux. Elle a abaissé le FCP desktop Chromium à 152 ms, mais a dégradé le FCP mobile simulé à environ 3 584 ms, contre environ 2 668 ms avec le bootstrap synchrone. Cette variante a donc été annulée. L'état final conserve les 15 scripts du bootstrap/Supabase synchrones dans leur ordre d'origine et ne diffère que les six modules fonctionnels non essentiels (assistant IA, documents, bons, achats, contrats, badges).
+La durée maximale des événements est une mesure de durée d'événements d'interaction observés dans ce smoke test, pas une valeur INP officielle. Les TTFB sont ceux du serveur local et ne représentent pas la latence de production. Les résultats ne constituent pas un audit Lighthouse complet ni un test sur appareil mobile physique. Le test remplit les champs de connexion avec des données fictives et ne soumet pas le formulaire : il ne valide donc pas l'authentification réelle, les permissions en session ni les écritures métier.
 
 ## 8. Déploiement et limites
 
 - La production n'a pas été modifiée par cette PR.
 - Une prévisualisation Vercel `READY` existe pour le commit `57624b0a26d4dd79b7610b39db360f462f2b0ae0`, qui contient les mêmes fichiers applicatifs que la tête actuelle ; les commits suivants ont porté sur les tests et le workflow.
 - Le quota de déploiements API Vercel gratuit (plus de 100 déploiements/jour) a empêché la création manuelle d'une prévisualisation sur le SHA de tête le plus récent.
-- Le navigateur local fourni dans l'environnement d'audit ne peut pas accéder aux URL externes (`ERR_BLOCKED_BY_ADMINISTRATOR`). Les tests navigateur sont donc déportés vers GitHub Actions.
+- Le navigateur local fourni dans l'environnement d'audit ne peut pas accéder aux URL externes (`ERR_BLOCKED_BY_ADMINISTRATOR`). Les tests Playwright locaux sont donc exécutés dans GitHub Actions. Un essai distinct sur l'URL de prévisualisation Vercel a été redirigé vers `Login – Vercel` / SSO ; sans session Vercel ou mécanisme de bypass fourni, le navigateur ne peut pas atteindre l'application de préproduction. Aucune protection de déploiement n'a été désactivée.
 - Aucun score Lighthouse, LCP, INP, CLS, FCP ou TTFB utilisateur ne doit être annoncé avant la collecte du workflow navigateur.
 - Les tests ne couvrent pas encore la connexion authentifiée, les rôles réels, les écritures métier, l'impression ni les parcours de tous les modules.
 
 ## 9. Décision de mise en production
 
-Ne pas fusionner ni déployer cette phase en production tant que le workflow navigateur dédié n'a pas terminé avec succès et que la prévisualisation correspondante n'a pas été vérifiée. La branche stable `main` reste intacte et constitue le retour arrière.
+Les validations automatiques et les tests navigateurs locaux sont réussis, et le déploiement de prévisualisation est `READY`. Toutefois, le test navigateur direct de cette prévisualisation reste bloqué par la protection SSO Vercel. Ne pas fusionner ni déployer cette phase en production avant qu'un accès de test autorisé à la prévisualisation permette de valider son rendu réel. La branche stable `main` reste intacte et constitue le retour arrière.
