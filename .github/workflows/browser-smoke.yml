@@ -22,4 +22,5 @@ jobs:
         env:
           HOME: /root
           PLAYWRIGHT_MODULE_PATH: /tmp/sib-browser/node_modules/playwright
+          SIB_TEST_URL: https://sib-gestion-h1qq45bi0-soritech.vercel.app
         run: node scripts/browser-smoke.mjs
