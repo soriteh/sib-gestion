@@ -1,0 +1,106 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const { chromium, firefox } = require(process.env.PLAYWRIGHT_MODULE_PATH || "playwright");
+const baseUrl = process.env.SIB_PREVIEW_URL || "https://sib-gestion-h1qq45bi0-soritech.vercel.app";
+
+async function runBrowser(browserType, name, mobile = false) {
+  const browser = await browserType.launch({ headless: true });
+  const context = await browser.newContext({
+    viewport: mobile ? { width: 390, height: 844 } : { width: 1365, height: 900 },
+    deviceScaleFactor: mobile ? 2 : 1, isMobile: mobile, hasTouch: mobile
+  });
+  const page = await context.newPage();
+  const pageErrors = [], consoleErrors = [], failedAssets = [];
+  await page.addInitScript(() => {
+    window.__sibVitals = { lcp: null, cls: 0, inp: 0 };
+    try {
+      new PerformanceObserver(list => {
+        const entries = list.getEntries();
+        if (entries.length) window.__sibVitals.lcp = entries[entries.length - 1].startTime;
+      }).observe({ type: "largest-contentful-paint", buffered: true });
+      new PerformanceObserver(list => {
+        for (const entry of list.getEntries()) if (!entry.hadRecentInput) window.__sibVitals.cls += entry.value;
+      }).observe({ type: "layout-shift", buffered: true });
+      new PerformanceObserver(list => {
+        for (const entry of list.getEntries()) window.__sibVitals.inp = Math.max(window.__sibVitals.inp, entry.duration || 0);
+      }).observe({ type: "event", buffered: true, durationThreshold: 16 });
+    } catch (_) {}
+  });
+  page.on("pageerror", error => pageErrors.push(String(error)));
+  page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
+  page.on("response", response => {
+    if (response.url().startsWith(new URL(baseUrl).origin) && response.status() >= 400) {
+      failedAssets.push({ url: response.url(), status: response.status() });
+    }
+  });
+
+  let response;
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    try {
+      response = await page.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: 60000 });
+      if (response && response.ok()) break;
+    } catch (error) {
+      if (attempt === 4) throw error;
+      await page.waitForTimeout(3000 * attempt);
+    }
+  }
+  assert.ok(response && response.ok(), name + ": preview must return HTTP 2xx");
+  await page.waitForSelector("#lbt", { state: "visible", timeout: 60000 });
+  await page.waitForFunction(() => document.querySelector("#lgn") && getComputedStyle(document.querySelector("#lgn")).display !== "none", { timeout: 20000 });
+  assert.equal(await page.title(), "SIB Gestion", name + ": document title");
+  assert.ok(await page.locator("#llg").isVisible(), name + ": login identifier visible");
+  assert.ok(await page.locator("#lpw").isVisible(), name + ": password field visible");
+  assert.ok(await page.locator("#lbt").isVisible(), name + ": login action visible");
+  assert.equal(await page.locator('link[href*="styles/app.css"]').count(), 1, name + ": extracted CSS linked");
+  assert.equal(await page.locator('script[src*="legacy-inline/inline-06.js"]').count(), 1, name + ": core app script linked");
+
+  const assets = await page.evaluate(() => {
+    const urls = [
+      ...Array.from(document.querySelectorAll('link[rel="stylesheet"][href]'), x => x.href),
+      ...Array.from(document.querySelectorAll('script[src]'), x => x.src)
+    ].filter(url => url.startsWith(location.origin));
+    const entries = performance.getEntriesByType("resource");
+    return urls.map(url => ({ url, loaded: entries.some(item => item.name === url) }));
+  });
+  assert.ok(assets.every(item => item.loaded), name + ": all first-party CSS/JS resources loaded");
+  assert.equal(failedAssets.length, 0, name + ": first-party resources must not return HTTP errors");
+
+  await page.locator("#llg").click();
+  await page.locator("#llg").fill("smoke@example.invalid");
+  await page.locator("#lpw").click();
+  await page.locator("#lpw").fill("not-a-real-password");
+  await page.waitForTimeout(300);
+  const metrics = await page.evaluate(() => {
+    const nav = performance.getEntriesByType("navigation")[0];
+    const fcp = performance.getEntriesByName("first-contentful-paint")[0];
+    return {
+      ttfb: nav ? nav.responseStart - nav.requestStart : null,
+      fcp: fcp ? fcp.startTime : null,
+      lcp: window.__sibVitals ? window.__sibVitals.lcp : null,
+      cls: window.__sibVitals ? window.__sibVitals.cls : null,
+      inp: window.__sibVitals ? window.__sibVitals.inp : null,
+      domContentLoaded: nav ? nav.domContentLoadedEventEnd : null,
+      load: nav ? nav.loadEventEnd : null,
+      resources: performance.getEntriesByType("resource").length
+    };
+  });
+  assert.equal(pageErrors.length, 0, name + ": uncaught JavaScript exceptions: " + pageErrors.join(" | "));
+  assert.equal(consoleErrors.length, 0, name + ": console errors: " + consoleErrors.join(" | "));
+  if (mobile) {
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert.ok(overflow <= 1, name + ": no horizontal overflow, got " + overflow + "px");
+  }
+  console.log(JSON.stringify({ browser: name, viewport: mobile ? "390x844 touch" : "1365x900 desktop", metrics, assets: assets.length }));
+  await context.close();
+  await browser.close();
+}
+
+try {
+  await runBrowser(chromium, "Chromium desktop");
+  await runBrowser(chromium, "Chromium mobile", true);
+  await runBrowser(firefox, "Firefox desktop");
+} catch (error) {
+  console.error(error);
+  process.exitCode = 1;
+}
