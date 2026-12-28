@@ -18,8 +18,7 @@ jobs:
         uses: actions/checkout@v4
       - name: Install Playwright package
         run: npm install --prefix /tmp/sib-browser playwright@1.57.0
-      - name: Test preview in real browsers
+      - name: Test branch build in real browsers
         env:
           PLAYWRIGHT_MODULE_PATH: /tmp/sib-browser/node_modules/playwright
-          SIB_PREVIEW_URL: https://sib-gestion-h1qq45bi0-soritech.vercel.app
         run: node scripts/browser-smoke.mjs
