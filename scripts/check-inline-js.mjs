@@ -1,4 +1,4 @@
-import { readFileSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { readFileSync, readdirSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -32,6 +32,7 @@ function checkHtmlScripts(relativePath) {
   const scriptTag = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
   let match;
   let inlineCount = 0;
+  let scriptCount = 0;
   while ((match = scriptTag.exec(html)) !== null) {
     const attrs = match[1] || "";
     if (/\bsrc\s*=/i.test(attrs)) continue;
@@ -43,8 +44,8 @@ function checkHtmlScripts(relativePath) {
     inlineCount += 1;
     check(source, `${relativePath} inline script #${inlineCount}`);
   }
-  if (inlineCount === 0) {
-    console.error(`[HTML ERROR] No inline JavaScript blocks found in ${relativePath}; refusing to pass silently.`);
+  if (scriptCount === 0) {
+    console.error(`[HTML ERROR] No JavaScript script tags found in ${relativePath}; refusing to pass silently.`);
     failed = true;
   }
 }
@@ -57,6 +58,9 @@ try {
 
   for (const file of ["supabase-config.js", "supabase-client.js", "offline-register.js", "service-worker.js", "achats-fournisseurs.js", "ai-agent.js", "documents-administratifs.js", "gestion-contrats.js", "bons-commande-livraison.js", "badges-professionnels.js"]) {
     check(readFileSync(resolve(root, file), "utf8"), file);
+  }
+  for (const file of readdirSync(resolve(root, "scripts/legacy-inline")).filter(name => name.endsWith(".js")).sort()) {
+    check(readFileSync(resolve(root, "scripts/legacy-inline", file), "utf8"), `scripts/legacy-inline/${file}`);
   }
 
   // Guard against accidentally publishing placeholders or a privileged Supabase key.
