@@ -245,13 +245,19 @@
       }
       if (event === "SIGNED_OUT") {
         verifiedMfaAccessToken = "";
+        lastSyncedCollectionsFingerprint = null;
+        lastSavedProfileFingerprint = null;
         clearSessionPolicy();
         return;
       }
       // signInWithPassword emits SIGNED_IN before its promise resolves.
       // signIn() creates the fresh policy immediately after that resolution.
       // Do not validate (or sign out) that new session in this callback.
-      if (event === "SIGNED_IN") return;
+      if (event === "SIGNED_IN") {
+        lastSyncedCollectionsFingerprint = null;
+        lastSavedProfileFingerprint = null;
+        return;
+      }
       // Restored sessions and token refreshes must retain an existing policy.
       if (session && !initializeSessionPolicy(session, false)) {
         window.setTimeout(() => {
@@ -652,6 +658,8 @@
 
 
   let relationalSyncError = "";
+  let lastSyncedCollectionsFingerprint = null;
+  let lastSavedProfileFingerprint = null;
   async function syncCoreCollections(state) {
     await requireSession();
     if (!state || typeof state !== "object") return { clients: 0, services: 0 };
@@ -764,8 +772,11 @@
     if (!state || typeof state !== "object" || Array.isArray(state)) {
       throw new Error("État applicatif invalide.");
     }
-    if (state.profile && typeof state.profile === "object") {
+    const profileFingerprint = state.profile && typeof state.profile === "object"
+      ? JSON.stringify(state.profile) : null;
+    if (profileFingerprint !== null && profileFingerprint !== lastSavedProfileFingerprint) {
       await saveUserProfile(state.profile);
+      lastSavedProfileFingerprint = profileFingerprint;
     }
     const { data, error } = await client.rpc("sib_save_app_state", {
       p_organization_id: config.organizationId,
@@ -774,12 +785,21 @@
     });
     if (error) throw error;
     appStateVersion = Number(data);
-    // Best-effort relational mirror for Clients and Services; the canonical state
-    // save remains successful if the relational API is temporarily unavailable.
-    try { await syncCoreCollections(state); }
-    catch (syncError) {
-      relationalSyncError = String(syncError?.message || syncError);
-      console.error("SIB relational sync (clients/services) failed:", syncError);
+    // The canonical JSONB state is saved on every committed change. Relational
+    // mirrors are only synchronized when their source collections actually change.
+    const collectionsFingerprint = JSON.stringify({
+      clients: Array.isArray(state.c) ? state.c : [],
+      services: Array.isArray(state.sv) ? state.sv : []
+    });
+    if (collectionsFingerprint !== lastSyncedCollectionsFingerprint) {
+      try {
+        await syncCoreCollections(state);
+        lastSyncedCollectionsFingerprint = collectionsFingerprint;
+        relationalSyncError = "";
+      } catch (syncError) {
+        relationalSyncError = String(syncError?.message || syncError);
+        console.error("SIB relational sync (clients/services) failed:", syncError);
+      }
     }
     return appStateVersion;
   }
