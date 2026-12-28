@@ -28,6 +28,20 @@ Hébergement : Vercel
 - 33 index sont signalés inutilisés. Ils n'ont pas été supprimés : les modules relationnels correspondants sont peu peuplés ou pas encore en usage, et l'absence d'usage observé ne justifie pas une suppression.
 - Les avertissements de sécurité identifiés concernent une fonction publique `SECURITY DEFINER` de branding, plusieurs fonctions privilégiées, la protection contre les mots de passe compromis désactivée et un nombre insuffisant de méthodes MFA. Aucun privilège, paramètre Auth ou politique RLS n'a été modifié automatiquement ; une revue métier et de sécurité dédiée est requise.
 
+### Statistiques PostgreSQL observées
+
+L'extension `pg_stat_statements` est active. Les compteurs disponibles couvrent la période du 22 octobre 2026 au 28 décembre 2026 (date du dernier reset relevée), et sont cumulatifs sur cette période :
+
+| Requête applicative normalisée | Appels | Moyenne | Maximum |
+|---|---:|---:|---:|
+| RPC `sib_save_app_state` | 461 | 346,78 ms | 7 282,19 ms |
+| Lecture `sib_app_state` | 1 153 | 53,23 ms | 1 277,25 ms |
+| RPC `get_sib_public_branding` (forme la plus fréquente) | 1 387 | 91,18 ms | 2 844,06 ms |
+| RPC `get_sib_public_branding` (autre forme observée) | 197 | 125,99 ms | 2 966,60 ms |
+| Realtime `realtime.list_changes` | 465 537 | 14,41 ms | 11 123,32 ms |
+
+Ces moyennes sont des mesures serveur cumulées, pas des mesures de latence ressentie par un utilisateur. Les maxima peuvent correspondre à des pointes isolées. Le RPC de sauvegarde et la lecture de l'état central méritent une campagne ciblée de profiling avant toute refonte du stockage. La file de sauvegarde actuelle coalesce déjà les snapshots successifs ; elle n'a pas été modifiée afin de ne pas fragiliser les écritures financières.
+
 ## 3. Modifications sûres appliquées dans cette branche
 
 - Ajout d'un `preconnect` et d'un `dns-prefetch` vers l'hôte Supabase réellement configuré pour réduire le coût de résolution DNS et d'établissement TLS.
