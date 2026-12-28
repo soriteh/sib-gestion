@@ -95,7 +95,7 @@ assert.match(indexSql, /i\.indisvalid[\s\S]*?i\.indkey\[0\] = c\.conkey\[1\]/i);
 
 
 const appPath = new URL("../index.html", import.meta.url);
-const appHtml = readFileSync(appPath, "utf8");
+const appHtml =readFileSync(appPath, "utf8") + Array.from({ length: 11 }, (_, i) => readFileSync(new URL(`../scripts/legacy-inline/inline-${String(i + 1).padStart(2, "0")}.js`, import.meta.url), "utf8")).join("\n");
 assert.ok(
   appHtml.includes("emailField.validity.valid") && appHtml.includes("normalize(\"NFKC\")"),
   "User invitation form must normalize email input and use native email validity."
