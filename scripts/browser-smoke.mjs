@@ -63,7 +63,18 @@ async function runBrowser(browserType, name, mobile = false, width = 390) {
     }
   }
   assert.ok(response && response.ok(), name + ": preview must return HTTP 2xx");
-  await page.waitForSelector("#lbt", { state: "visible", timeout: 30000 });
+  try {
+    await page.waitForSelector("#lbt", { state: "visible", timeout: 15000 });
+  } catch (error) {
+    const diagnostic = await page.evaluate(() => ({
+      title: document.title,
+      url: location.href,
+      bodyText: (document.body && document.body.innerText || "").slice(0, 1600),
+      bodyHtml: (document.body && document.body.innerHTML || "").slice(0, 1800)
+    }));
+    console.error("SIB_BROWSER_DIAGNOSTIC", JSON.stringify({ name, diagnostic, pageErrors, consoleErrors, failedAssets }));
+    throw error;
+  }
   await page.waitForFunction(() => document.querySelector("#lgn") && getComputedStyle(document.querySelector("#lgn")).display !== "none", { timeout: 10000 });
   assert.equal(await page.title(), "SIB Gestion", name + ": document title");
   assert.ok(await page.locator("#llg").isVisible(), name + ": login identifier visible");
