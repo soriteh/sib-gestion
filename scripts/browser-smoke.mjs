@@ -10,6 +10,7 @@ async function runBrowser(browserType, name, mobile = false, width = 390) {
     viewport: mobile ? { width, height: 844 } : { width: width === 768 ? 768 : 1365, height: width === 768 ? 1024 : 900 },
     deviceScaleFactor: mobile ? 2 : 1, isMobile: mobile, hasTouch: mobile
   });
+  try {
   const page = await context.newPage();
   const pageErrors = [], consoleErrors = [], failedAssets = [];
   await page.addInitScript(() => {
@@ -100,8 +101,10 @@ async function runBrowser(browserType, name, mobile = false, width = 390) {
     assert.ok(overflow <= 1, name + ": no horizontal overflow, got " + overflow + "px");
   }
   console.log(JSON.stringify({ browser: name, viewport: mobile ? String(width) + "x844 touch" : (width === 768 ? "768x1024 tablet" : "1365x900 desktop"), metrics, assets: assets.length }));
-  await context.close();
-  await browser.close();
+  } finally {
+    await context.close().catch(() => {});
+    await browser.close().catch(() => {});
+  }
 }
 
 try {
