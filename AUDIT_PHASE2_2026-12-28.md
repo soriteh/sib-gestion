@@ -16,9 +16,9 @@ Le fichier `index.html` contenait 521 255 caractères au relevé initial, dont 3
 - `styles/app.css` : 34 blocs CSS extraits dans leur ordre d'origine, environ 167 686 caractères.
 - `scripts/legacy-inline/inline-01.js` à `inline-11.js` : 11 scripts classiques extraits, environ 338 629 caractères cumulés.
 - `supabase-client.js) reste le client partagé, l'authentification et les services de données.
-- Les modules fonctionnels déjà séparés restent à leur emplacement.
+- Les modules fonctionnels déjà séparés restent à leur emplacement. Le script principal `scripts/legacy-inline/inline-06.js` reste toutefois un bloc d'environ 293 107 caractères contenant plus d'une centaine de fonctions et des dépendances globales croisées. Cette phase allège le point d'entrée et externalise les blocs, mais ne prétend pas avoir achevé l'extraction de chaque domaine métier en modules indépendants. Une séparation dashboard/clients/finance/RH nécessite une analyse AST des dépendances et des tests fonctionnels supplémentaires avant déplacement.
 
-Les scripts ont été convertis en ressources externes classiques à leur position d'origine, sans `defer` ajouté aux scripts legacy. Les identifiants `id` de balises script ont été conservés. Les dépendances Supabase et le bootstrap d'invitation conservent leur ordre. Les 34 blocs CSS sont concaténés dans le même ordre pour préserver la cascade.
+Les scripts ont été convertis en ressources externes classiques à leur position d'origine, sans `defer` ajouté aux scripts legacy. Les identifiants `id` de balises script ont été conservés. Les dépendances Supabase et le bootstrap d'invitation conservent leur ordre. Les 34 blocs CSS sont concaténés dans le même ordre pour préserver la cascade. Le service worker et les six modules fonctionnels optionnels restent différés ; les 14 scripts du bootstrap et du code legacy restent synchrones.
 
 ### Taille source
 
@@ -80,7 +80,7 @@ Une requête de lecture ciblée sur `sib_app_state` a été mesurée avec `EXPLA
 
 ## 6. Tests automatisés
 
-Sur le commit `9696ec9b54beb4d816f1304ac7f7810ff4899f55), les workflows GitHub suivants ont terminé avec succès :
+Sur le commit final de la branche `a6a4504fadd9d107b877e99f41f5adfa51536d2c`, les workflows GitHub suivants ont terminé avec succès :
 - Validation JavaScript/HTML et tests applicatifs.
 - Régressions sécurité statiques.
 - Analyse des secrets.
@@ -109,7 +109,7 @@ La durée maximale des événements est une mesure de durée d'événements d'in
 - Une prévisualisation Vercel `READY` existe pour le commit `57624b0a26d4dd79b7610b39db360f462f2b0ae0`, qui contient les mêmes fichiers applicatifs que la tête actuelle ; les commits suivants ont porté sur les tests et le workflow.
 - Le quota de déploiements API Vercel gratuit (plus de 100 déploiements/jour) a empêché la création manuelle d'une prévisualisation sur le SHA de tête le plus récent.
 - Le navigateur local fourni dans l'environnement d'audit ne peut pas accéder aux URL externes (`ERR_BLOCKED_BY_ADMINISTRATOR`). Les tests Playwright locaux sont donc exécutés dans GitHub Actions. Un essai distinct sur l'URL de prévisualisation Vercel a été redirigé vers `Login – Vercel` / SSO ; sans session Vercel ou mécanisme de bypass fourni, le navigateur ne peut pas atteindre l'application de préproduction. Aucune protection de déploiement n'a été désactivée.
-- Aucun score Lighthouse, LCP, INP, CLS, FCP ou TTFB utilisateur ne doit être annoncé avant la collecte du workflow navigateur.
+- Aucun score Lighthouse ni aucune valeur de Core Web Vitals de production n'a été mesuré. Les valeurs locales du tableau précédent ne doivent pas être interprétées comme des métriques utilisateur ou de production.
 - Les tests ne couvrent pas encore la connexion authentifiée, les rôles réels, les écritures métier, l'impression ni les parcours de tous les modules.
 
 ## 9. Décision de mise en production
