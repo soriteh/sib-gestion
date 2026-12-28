@@ -4,7 +4,7 @@
 <!-- SIB Gestion installable (PWA), avec données métier exclusivement en ligne. -->
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/sib-icon.svg">
-<script src="./scripts/legacy-inline/inline-01.js?v=20261228-phase2-1"></script>
+<script src="./scripts/legacy-inline/inline-01.js?v=20261228-phase2-2"></script>
 <meta name="theme-color" content="#0057b9">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -16,85 +16,70 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="./styles/app.css?v=20261228-phase2-1">
+<link rel="stylesheet" href="./styles/app.css?v=20261228-phase2-2">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"></noscript>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-config.js"></script>
 <script src="./supabase-client.js?v=20261217-session-restore-retry-1"></script>
-<script src="./scripts/legacy-inline/inline-02.js?v=20261228-phase2-1"></script>
-<style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---bg:#f2f5fa;--sf:#fff;--tx:#14213a;--mu:#62718a;--ln:#e0e6f0;--ac:#2e6cd6;--ac2:#e8effc;--or:#ed7d31;--nv:#101b2e;--rd:#c4372c;--gr:#17803d;--sh:0 1px 2px rgba(16,27,46,.06),0 8px 24px rgba(16,27,46,.05)}
-:root[data-theme="dark"]{--bg:#0b1220;--sf:#131d30;--tx:#e8eef9;--mu:#94a3bd;--ln:#243249;--ac:#5b93f0;--ac2:#172a4d;--or:#f59350;--rd:#ff8a80;--gr:#6fd68f;--sh:none}
-*,*::before,*::after{box-sizing:border-box}
-html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px)}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--sf);z-index:12}
-.app{min-height:100vh}
-nav{background:var(--nv);color:#cdd7ea;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;padding:18px 12px;overflow:auto;z-index:20}
-.br{display:flex;gap:11px;align-items:center;padding:2px 8px 14px}
-.mk{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,var(--ac),#1b4fa8);background-size:180% 180%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;position:relative;flex:none;isolation:isolate;box-shadow:0 0 0 1px color-mix(in srgb,var(--ac) 45%,transparent);animation:sibLogoGradient 5s ease-in-out infinite,sibLogoFloat 3s ease-in-out infinite;transition:transform .25s ease,box-shadow .25s ease;cursor:default}
-.mk::before{content:"";position:absolute;inset:-5px;border-radius:15px;border:1px solid color-mix(in srgb,var(--or) 75%,transparent);opacity:0;transform:scale(.8);z-index:-1;animation:sibLogoRing 2.8s ease-out infinite}
-.mk::after{content:"";position:absolute;right:-3px;top:-3px;width:11px;height:11px;border-radius:50%;background:var(--or);border:2px solid var(--nv);box-shadow:0 0 0 0 color-mix(in srgb,var(--or) 60%,transparent);animation:sibLogoDot 2s ease-out infinite}
-.br:hover .mk{transform:translateY(-2px) rotate(-4deg) scale(1.06);box-shadow:0 7px 22px color-mix(in srgb,var(--ac) 40%,transparent),0 0 18px color-mix(in srgb,var(--or) 22%,transparent)}
-@keyframes sibCardIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
-@keyframes sibLogoGradient{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
-@keyframes sibLogoFloat{0%,100%{translate:0 0}5olor:rgba(126,158,208,.14);
- box-shadow:10px 0 40px rgba(0,0,0,.22)
-}
-:root[data-theme="dark"] .box,:root[data-theme="dark"] .md>.box,:root[data-theme="dark"] .pp{
- background:linear-gradient(145deg,rgba(18,31,52,.97),rgba(13,24,42,.98))!important;
- border-color:rgba(119,151,201,.2)!important;
- box-shadow:0 12px 34px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.035)
-}
-:root[data-theme="dark"] .k{
- background:linear-gradient(145deg,rgba(22,38,63,.98),rgba(14,27,47,.98))!important;
- border-color:rgba(117,154,214,.22)!important;
- box-shadow:0 8px 24px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.035)
-}
-:root[data-theme="dark"] .k::before{
- background:linear-gradient(115deg,transparent 10%,rgba(93,148,255,.12) 43%,rgba(255,173,112,.09) 55%,transparent 88%)
-}
-:root[data-theme="dark"] .k::after{background:linear-gradient(90deg,#75a7ff,#ffad70);opacity:.7}
-:root[data-theme="dark"] .k:hover{
- transform:translateY(-3px);border-color:rgba(117,167,255,.48)!important;
- box-shadow:0 16px 34px rgba(0,0,0,.25),0 0 24px rgba(73,128,226,.075),inset 0 1px rgba(255,255,255,.055)
-}
-:root[data-theme="dark"] h1,:root[data-theme="dark"] h2,:root[data-theme="dark"] h3,
-:root[data-theme="dark"] h4,:root[data-theme="dark"] h5,:root[data-theme="dark"] h6,
-:root[data-theme="dark"] #pt,:root[data-theme="dark"] label{color:#edf3ff!important}
-:root[data-theme="dark"] p,:root[data-theme="dark"] .k span,:root[data-theme="dark"] small{color:var(--mu)}
-:root[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
-:root[data-theme="dark"] select,:root[data-theme="dark"] textarea{
- background:rgba(8,17,31,.82)!important;color:var(--tx)!important;border-color:#2a3d5b!important
-}
-:root[data-theme="dark"] input:focus,:root[data-theme="dark"] select:focus,:root[data-theme="dark"] textarea:focus{
- border-color:#72a4ff!important;box-shadow:0 0 0 3px rgba(114,164,255,.17)!important
-}
-:root[data-theme="dark"] table thead th{background:#172640;color:#b6c8e4;border-bottom-color:#2a3d5b}
-:root[data-theme="dark"] table tbody td{border-bottom-color:rgba(123,151,190,.13)}
-:root[data-theme="dark"] table tbody tr:hover{background:rgba(70,119,202,.12)}
-:root[data-theme="dark"] button.s,:root[data-theme="dark"] .theme-manual,:root[data-theme="dark"] .ib{
- background:linear-gradient(145deg,#192b47,#122139);color:#d9e7ff;border-color:rgba(121,158,215,.22)
-}
-:root[data-theme="dark"] button.s:hover,:root[data-theme="dark"] .theme-manual:hover,:root[data-theme="dark"] .ib:hover{
- border-color:rgba(114,164,255,.58);box-shadow:0 0 0 3px rgba(114,164,255,.08),0 8px 20px rgba(0,0,0,.2)
-}
-:root[data-theme="dark"] .theme-manual{box-shadow:0 0 0 1px rgba(114,164,255,.06),0 4px 12px rgba(0,0,0,.18)}
-:root[data-theme="dark"] .hero{box-shadow:0 16px 38px rgba(0,0,0,.2);border:1px solid rgba(142,176,239,.16)}
-:root[data-theme="dark"] #nv button.on{background:linear-gradient(100deg,rgba(65,119,218,.32),rgba(65,119,218,.1));bord{ckaLoginFrameDotOrbit{
-  from{offset-distance:0%;filter:br@mesfrow!important;visibility:visible!important;opacity:1!important}
-#fac .box .tw table thead th{display:table-cell!important;visibility:visible!important;opacity:1!important;color:#b8c9df!important;font-size:11px!important;line-height:1.4!important;text-indent:0!important;-webkit-text-fill-color:#b8c9df!important}
-#fac .box .tw table tbody{display:table-row-group!important;visibility:visible!important;opacity:1!important}
-#fac .box .tw table tbody tr{display:table-row!important;visibility:visible!important;opacity:1!important}
-#fac .box .tw table tbody td{display:table-cell!important;visibility:visible!important;opacity:1!important;color:var(--tx)!important;font-size:13px!important;line-height:1.45!important;text-indent:0!important;-webkit-text-fill-color:var(--tx)!important}
-#fac .box .tw table tbody td button{ -webkit-text-fill-color:inherit!important }
-</style>
-<style id="sib-invoice-grid-render-fix">
-#fac .sib-invoice-box{padding:18px 24px!important;overflow:hidden!important}
-#fac .sib-invoice-scroll{width:100%;overflow-x:auto!important;overscroll-behavior-x:contain}
-#fac .sib-invoice-table{min-width:1120px;width:100%;color:var(--tx)!important;font-size:13px!important}
-#fac .:scp-Gadtton></div><div class="tw"><table><thead><tr><th>N°</th><th>Date</th><th>Type</th><th>Détail / Référence</th><th class="r">Montant</th></tr></thead><tbody id="banque-transactions"><tr><td colspan="5">Aucune transaction bancaire.</td></tr></tbody></table></div></div></section>
+<script src="./scripts/legacy-inline/inline-02.js?v=20261228-phase2-2"></script>
+
+<script src="./scripts/legacy-inline/inline-03.js?v=20261228-phase2-2"></script>
+
+
+
+
+
+
+<script src="./offline-register.js" defer></script>
+
+
+
+
+
+
+
+<script src="./scripts/legacy-inline/inline-04.js?v=20261228-phase2-2"></script>
+
+
+
+
+
+
+
+
+
+
+</head><body>
+<div id="sib-startup" role="status" aria-live="polite"><div class="sib-startup-inner"><div class="sib-startup-logo" aria-hidden="true">SIB</div><div class="sib-startup-name">SIB Gestion</div><div class="sib-startup-label">Chargement de votre espace…</div><div class="sib-startup-track" aria-hidden="true"></div></div></div>
+<div class="app">
+<nav aria-label="Menu principal"><div class="br"><div class="mk">SIB</div><div><b id="bnm">SIB Gestion</b><small>Innover • Connecter • Développer</small></div></div><div id="nv"></div><div class="ft"><div class="me" data-go="prof" title="Mon profil"><span class="av2" id="unm0"></span><div><b id="unm"></b><small id="urr"></small></div></div><button class="lob" data-u="out">Se déconnecter</button></div></nav>
+<div class="col"><header class="top"><button id="mb" aria-label="Ouvrir le menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button id="cbt" class="ib" aria-label="Réduire ou agrandir le menu"><svg viewBox="0 0 24 24"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button><h1 id="pt"></h1><span class="sp"></span><div class="sib-global-search" id="sib-global-search-wrap">
+ <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg>
+ <input id="sib-global-search" type="search" placeholder="Rechercher dans SIB Gestion…" autocomplete="off" aria-label="Recherche globale" aria-controls="sib-global-search-results" aria-expanded="false">
+ <kbd>Ctrl K</kbd>
+ <div id="sib-global-search-results" class="sib-global-search-results hide" role="listbox" aria-label="Résultats de recherche"></div>
+</div>
+<span id="dd" aria-live="off"></span><button class="ib" id="rfb" aria-label="Actualiser"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-3-6.7L21 8M21 3v5h-5"/></svg></button><button class="theme-manual" id="themeModeButton" type="button" aria-label="Changer le mode du thème" title="Mode automatique selon l’heure"></button><span class="rel"><button class="ib" id="blb" aria-label="Notifications"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg><i class="bg hide" id="bcn"></i></button><div class="pp hide" id="npp"></div></span><span class="rel"><button class="av" id="avb" aria-label="Profil utilisateur"></button><div class="pp hide" id="amm"></div></span></header><main>
+<section id="dash"></section>
+<section id="relance" class="hide"></section>
+<section id="sale" class="hide">
+<h2>Nouvel encaissement</h2>
+<div class="box"><div class="row"><div><label for="cl">Client</label><input id="cl" list="clSuggestions" placeholder="Commencez à saisir le nom du client" autocomplete="off"><datalist id="clSuggestions"></datalist><input id="clClientId" type="hidden"></div>
+<div><label for="pm">Mode de paiement</label><select id="pm"><option value="Caisse">Espèces (caisse)</option><option value="Mobile Money">Mobile Money</option><option value="Banque">Banque / virement reçu</option></select></div></div></div>
+<div class="box"><div class="row"><div style="flex:2 1 220px"><label for="sv">Service</label><select id="sv"></select><input id="svOther" class="hide" style="margin-top:8px" placeholder="Saisir le nom du service" autocomplete="off"></div>
+<div><label for="qt">Quantité</label><input id="qt" type="number" min="1" value="1"></div>
+<div><label for="pu">Prix unitaire (<span class="cur">GNF</span>)</label><input id="pu" type="number" min="0"></div>
+<div style="flex:0 0 auto;align-self:end"><button class="p" id="add">Ajouter</button></div></div>
+<div class="tw"><table><thead><tr><th>Service</th><th class="r">Qté</th><th class="r">PU</th><th class="r">Total</th><th></th></tr></thead><tbody id="cart"></tbody></table></div>
+<div class="tot" id="tt">0 GNF</div><button class="p" id="ok">Valider et émettre le reçu</button></div>
+<div id="rc"></div><div class="box"><h3>Historique des encaissements</h3><p style="color:var(--mu);margin-top:4px">Retrouvez les paiements enregistrés, leur client, leur détail et leur mode de règlement.</p><div class="tw"><table><thead><tr><th>N°</th><th>Date</th><th>Client</th><th>Détail</th><th class="r">Montant</th><th>Mode de paiement</th></tr></thead><tbody id="encaissements-list"><tr><td colspan="6">Aucun encaissement enregistré.</td></tr></tbody></table></div></div></section>
+<section id="treso" class="hide"><h2>Caisse et banque</h2><div class="row" id="soldes" style="margin-bottom:14px"></div>
+<div class="box"><div class="row"><div><label for="to">Opération</label><select id="to"><option value="Dépôt banque">Dépôt en banque (caisse → banque)</option><option value="Retrait banque">Retrait de banque (banque → caisse)</option><option value="Virement">Virement entre comptes</option></select></div>
+<div id="vf" class="hide"><label for="fr">De</label><select id="fr"></select></div><div id="vt" class="hide"><label for="tt2">Vers</label><select id="tt2"></select></div>
+<div><label for="ta">Montant (<span class="cur">GNF</span>)</label><input id="ta" type="number" min="1"></div><div><label for="tn">Référence</label><input id="tn"></div>
+<div style="flex:0 0 auto;align-self:end"><button class="p" id="tok">Enregistrer</button></div></div></div>
+<p style="color:var(--mu);font-size:13px">Les mouvements sont classés séparément par compte. Un transfert entre vos comptes déplace l’argent sans changer le résultat.</p><div class="box"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h3 style="margin:0">Mouvements de caisse</h3><button class="s noprint" onclick="printFinancialList(\'treso\',\'Mouvements de caisse\')">Imprimer la liste</button></div><div class="tw"><table><thead><tr><th>N°</th><th>Date</th><th>Type</th><th>Détail / Référence</th><th class="r">Montant</th></tr></thead><tbody id="caisse-transactions"><tr><td colspan="5">Aucune transaction de caisse.</td></tr></tbody></table></div></div></section>
+<section id="banque" class="hide"><h2>Banque</h2><p style="color:var(--mu)">Suivez séparément les entrées, sorties et transferts du compte bancaire.</p><div class="row" id="banque-solde" style="margin-bottom:14px"></div><div id="prelevements-bancaires"></div><div class="box"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h3 style="margin:0">Mouvements bancaires</h3><button class="s noprint" onclick="printFinancialList(\'banque\',\'Mouvements bancaires\')">Imprimer la liste</button></div><div class="tw"><table><thead><tr><th>N°</th><th>Date</th><th>Type</th><th>Détail / Référence</th><th class="r">Montant</th></tr></thead><tbody id="banque-transactions"><tr><td colspan="5">Aucune transaction bancaire.</td></tr></tbody></table></div></div></section>
 <section id="dec" class="hide"><h2>Décaissements</h2><p style="color:var(--mu)">Suivi des sorties effectives de fonds depuis la caisse, la banque ou Mobile Money. Un décaissement n’est pas automatiquement une charge comptable.</p><div class="box"><h3>Nouveau décaissement</h3><div class="row"><div><label for="dec_benef">Bénéficiaire</label><input id="dec_benef" placeholder="Nom du bénéficiaire"></div><div><label for="dec_motif">Motif / objet</label><input id="dec_motif" placeholder="Objet du paiement"></div><div><label for="dec_cat">Nature</label><select id="dec_cat"><option>Règlement fournisseur</option><option>Avance</option><option>Remboursement</option><option>Retrait / transfert externe</option><option>Frais de mission</option><option>Autre sortie</option></select></div><div><label for="dec_montant">Montant (<span class="cur">GNF</span>)</label><input id="dec_montant" type="number" min="1" step="1"></div><div><label for="dec_compte">Compte débité</label><select id="dec_compte"><option>Caisse</option><option>Banque</option><option>Mobile Money</option></select></div><div><label for="dec_mode">Mode de paiement</label><select id="dec_mode"><option>Espèces</option><option>Virement bancaire</option><option>Mobile Money</option><option>Chèque</option><option>Autre</option></select></div><div><label for="dec_ref">Référence / justificatif</label><input id="dec_ref" placeholder="N° reçu, facture ou transaction"></div><div><label for="dec_note">Observation</label><input id="dec_note" placeholder="Information complémentaire"></div><div style="flex:0 0 auto;align-self:end"><button class="p" type="button" onclick="saveDecaissement()">Enregistrer le décaissement</button></div></div></div><div class="box"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h3 style="margin:0">Historique des décaissements</h3><button class="s noprint" onclick="printFinancialList(&quot;dec&quot;,&quot;Historique des décaissements&quot;)">Imprimer la liste</button></div><div class="tw"><table><thead><tr><th>N°</th><th>Date</th><th>Bénéficiaire</th><th>Motif</th><th>Compte</th><th>Mode</th><th class="r">Montant</th></tr></thead><tbody id="decaissements-list"><tr><td colspan="7">Aucun décaissement enregistré.</td></tr></tbody></table></div></div></section><section id="dep" class="hide"><h2>Dépenses</h2><div class="box"><div class="row">
 <div><label for="dc">Catégorie</label><select id="dc"><option>Fournitures (papier, encre)</option><option>Loyer</option><option>Électricité / internet</option><option>Salaires</option><option>Transport</option><option>Matériel</option><option>Autre</option></select></div>
 <div><label for="dl">Libellé</label><input id="dl"></div><div><label for="dm">Montant (<span class="cur">GNF</span>)</label><input id="dm" type="number" min="1"></div>
@@ -103,469 +88,57 @@ nav{background:var(--nv);color:#cdd7ea;display:flex;flex-direction:column;positi
 <section id="hist" class="hide"><h2>Historique</h2><div class="box tw"><table><thead><tr><th>N°</th><th>Date</th><th>Type</th><th>Détail</th><th>Compte</th><th class="r">Montant</th><th></th></tr></thead><tbody id="hb"></tbody></table></div>
 <div class="row noprint"><button class="s" id="exp">Exporter CSV</button><button class="s" id="backup">Sauvegarder toutes les données (JSON)</button><button class="s dg" id="rst">Réinitialiser les données</button></div></section>
 <section id="svc" class="hide"></section><section id="cli" class="hide"></section><section id="dev" class="hide"></section><section id="fac" class="hide"></section><section id="formation" class="hide"></section><section id="fo" class="hide"></section><section id="st" class="hide"></section><section id="pj" class="hide"></section><section id="rap" class="hide"></section><section id="jr" class="hide"></section><section id="usr" class="hide"></section><section id="set" class="hide"></section><section id="prof" class="hide"></section><section id="rh" class="hide"></section><section id="badges" class="hide"></section><section id="cg" class="hide"></section><section id="pr" class="hide"></section><section id="pa" class="hide"></section><section id="docs" class="hide"></section></main></div></div><div id="bk"></div><div id="lgn"><div class="lgl"><div class="blob b1"></div><div class="blob b2"></div><div class="lgb"><div class="mk">SIB</div><svg class="sib-guinee-draw" viewBox="0 0 520 112" role="img" aria-label="Guinée" xmlns="http://www.w3.org/2000/svg"><text class="sib-guinee-draw-text" x="260" y="83" text-anchor="middle">Guinée</text></svg><h2 id="lgh">Soritech Innov Business</h2><p>INNOVER • DÉVELOPPER • CONNECTER</p><ul><li>Encaissements, caisse et banque</li><li>Devis, factures et clients</li><li>Stock, formations et projets</li></ul></div></div><div class="lgr"><div class="lgcard" id="lgc"></div><small class="cp">© Soritech Innov Business · Conakry, Guinée</small></div></div><div id="mdl" class="md hide"><div class="box"><div id="mdc"></div><button class="p" id="mx">Fermer</button></div></div><div id="tst" aria-live="polite"></div>
-<script src="./scripts/legacy-inline/inline-05.js?v=20261228-phase2-1"></script>
-<script src="./scripts/legacy-inline/inline-06.js?v=20261228-phase2-1"></script><script id="sib-internal-communication" src="./scripts/legacy-inline/inline-07.js?v=20261228-phase2-1"></script>
+<script src="./scripts/legacy-inline/inline-05.js?v=20261228-phase2-2"></script>
+<script src="./scripts/legacy-inline/inline-06.js?v=20261228-phase2-2"></script><script id="sib-internal-communication" src="./scripts/legacy-inline/inline-07.js?v=20261228-phase2-2"></script>
 <script src="./ai-agent.js?v=20261029-maya-firefox-audio-1" defer></script>
-<script src="./scripts/legacy-inline/inline-08.js?v=20261228-phase2-1"></script>
+<script src="./scripts/legacy-inline/inline-08.js?v=20261228-phase2-2"></script>
 
-<script src="./scripts/legacy-inline/inline-09.js?v=20261228-phase2-1"></script>
-
-<style>
-/* SIB — halo de curseur discret, désactivé sur tactile et si mouvement réduit */
-@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
-  .sib-cursor-halo{position:fixed;left:0;top:0;width:14px;height:14px;border-radius:50%;pointer-events:none;z-index:9990;opacity:0;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(0,87,185,.82) 0%,rgba(0,87,185,.48) 48%,rgba(255,120,0,.22) 75%,transparent 100%);mix-blend-mode:multiply;transition:opacity .16s ease,width .12s ease,height .12s ease;will-change:left,top}
-  :root[data-theme="dark"] .sib-cursor-halo{mix-blend-mode:screen;background:radial-gradient(circle,rgba(46,108,214,.95) 0%,rgba(46,108,214,.58) 48%,rgba(255,120,0,.35) 75%,transparent 100%)}
-  .sib-cursor-halo.is-visible{opacity:1}
-}
-@media (prefers-reduced-motion:reduce){.sib-cursor-halo{display:none!important}}
-</style>
-
-<style id="sib-login-wordmark-and-refresh-logo">
-#lgn .lgb .mk{width:clamp(82px,10vw,112px)!important;height:clamp(82px,10vw,112px)!important;font-size:29px!important;margin:0 auto 18px!important;border-radius:22px!important}
-#lgn .lgb .mk img{padding:6px}
-#lgn .sib-login-wordmark{display:block;width:min(340px,82%);height:auto;max-height:150px;object-fit:contain;margin:0 auto 22px;filter:drop-shadow(0 5px 12px rgba(0,0,0,.14));clip-path:inset(0 100% 0 0);animation:sibWriteGuinee 2.4s steps(6,end) .35s forwards}
-@keyframes sibWriteGuinee{to{clip-path:inset(0 0 0 0)}}
-.sib-refresh-logo-only{min-width:0!important;padding:20px!important;border:0!important;background:transparent!important;box-shadow:none!important}
-.sib-refresh-logo{width:88px;height:88px;display:grid;place-items:center;border-radius:23px;background:#fff;color:#0057B9;font-size:29px;font-weight:900;letter-spacing:-1.5px;box-shadow:0 12px 36px rgba(0,87,185,.25),0 0 0 1px rgba(255,255,255,.5);animation:sibRefreshLogoPulse 1.25s ease-in-out infinite}
-@keyframes sibRefreshLogoPulse{0%,100%{transform:scale(.96);box-shadow:0 10px 28px rgba(0,87,185,.2)}50%{transform:scale(1.04);box-shadow:0 16px 42px rgba(0,87,185,.34)}}
-@media(max-width:720px){#lgn .lgb .mk{width:76px!important;height:76px!important;margin-bottom:12px!important}#lgn .sib-login-wordmark{width:min(270px,78%);max-height:112px;margin-bottom:14px}#lgn .lgb h2{font-size:clamp(20px,5.4vw,26px)}#lgn .lgb ul{display:none}#lgn .lgr{padding:22px 18px}}
-@media(prefers-reduced-motion:reduce){#lgn .sib-login-wordmark{animation:none!important;clip-path:none!important}.sib-refresh-logo{animation:none!important}}
-</style>
-
-<style id="sib-login-compact-branding">
-/* Branding de connexion compact : libère l’espace pour le formulaire et les fonctionnalités */
-#lgn .lgl{padding:24px 22px!important;box-sizing:border-box}
-#lgn .lgb{width:min(470px,100%)!important;max-width:470px!important;margin:0 auto!important}
-#lgn .lgb .mk{width:68px!important;height:68px!important;min-width:68px!important;min-height:68px!important;font-size:21px!important;margin:0 auto 9px!important;border-radius:16px!important}
-#lgn .lgb .mk img{padding:4px!important}
-#lgn .sib-login-wordmark{width:min(220px,68%)!important;max-height:78px!important;margin:0 auto 9px!important}
-#lgn .lgb h2{font-size:clamp(17px,1.7vw,22px)!important;line-height:1.2!important;margin:5px 0 5px!important}
-#lgn .lgb>p{font-size:11px!important;line-height:1.35!important;letter-spacing:.045em!important;margin:0 auto 10px!important}
-#lgn .lgb ul{margin:8px auto 0!important;padding-left:18px!important;max-width:330px!important}
-#lgn .lgb li{font-size:12px!important;line-height:1.45!important;margin:3px 0!important}
-#lgn .lgb::before{inset:-12px -18px!important}
-#lgn .lgb::after{width:110px!important;height:110px!important;right:-42px!important;top:0!important}
-@media(max-width:900px){
- #lgn .lgl{padding:18px 16px!important}
- #lgn .lgb .mk{width:60px!important;height:60px!important;min-width:60px!important;min-height:60px!important;margin-bottom:7px!important}
- #lgn .sib-login-wordmark{width:min(185px,64%)!important;max-height:64px!important;margin-bottom:7px!important}
- #lgn .lgb h2{font-size:18px!important}
- #lgn .lgb ul{display:block!important}
- #lgn .lgb li{font-size:11px!important}
-}
-@media(max-height:700px) and (min-width:721px){
- #lgn .lgl{padding-top:12px!important;padding-bottom:12px!important}
- #lgn .lgb .mk{width:52px!important;height:52px!important;min-width:52px!important;min-height:52px!important;margin-bottom:5px!important}
- #lgn .sib-login-wordmark{width:min(165px,58%)!important;max-height:52px!important;margin-bottom:5px!important}
- #lgn .lgb h2{font-size:17px!important;margin:3px 0!important}
- #lgn .lgb>p{font-size:10px!important;margin-bottom:5px!important}
- #lgn .lgb ul{margin-top:4px!important}
- #lgn .lgb li{font-size:10px!important;margin:1px 0!important}
-}
-@media(prefers-reduced-motion:reduce){#lgn .sib-login-wordmark{animation:none!important;clip-path:none!important}}
-</style>
-
-<style id="sib-login-main-logo-smaller">
-/* Réduction supplémentaire du logo principal SIB */
-#lgn .lgl .lgb .mk,
-#lgn .lgb .mk{
- width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;
- font-size:16px!important;margin:0 auto 6px!important;border-radius:12px!important;
-}
-#lgn .lgb .mk img{padding:3px!important}
-#lgn .lgb .mk::before{inset:-4px!important;border-radius:15px!important}
-#lgn .lgb .mk::after{width:8px!important;height:8px!important;right:-2px!important;top:-2px!important}
-@media(max-width:900px){
- #lgn .lgl .lgb .mk,#lgn .lgb .mk{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;font-size:14px!important;margin-bottom:5px!important}
-}
-</style>
-
-<style id="sib-guinee-logo-loop">
-/* Le logo Guinée se dessine, reste visible, puis recommence en boucle */
-#lgn .sib-login-wordmark{
- animation:sibGuineeWriteLoop 5.8s ease-in-out .25s infinite!important;
-}
-@keyframes sibGuineeWriteLoop{
- 0%{clip-path:inset(0 100% 0 0);opacity:.88}
- 34%{clip-path:inset(0 0 0 0);opacity:1}
- 76%{clip-path:inset(0 0 0 0);opacity:1}
- 100%{clip-path:inset(0 100% 0 0);opacity:.88}
-}
-@media(prefers-reduced-motion:reduce){
- #lgn .sib-login-wordmark{animation:none!important;clip-path:none!important;opacity:1!important}
-}
-</style>
-
-<style id="sib-guinee-svg-stroke-animation">
-/* L’animation de tracé est désormais portée par le SVG lui-même */
-#lgn .sib-login-wordmark{clip-path:none!important;animation:none!important;opacity:1!important}
-</style>
-
-<style id="sib-login-page-layout-fit">
-/* Mise en page harmonisée : branding et formulaire restent visibles sans se chevaucher */
-#lgn{grid-template-columns:minmax(0,1fr) minmax(360px,.88fr)!important;align-items:stretch}
-#lgn .lgl{min-width:0;min-height:100vh;padding:clamp(18px,3vh,34px) clamp(18px,3vw,44px)!important}
-#lgn .lgb{width:min(430px,100%)!important;max-width:430px!important;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
-#lgn .lgb .mk{flex:0 0 auto}
-#lgn .sib-login-wordmark{display:block;flex:0 0 auto;width:min(205px,62%)!important;max-height:72px!important;object-fit:contain;margin:0 auto 8px!important}
-#lgn .lgb h2{max-width:100%;margin:4px 0 5px!important;line-height:1.2!important;overflow-wrap:anywhere}
-#lgn .lgb>p{max-width:100%;margin:0 auto 10px!important;line-height:1.4!important}
-#lgn .lgb ul{width:min(310px,100%);margin:6px auto 0!important;padding-left:20px!important;text-align:left}
-#lgn .lgb li{line-height:1.45!important;margin:3px 0!important}
-#lgn .lgr{min-width:0;min-height:100vh;padding:clamp(18px,3vh,34px) clamp(16px,3vw,42px)!important;display:flex;flex-direction:column;justify-content:center;align-items:center}
-#lgn .lgcard{width:min(460px,100%);max-width:100%;min-width:0}
-#lgn .cp{display:block;width:100%;max-width:460px;margin:16px auto 0;text-align:center}
-@media(max-width:900px){
- #lgn{grid-template-columns:minmax(0,.92fr) minmax(340px,1fr)!important}
- #lgn .lgl{padding:18px 14px!important}
- #lgn .lgr{padding:18px 14px!important}
- #lgn .sib-login-wordmark{width:min(170px,60%)!important;max-height:58px!important}
- #lgn .lgb ul{width:min(270px,100%)}
-}
-@media(max-width:720px){
- #lgn{grid-template-columns:1fr!important;grid-template-rows:auto 1fr;align-content:start;overflow-y:auto}
- #lgn .lgl{min-height:0;padding:18px 16px 12px!important}
- #lgn .lgb{max-width:390px!important}
- #lgn .lgb .mk{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;margin-bottom:5px!important}
- #lgn .sib-login-wordmark{width:min(150px,54%)!important;max-height:48px!important;margin-bottom:5px!important}
- #lgn .lgb h2{font-size:17px!important}
- #lgn .lgb>p{font-size:10px!important;margin-bottom:5px!important}
- #lgn .lgb ul{display:none!important}
- #lgn .lgr{min-height:0;padding:14px 16px 22px!important;justify-content:flex-start}
- #lgn .lgcard{width:min(460px,100%)}
- #lgn .cp{margin-top:12px}
-}
-@media(max-height:680px) and (min-width:721px){
- #lgn .lgl,#lgn .lgr{padding-top:10px!important;padding-bottom:10px!important}
- #lgn .lgb .mk{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;margin-bottom:4px!important}
- #lgn .sib-login-wordmark{width:min(140px,50%)!important;max-height:42px!important;margin-bottom:4px!important}
- #lgn .lgb h2{font-size:16px!important;margin:2px 0!important}
- #lgn .lgb>p{font-size:10px!important;margin-bottom:4px!important}
- #lgn .lgb ul{margin-top:3px!important}
- #lgn .lgb li{font-size:10px!important;margin:1px 0!important}
-}
-</style>
-
-<style id="sib-login-branding-screenshot-fit">
-/* Ajustement selon la capture : groupe compact, centré et sans grands vides */
-#lgn .lgl{display:flex!important;align-items:center!important;justify-content:center!important;padding:28px clamp(20px,4vw,48px)!important}
-#lgn .lgl .lgb{width:min(470px,100%)!important;max-width:470px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;margin:0 auto!important;text-align:center!important}
-#lgn .lgl .lgb .mk{width:68px!important;height:68px!important;min-width:68px!important;min-height:68px!important;margin:0 auto 8px!important}
-#lgn .lgl .sib-login-wordmark{width:min(190px,58%)!important;max-height:76px!important;margin:0 auto 7px!important}
-#lgn .lgl .lgb h2{font-size:clamp(19px,2vw,25px)!important;line-height:1.18!important;margin:3px 0 5px!important}
-#lgn .lgl .lgb>p{font-size:clamp(11px,1.1vw,14px)!important;line-height:1.35!important;letter-spacing:.045em!important;margin:0 0 14px!important}
-#lgn .lgl .lgb ul{display:grid!important;grid-template-columns:1fr!important;gap:8px!important;width:min(320px,100%)!important;margin:0 auto!important;padding:0!important;text-align:left!important}
-#lgn .lgl .lgb li{display:flex!important;align-items:center!important;gap:9px!important;min-height:32px!important;padding:5px 8px!important;margin:0!important;font-size:13px!important;line-height:1.35!important;border-radius:8px!important}
-#lgn .lgl .lgb li::before{width:7px!important;height:7px!important;flex:0 0 7px!important}
-@media(max-height:720px) and (min-width:721px){
- #lgn .lgl{padding-top:12px!important;padding-bottom:12px!important}
- #lgn .lgl .lgb .mk{width:52px!important;height:52px!important;min-width:52px!important;min-height:52px!important;margin-bottom:5px!important}
- #lgn .lgl .sib-login-wordmark{width:min(150px,50%)!important;max-height:54px!important;margin-bottom:4px!important}
- #lgn .lgl .lgb h2{font-size:18px!important}
- #lgn .lgl .lgb>p{margin-bottom:8px!important}
- #lgn .lgl .lgb ul{gap:4px!important}
- #lgn .lgl .lgb li{min-height:27px!important;padding:3px 6px!important;font-size:11px!important}
-}
-@media(max-width:720px){
- #lgn .lgl{padding:16px 14px 10px!important}
- #lgn .lgl .lgb .mk{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;margin-bottom:4px!important}
- #lgn .lgl .sib-login-wordmark{width:min(130px,48%)!important;max-height:42px!important;margin-bottom:4px!important}
- #lgn .lgl .lgb h2{font-size:16px!important}
- #lgn .lgl .lgb>p{font-size:10px!important;margin-bottom:0!important}
- #lgn .lgl .lgb ul{display:none!important}
-}
-</style>
-
-<style id="sib-login-pre-guinee-restore">
-/* Retour à la présentation de connexion antérieure à l’ajout du logo Guinée */
-#lgn .sib-login-wordmark{display:none!important}
-#lgn .lgb .mk{
- width:clamp(150px,20vw,220px)!important;height:clamp(150px,20vw,220px)!important;
- min-width:0!important;min-height:0!important;font-size:42px!important;
- margin:0 auto 28px!important;border-radius:28px!important;padding:0!important;
-}
-@media(max-width:820px){
- #lgn .lgb .mk{width:clamp(112px,30vw,160px)!important;height:clamp(112px,30vw,160px)!important;margin-bottom:20px!important}
-}
-</style>
-<style id="sib-payroll-watermark-print-only">
-/* Le logo filigrane est réservé au bulletin imprimé, jamais à la liste de paie affichée dans l’application. */
-#pa .payroll-watermark{display:none!important}
-</style>
-<style id="sib-startup-mandatory-refresh">
-/* L’écran initial est visible dès le chargement et se masque après boot(). */
-#sib-startup{display:grid!important}
-#sib-startup.done{opacity:0;visibility:hidden;pointer-events:none}
-</style>
-<style id="sib-login-elements-enlarge-v2">
-/* Agrandissement harmonieux des éléments visibles sur l’écran de connexion */
-#lgn .lgb{width:min(590px,100%)!important;max-width:590px!important}
-#lgn .lgb .mk{
- width:clamp(104px,12vw,132px)!important;
- height:clamp(104px,12vw,132px)!important;
- min-width:0!important;min-height:0!important;
- font-size:30px!important;margin:0 auto 14px!important;
- border-radius:24px!important;
-}
-#lgn .sib-login-wordmark{
- display:block!important;width:min(250px,72%)!important;
- max-height:112px!important;margin:0 auto 12px!important;
- object-fit:contain;
-}
-#lgn .lgb h2{
- font-size:clamp(25px,2.7vw,32px)!important;
- line-height:1.2!important;margin:7px 0 7px!important;
-}
-#lgn .lgb>p{
- font-size:clamp(14px,1.5vw,17px)!important;
- line-height:1.5!important;margin:0 auto 25px!important;
-}
-#lgn .lgb ul{
- width:min(420px,100%)!important;gap:18px!important;
- margin:0 auto!important;padding-left:0!important;
-}
-#lgn .lgb li{
- font-size:clamp(15px,1.45vw,18px)!important;
- line-height:1.5!important;min-height:36px!important;
- gap:14px!important;margin:0!important;
-}
-#lgn .lgb li::before{width:11px!important;height:11px!important;flex:0 0 11px!important}
-@media(max-width:900px){
- #lgn .lgb .mk{width:100px!important;height:100px!important;margin-bottom:12px!important}
- #lgn .sib-login-wordmark{width:min(220px,68%)!important;max-height:96px!important}
- #lgn .lgb h2{font-size:clamp(22px,3vw,27px)!important}
- #lgn .lgb li{font-size:15px!important}
-}
-@media(max-width:720px){
- #lgn .lgl{min-height:0!important;padding:22px 16px 16px!important}
- #lgn .lgb .mk{width:82px!important;height:82px!important;margin-bottom:9px!important}
- #lgn .sib-login-wordmark{width:min(190px,62%)!important;max-height:78px!important;margin-bottom:7px!important}
- #lgn .lgb h2{font-size:21px!important}
- #lgn .lgb>p{font-size:12px!important;margin-bottom:14px!important}
- #lgn .lgb ul{display:grid!important;gap:9px!important}
- #lgn .lgb li{font-size:13px!important;min-height:27px!important}
-}
-</style>
-
-
-<style id="sib-login-logo-text-size-v3">
-/* Agrandir uniquement le logo et les textes de la colonne de présentation */
-#lgn .lgl .lgb{width:min(620px,100%)!important;max-width:620px!important}
-#lgn .lgl .lgb .mk{
- width:clamp(140px,15vw,168px)!important;
- height:clamp(140px,15vw,168px)!important;
- min-width:0!important;min-height:0!important;
- font-size:38px!important;margin:0 auto 20px!important;
- border-radius:30px!important;
-}
-#lgn .lgl .lgb .mk img{padding:8px!important}
-#lgn .lgl .lgb h2{
- font-size:clamp(29px,3vw,38px)!important;
- line-height:1.18!important;margin:10px 0 9px!important
-}
-#lgn .lgl .lgb>p{
- font-size:clamp(17px,1.8vw,21px)!important;
- line-height:1.45!important;margin:0 auto 26px!important
-}
-#lgn .lgl .lgb ul{width:min(470px,100%)!important;gap:16px!important}
-#lgn .lgl .lgb li{font-size:clamp(17px,1.65vw,20px)!important;min-height:40px!important;gap:15px!important}
-#lgn .lgl .lgb li::before{width:12px!important;height:12px!important;flex-basis:12px!important}
-@media(max-width:900px){
- #lgn .lgl .lgb .mk{width:124px!important;height:124px!important;margin-bottom:15px!important}
- #lgn .lgl .lgb h2{font-size:clamp(25px,4vw,32px)!important}
- #lgn .lgl .lgb>p{font-size:16px!important}
- #lgn .lgl .lgb li{font-size:16px!important}
-}
-@media(max-width:720px){
- #lgn .lgl .lgb .mk{width:104px!important;height:104px!important;margin-bottom:12px!important}
- #lgn .lgl .lgb h2{font-size:25px!important}
- #lgn .lgl .lgb>p{font-size:14px!important;margin-bottom:17px!important}
- #lgn .lgl .lgb ul{display:grid!important;gap:8px!important}
- #lgn .lgl .lgb li{font-size:14px!important;min-height:30px!important}
-}
-</style>
+<script src="./scripts/legacy-inline/inline-09.js?v=20261228-phase2-2"></script>
 
 
 
-<style id="sib-guinee-svg-stroke-loop-v2">
-/* Logo Guinée : tracé SVG rouge, révélation du remplissage, effacement doux en boucle */
-#lgn .sib-guinee-draw{
- display:block!important;width:min(340px,82%)!important;height:auto!important;
- max-height:100px!important;overflow:visible!important;margin:0 auto 8px!important;
- filter:drop-shadow(0 3px 5px rgba(170,0,20,.12));
-}
-#lgn .sib-guinee-draw-text{
- font-family:"Brush Script MT","Segoe Script","URW Chancery L",cursive;
- font-size:88px;font-style:italic;font-weight:700;
- fill:transparent;stroke:#ed172b;stroke-width:2.1;
- stroke-linecap:round;stroke-linejoin:round;
- stroke-dasharray:1100;stroke-dashoffset:1100;
- animation:sibGuineeStrokeLoop 6.4s ease-in-out infinite;
-}
-@keyframes sibGuineeStrokeLoop{
- 0%{stroke-dashoffset:1100;fill:transparent;opacity:.15}
- 38%{stroke-dashoffset:0;fill:transparent;opacity:1}
- 48%{stroke-dashoffset:0;fill:#ed172b;opacity:1}
- 76%{stroke-dashoffset:0;fill:#ed172b;opacity:1}
- 100%{stroke-dashoffset:-1100;fill:transparent;opacity:0}
-}
-@media(max-width:720px){
- #lgn .sib-guinee-draw{width:min(270px,76%)!important;max-height:78px!important;margin-bottom:5px!important}
- #lgn .sib-guinee-draw-text{font-size:88px}
-}
-@media(prefers-reduced-motion:reduce){
- #lgn .sib-guinee-draw-text{animation:none!important;stroke-dashoffset:0!important;fill:#ed172b!important;opacity:1!important}
-}
-</style>
 
 
-<style id="sib-login-branding-text-reduction">
-/* Réduction demandée : nom de l’entreprise, slogan et liste des fonctionnalités */
-#lgn .lgl .lgb h2{font-size:clamp(23px,2.4vw,30px)!important}
-#lgn .lgl .lgb>p{font-size:clamp(13.5px,1.44vw,17px)!important}
-#lgn .lgl .lgb li{font-size:clamp(13.5px,1.32vw,16px)!important}
-@media(max-width:900px){
- #lgn .lgl .lgb h2{font-size:clamp(20px,3.2vw,25px)!important}
- #lgn .lgl .lgb>p{font-size:13px!important}
- #lgn .lgl .lgb li{font-size:13px!important}
-}
-@media(max-width:720px){
- #lgn .lgl .lgb h2{font-size:20px!important}
- #lgn .lgl .lgb>p{font-size:11px!important}
- #lgn .lgl .lgb li{font-size:11px!important}
-}
-</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 <!-- Priorité finale : tout bouton dont le libellé ou les attributs indiquent Annuler/Cancel reste jaune, même s'il porte aussi la classe danger (dg). -->
-<style id="sib-all-cancel-buttons-yellow-final">
-button.sib-cancel-yellow,
-button.sib-cancel-yellow.dg,
-button.sib-cancel-yellow.s,
-button.sib-cancel-yellow.p,
-button.sib-cancel-yellow:hover,
-button.sib-cancel-yellow:focus,
-button.sib-cancel-yellow:active{
-  background:#FACC15!important;
-  background-image:none!important;
-  color:#332500!important;
-  border:1px solid #EAB308!important;
-  border-color:#EAB308!important;
-  box-shadow:none!important;
-}
-button.sib-cancel-yellow:hover,
-button.sib-cancel-yellow:focus-visible{
-  background:#EAB308!important;
-  border-color:#CA8A04!important;
-}
-</style>
-<style id="sib-global-bold-titles-v1">
-/* Hiérarchie typographique globale : titres de pages, sections, cartes et panneaux */
-h1,h2,h3,h4,h5,h6,
-.page-title,.section-title,.card-title,.panel-title,.module-title,
-.title,.subtitle-title,.box>header,.box>h3,.box>h4,
-.wl h2,.top h1,.sib-emp-head h2{
-  font-weight:800!important;
-}
-</style>
-<script id="sib-cancel-yellow-final-detector" src="./scripts/legacy-inline/inline-10.js?v=20261228-phase2-1"></script>
+
+
+<script id="sib-cancel-yellow-final-detector" src="./scripts/legacy-inline/inline-10.js?v=20261228-phase2-2"></script>
 <script src="./documents-administratifs.js?v=20261105-bold-document-headings-1" defer></script>
 <script src="./bons-commande-livraison.js?v=20261105-bold-document-headings-1" defer></script>
 <script src="./achats-fournisseurs.js?v=20261217-logo-embedded-7" defer></script>
 <script src="./gestion-contrats.js?v=20261105-signature-same-line-8" defer></script>
 
-<script id="sib-global-search-script" src="./scripts/legacy-inline/inline-11.js?v=20261228-phase2-1"></script>
-<style id="sib-global-search-hit-style">.sib-search-hit{outline:2px solid var(--ac)!important;outline-offset:3px!important;border-radius:8px!important;transition:outline-color .3s}</style>
-<style id="sib-clients-table-visibility-fix">
-/* Restaure explicitement la visibilité des en-têtes et des lignes du tableau Clients. */
-#cli .tw{display:block!important;width:100%!important;min-height:112px!important;overflow-x:auto!important;overflow-y:visible!important}
-#cli .tw table{display:table!important;width:100%!important;min-width:900px!important;table-layout:auto!important;border-collapse:separate!important;border-spacing:0!important;color:var(--tx)!important;visibility:visible!important;opacity:1!important}
-#cli .tw table thead{display:table-header-group!important;visibility:visible!important;opacity:1!important}
-#cli .tw table tbody{display:table-row-group!important;visibility:visible!important;opacity:1!important}
-#cli .tw table tr{display:table-row!important;visibility:visible!important;opacity:1!important}
-#cli .tw table th{display:table-cell!important;visibility:visible!important;opacity:1!important;color:var(--tx)!important;-webkit-text-fill-color:var(--tx)!important;font-size:12px!important;line-height:1.45!important;font-weight:800!important;text-indent:0!important;padding:13px 11px!important;background:var(--ac2)!important;border-bottom:1px solid var(--ln)!important}
-#cli .tw table td{display:table-cell!important;visibility:visible!important;opacity:1!important;color:var(--tx)!important;-webkit-text-fill-color:var(--tx)!important;font-size:13px!important;line-height:1.5!important;text-indent:0!important;padding:13px 11px!important;background:var(--sf)!important;border-bottom:1px solid var(--ln)!important}
-#cli .tw table td *{visibility:visible!important;opacity:1!important;-webkit-text-fill-color:inherit!important}
-#cli .tw table td[colspan]{text-align:center!important;color:var(--mu)!important;-webkit-text-fill-color:var(--mu)!important}
+<script id="sib-global-search-script" src="./scripts/legacy-inline/inline-11.js?v=20261228-phase2-2"></script>
 
-.notif-dismiss-icon{transition:background-color .16s ease,color .16s ease,transform .16s ease,border-radius .16s ease!important}
-.notif-dismiss-icon:hover,.notif-dismiss-icon:focus-visible{background:rgba(255,120,0,.14)!important;color:var(--or,#FF7800)!important;transform:translateX(-2px) scale(1.12)!important;border-radius:6px!important;outline:none}
 
-/* SIB DARK MODE READABILITY PATCH — composants transversaux */
-:root[data-theme="dark"]{
- --bg:#080f1d;--sf:#141f33;--tx:#edf3ff;--mu:#a8b6cc;--ln:#33445f;
- --ac:#79aaff;--ac2:#1b3154;--or:#ff9a55;--rd:#ff938c;--gr:#79dfa0;
- --input-bg:#111c2e;--surface-raised:#1a2941;
-}
-:root[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
-:root[data-theme="dark"] select,
-:root[data-theme="dark"] textarea{
- background:var(--input-bg)!important;color:var(--tx)!important;
- border-color:#405473!important;caret-color:var(--ac)!important;
-}
-:root[data-theme="dark"] input::placeholder,
-:root[data-theme="dark"] textarea::placeholder{color:#91a2bd!important;opacity:1}
-:root[data-theme="dark"] select option{background:#141f33!important;color:#edf3ff!important}
-:root[data-theme="dark"] input:disabled,
-:root[data-theme="dark"] select:disabled,
-:root[data-theme="dark"] textarea:disabled{background:#1b2940!important;color:#91a2bd!important;opacity:1}
-:root[data-theme="dark"] button:not(.theme-manual):not(#nv button){
- color:var(--tx);
-}
-:root[data-theme="dark"] .btn,
-:root[data-theme="dark"] button.btn,
-:root[data-theme="dark"] .action,
-:root[data-theme="dark"] .tab,
-:root[data-theme="dark"] .chip,
-:root[data-theme="dark"] .badge,
-:root[data-theme="dark"] .tag{
- border-color:var(--ln);
-}
-:root[data-theme="dark"] button:disabled,
-:root[data-theme="dark"] .btn:disabled{color:#8fa0b9!important;background:#202d43!important;border-color:#34445d!important;opacity:1!important}
-:root[data-theme="dark"] table th{background:#20314d!important;color:#f0f5ff!important;border-color:#3a4d6b!important}
-:root[data-theme="dark"] table td{background:#121e31!important;color:#e5edf9!important;border-color:#2d3d57!important}
-:root[data-theme="dark"] table tr:hover td{background:#1a2a43!important}
-:root[data-theme="dark"] .muted,
-:root[data-theme="dark"] .hint,
-:root[data-theme="dark"] .help,
-:root[data-theme="dark"] .subtext,
-:root[data-theme="dark"] small{color:#a8b6cc}
-:root[data-theme="dark"] a{color:#91baff}
-:root[data-theme="dark"] a:hover{color:#c0d8ff}
-:root[data-theme="dark"] .modal,
-:root[data-theme="dark"] .modal-content,
-:root[data-theme="dark"] [role="dialog"],
-:root[data-theme="dark"] .dropdown-menu,
-:root[data-theme="dark"] .menu-popover,
-:root[data-theme="dark"] .popover,
-:root[data-theme="dark"] .tooltip{
- background:#141f33;color:#edf3ff;border-color:#3a4d69;
-}
-:root[data-theme="dark"] .modal p,
-:root[data-theme="dark"] .modal span,
-:root[data-theme="dark"] [role="dialog"] p,
-:root[data-theme="dark"] [role="dialog"] span{color:inherit}
-:root[data-theme="dark"] .alert,
-:root[data-theme="dark"] .notice,
-:root[data-theme="dark"] .empty-state,
-:root[data-theme="dark"] .info-box{
- background:#17263d!important;color:#e7efff!important;border-color:#3a506f!important;
-}
-:root[data-theme="dark"] .success,
-:root[data-theme="dark"] .text-success{color:#8be4a9!important}
-:root[data-theme="dark"] .danger,
-:root[data-theme="dark"] .text-danger{color:#ff9a94!important}
-:root[data-theme="dark"] .warning,
-:root[data-theme="dark"] .text-warning{color:#ffd18a!important}
-:root[data-theme="dark"] .sib-payment-live,
-:root[data-theme="dark"] .sib-payment-summary{background:#1a2a43!important;border-color:#3b5273!important}
-:root[data-theme="dark"] .sib-payment-quick button{background:#20314a!important;color:#eaf1ff!important;border-color:#405575!important}
-:root[data-theme="dark"] .sib-payment-quick button:last-child{background:#1b3154!important;color:#a9caff!important;border-color:#5b93f0!important}
-:root[data-theme="dark"] ::selection{background:#315b91;color:#fff}
-:root[data-theme="dark"] ::-webkit-scrollbar-thumb{background:#405575;border-radius:8px}
-:root[data-theme="dark"] ::-webkit-scrollbar-track{background:#111b2c}
-</style>
 <script src="./badges-professionnels.js?v=20261228-1" defer></script>
 </body>
 </html>
