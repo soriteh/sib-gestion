@@ -11,7 +11,12 @@ assert.equal(styleTags.length, 0, "All static CSS blocks must live in styles/app
 assert.ok(html.includes("./styles/app.css?v=20261228-phase2-2"), "Extracted stylesheet must be loaded");
 assert.ok(css.includes(":root") && css.includes("#lgn") && css.includes("@media"), "Core theme, login and responsive rules must remain");
 assert.equal(inlineScripts.length, 0, "All non-empty inline scripts must be externalized");
-assert.ok(scripts.every(match => /\bdefer\b/i.test(match[1])), "All external scripts must be deferred while preserving document order");
+const coreScripts = scripts.filter(match => /legacy-inline\/|supabase-js@2|supabase-config\.js|supabase-client\.js|offline-register\.js/i.test(match[1]));
+const optionalScripts = scripts.filter(match => /ai-agent\.js|documents-administratifs\.js|bons-commande-livraison\.js|achats-fournisseurs\.js|gestion-contrats\.js|badges-professionnels\.js/i.test(match[1]));
+assert.equal(coreScripts.length, 15, "Supabase and legacy bootstrap scripts must remain synchronous");
+assert.ok(coreScripts.every(match => !/\bdefer\b/i.test(match[1])), "Core bootstrap execution order must remain synchronous");
+assert.equal(optionalScripts.length, 6, "All six non-essential feature modules must be present");
+assert.ok(optionalScripts.every(match => /\bdefer\b/i.test(match[1])), "Only non-essential feature modules should be deferred");
 
 const legacy = readdirSync("scripts/legacy-inline").filter(name => name.endsWith(".js")).sort();
 assert.equal(legacy.length, 11, "All 11 legacy inline scripts must be present");
