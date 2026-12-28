@@ -4,10 +4,10 @@ const require = createRequire(import.meta.url);
 const { chromium, firefox } = require(process.env.PLAYWRIGHT_MODULE_PATH || "playwright");
 const baseUrl = process.env.SIB_PREVIEW_URL || "https://sib-gestion-h1qq45bi0-soritech.vercel.app";
 
-async function runBrowser(browserType, name, mobile = false) {
+async function runBrowser(browserType, name, mobile = false, width = 390) {
   const browser = await browserType.launch({ headless: true });
   const context = await browser.newContext({
-    viewport: mobile ? { width: 390, height: 844 } : { width: 1365, height: 900 },
+    viewport: mobile ? { width, height: 844 } : { width: width === 768 ? 768 : 1365, height: width === 768 ? 1024 : 900 },
     deviceScaleFactor: mobile ? 2 : 1, isMobile: mobile, hasTouch: mobile
   });
   const page = await context.newPage();
@@ -66,7 +66,7 @@ async function runBrowser(browserType, name, mobile = false) {
   assert.ok(assets.every(item => item.loaded), name + ": all first-party CSS/JS resources loaded");
   assert.equal(failedAssets.length, 0, name + ": first-party resources must not return HTTP errors");
 
-  await page.locator("#llg").click();
+  if (mobile && browserType === chromium) {\n    const cdp = await context.newCDPSession(page);\n    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });\n    await cdp.send("Network.enable");\n    await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 150, downloadThroughput: 1.6 * 1024 * 1024 / 8, uploadThroughput: 384 * 1024 / 8, connectionType: "cellular3g" });\n    await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });\n    await page.waitForSelector("#lbt", { state: "visible", timeout: 60000 });\n  }\n  await page.locator("#llg").click();
   await page.locator("#llg").fill("smoke@example.invalid");
   await page.locator("#lpw").click();
   await page.locator("#lpw").fill("not-a-real-password");
@@ -91,14 +91,14 @@ async function runBrowser(browserType, name, mobile = false) {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     assert.ok(overflow <= 1, name + ": no horizontal overflow, got " + overflow + "px");
   }
-  console.log(JSON.stringify({ browser: name, viewport: mobile ? "390x844 touch" : "1365x900 desktop", metrics, assets: assets.length }));
+  console.log(JSON.stringify({ browser: name, viewport: mobile ? String(width) + "x844 touch" : (width === 768 ? "768x1024 tablet" : "1365x900 desktop"), metrics, assets: assets.length }));
   await context.close();
   await browser.close();
 }
 
 try {
   await runBrowser(chromium, "Chromium desktop");
-  await runBrowser(chromium, "Chromium mobile", true);
+  await runBrowser(chromium, "Chromium mobile 390", true, 390);\n  await runBrowser(chromium, "Chromium mobile 360", true, 360);\n  await runBrowser(chromium, "Chromium tablet", false, 768);
   await runBrowser(firefox, "Firefox desktop");
 } catch (error) {
   console.error(error);
