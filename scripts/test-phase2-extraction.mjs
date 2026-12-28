@@ -8,7 +8,7 @@ const styleTags = [...html.matchAll(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi)];
 const scripts = [...html.matchAll(/<script\b([^>]*)>[\s\S]*?<\/script\s*>/gi)];
 const inlineScripts = scripts.filter(match => !/\bsrc\s*=/.test(match[1]) && match[0].replace(/<script\b[^>]*>|<\/script\s*>/gi, "").trim());
 assert.equal(styleTags.length, 0, "All static CSS blocks must live in styles/app.css");
-assert.ok(html.includes("./styles/app.css?v=20261228-phase2-1"), "Extracted stylesheet must be loaded");
+assert.ok(html.includes("./styles/app.css?v=20261228-phase2-2"), "Extracted stylesheet must be loaded");
 assert.ok(css.includes(":root") && css.includes("#lgn") && css.includes("@media"), "Core theme, login and responsive rules must remain");
 assert.equal(inlineScripts.length, 0, "All non-empty inline scripts must be externalized");
 
@@ -17,13 +17,13 @@ assert.equal(legacy.length, 11, "All 11 legacy inline scripts must be present");
 for (const name of legacy) {
   const source = readFileSync(resolve("scripts/legacy-inline", name), "utf8");
   assert.ok(source.trim(), name + " must not be empty");
-  assert.ok(html.includes("./scripts/legacy-inline/" + name + "?v=20261228-phase2-1"), name + " must be loaded by index.html");
+  assert.ok(html.includes("./scripts/legacy-inline/" + name + "?v=20261228-phase2-2"), name + " must be loaded by index.html");
 }
 const core = [
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
   "./supabase-config.js",
   "./supabase-client.js?v=20261217-session-restore-retry-1",
-  "./scripts/legacy-inline/inline-01.js?v=20261228-phase2-1"
+  "./scripts/legacy-inline/inline-01.js?v=20261228-phase2-2"
 ].map(src => html.indexOf('src="' + src + '"'));
 assert.ok(core.every(x => x >= 0) && core.every((x, i) => i === 0 || core[i - 1] < x), "Supabase core and initial bootstrap order must be preserved");
 assert.match(html, /id="sib-internal-communication" src="\.\/scripts\/legacy-inline\/inline-07\.js/);
