@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
-const html=readFileSync("index.html","utf8");
+const html=readFileSync("index.html","utf8")+Array.from({length:11},(_,i)=>readFileSync(`scripts/legacy-inline/inline-${String(i+1).padStart(2,"0")}.js`,"utf8")).join("\n");
 const js=readFileSync("badges-professionnels.js","utf8");
 assert.match(html,/<section id="badges" class="hide"><\/section>/);
 assert.match(html,/\["badges","Badges professionnels"\]/);
