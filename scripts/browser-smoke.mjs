@@ -1,8 +1,24 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { resolve, extname, sep } from "node:path";
 const require = createRequire(import.meta.url);
 const { chromium, firefox } = require(process.env.PLAYWRIGHT_MODULE_PATH || "playwright");
-const baseUrl = process.env.SIB_PREVIEW_URL || "https://sib-gestion-h1qq45bi0-soritech.vercel.app";
+const root = process.cwd();
+const baseUrl = process.env.SIB_TEST_URL || "http://127.0.0.1:4173";
+const mime = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".woff2": "font/woff2" };
+const server = createServer(async (request, response) => {
+  const pathname = decodeURIComponent(new URL(request.url || "/", baseUrl).pathname);
+  const file = resolve(root, pathname === "/" ? "index.html" : pathname.slice(1));
+  if (!file.startsWith(root + sep)) { response.writeHead(403); response.end(); return; }
+  try {
+    const data = await readFile(file);
+    response.writeHead(200, { "content-type": mime[extname(file).toLowerCase()] || "application/octet-stream", "cache-control": "no-store" });
+    response.end(data);
+  } catch (_) { response.writeHead(404); response.end("Not found"); }
+});
+await new Promise((resolveListen, reject) => { server.once("error", reject); server.listen(4173, "127.0.0.1", resolveListen); });
 
 async function runBrowser(browserType, name, mobile = false, width = 390) {
   const browser = await browserType.launch({ headless: true });
@@ -116,4 +132,6 @@ try {
 } catch (error) {
   console.error(error);
   process.exitCode = 1;
+} finally {
+  await new Promise(resolveClose => server.close(resolveClose));
 }
