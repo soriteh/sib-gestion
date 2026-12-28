@@ -66,7 +66,15 @@ async function runBrowser(browserType, name, mobile = false, width = 390) {
   assert.ok(assets.every(item => item.loaded), name + ": all first-party CSS/JS resources loaded");
   assert.equal(failedAssets.length, 0, name + ": first-party resources must not return HTTP errors");
 
-  if (mobile && browserType === chromium) {\n    const cdp = await context.newCDPSession(page);\n    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });\n    await cdp.send("Network.enable");\n    await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 150, downloadThroughput: 1.6 * 1024 * 1024 / 8, uploadThroughput: 384 * 1024 / 8, connectionType: "cellular3g" });\n    await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });\n    await page.waitForSelector("#lbt", { state: "visible", timeout: 60000 });\n  }\n  await page.locator("#llg").click();
+  if (mobile && browserType === chromium) {
+    const cdp = await context.newCDPSession(page);
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    await cdp.send("Network.enable");
+    await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 150, downloadThroughput: 1.6 * 1024 * 1024 / 8, uploadThroughput: 384 * 1024 / 8, connectionType: "cellular3g" });
+    await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
+    await page.waitForSelector("#lbt", { state: "visible", timeout: 60000 });
+  }
+  await page.locator("#llg").click();
   await page.locator("#llg").fill("smoke@example.invalid");
   await page.locator("#lpw").click();
   await page.locator("#lpw").fill("not-a-real-password");
