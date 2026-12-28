@@ -20,10 +20,10 @@ for (const name of legacy) {
   assert.ok(html.includes("./scripts/legacy-inline/" + name + "?v=20261228-phase2-2"), name + " must be loaded by index.html");
 }
 const core = [
+  "./scripts/legacy-inline/inline-01.js?v=20261228-phase2-2",
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
   "./supabase-config.js",
-  "./supabase-client.js?v=20261217-session-restore-retry-1",
-  "./scripts/legacy-inline/inline-01.js?v=20261228-phase2-2"
+  "./supabase-client.js?v=20261217-session-restore-retry-1"
 ].map(src => html.indexOf('src="' + src + '"'));
 assert.ok(core.every(x => x >= 0) && core.every((x, i) => i === 0 || core[i - 1] < x), "Supabase core and initial bootstrap order must be preserved");
 assert.match(html, /id="sib-internal-communication" src="\.\/scripts\/legacy-inline\/inline-07\.js/);
