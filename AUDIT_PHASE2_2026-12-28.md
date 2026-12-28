@@ -85,20 +85,27 @@ Sur le commit `9696ec9b54beb4d816f1304ac7f7810ff4899f55), les workflows GitHub s
 - Régressions sécurité statiques.
 - Analyse des secrets.
 
-Les tests Playwright ont été exécutés sur un serveur HTTP local du commit de la branche, avec les vrais navigateurs Chromium desktop, mobile et tablette. La première exécution a réussi pour Chromium sur les quatre dimensions, mais Firefox a échoué à son lancement à cause du propriétaire du répertoire HOME du conteneur ; le workflow a été corrigé avec HOME=/root et une nouvelle exécution est en cours. Le smoke test remplit les champs de connexion avec des données fictives et ne soumet pas le formulaire ; il ne teste donc pas les sessions réelles ni les écritures métier.
+Les tests Playwright ont été exécutés avec succès sur un serveur HTTP local de la branche : Chromium desktop, Chromium mobile, Chromium tablette et Firefox desktop. Le workflow utilise HOME=/root pour le conteneur Firefox. Les cinq profils ont passé les contrôles de chargement des ressources, de formulaire de connexion, d'absence d'erreurs JavaScript/console et, pour les profils mobiles, d'absence de débordement horizontal. Le smoke test remplit les champs avec des données fictives sans soumettre le formulaire ; il ne teste donc pas les sessions réelles ni les écritures métier.
 
-## 7. Mesures navigateur — exécution locale Chromium
+## 7. Mesures navigateur — exécution locale (code final de la branche)
 
-Mesures collectées par Playwright sur le serveur local de la branche (donc sans latence Internet/Vercel), avec la page de connexion et ses ressources. Pour les deux profils mobiles, le test a appliqué une limitation CPU 4×, 150 ms de latence, 1,6 Mbit/s descendant et 384 kbit/s montant.
+Mesures Playwright sur le serveur HTTP local de la branche, pas sur le réseau Vercel/Internet. Les profils mobiles ont été testés avec écran tactile, CPU limité à 4×, 150 ms de latence, 1,6 Mbit/s descendant et 384 kbit/s montant.
 
-| Profil | TTFB local | FCP | LCP | CLS | Durée max des événements observés | DOMContentLoaded | Load |
+| Navigateur / profil | TTFB local | FCP | LCP | CLS | Durée max des événements observés | DOMContentLoaded | Load |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Chromium desktop 1365×900 | 4,1 ms | 364 ms | 364 ms | 0,0405 | 672 ms | 297 ms | 305 ms |
-| Chromium mobile 390×844 (réseau/CPU limités) | 1,1 ms | 2 652 ms | 4 268 ms | 0,0414 | 280 ms | 4 315 ms | 4 366 ms |
-| Chromium mobile 360×844 (réseau/CPU limités) | 1,4 ms | 2 664 ms | 4 520 ms | 0,0413 | 288 ms | 4 252 ms | 4 336 ms |
-| Chromium tablette 768×1024 | 1,6 ms | 292 ms | 292 ms | 0,0410 | 488 ms | 246 ms | 255 ms |
+| Chromium desktop 1365×900 | 4,1 ms | 392 ms | 392 ms | 0,0403 | 576 ms | 313 ms | 329 ms |
+| Chromium mobile 390×844 | 0,8 ms | 2 668 ms | 4 356 ms | 0,0414 | 200 ms | 4 425 ms | 4 462 ms |
+| Chromium mobile 360×844 | 4,8 ms | 2 772 ms | 4 632 ms | 0,0413 | 256 ms | 4 367 ms | 4 465 ms |
+| Chromium tablette 768×1024 | 1,6 ms | 316 ms | 316 ms | 0,0400 | 464 ms | 258 ms | 271 ms |
+| Firefox desktop 1365×900 | 1,0 ms | 335 ms | 533 ms | 0,0000 | 104 ms | 381 ms | 449 ms |
 
-La durée maximale observée sur les événements est un indicateur d'interaction mesuré dans ce smoke test, pas une valeur INP officielle. Ces chiffres ne sont pas des mesures de production : TTFB reflète le serveur local, et les résultats dépendent de la machine GitHub Actions et des profils de simulation. Le test n'effectue pas de connexion authentifiée ni de sauvegarde réelle.
+Chaque profil a chargé 21 ressources first-party attendues (25 à 31 ressources totales selon le navigateur). Aucun statut HTTP en erreur pour les ressources first-party, aucune exception JavaScript non interceptée et aucune erreur console dans les tests.
+
+La durée maximale des événements est une mesure de durée d'événements d'interaction observés dans ce smoke test, pas une valeur INP officielle. Les TTFB sont ceux du serveur local ; ils ne représentent pas la latence de production. Les résultats ne constituent pas un audit Lighthouse complet ni un test sur appareil mobile physique.
+
+### Décision mesurée sur le chargement différé
+
+Une expérimentation a ajouté \`defer\` aux 21 scripts, y compris le bootstrap Supabase et les scripts applicatifs centraux. Elle a abaissé le FCP desktop Chromium à 152 ms, mais a dégradé le FCP mobile simulé à environ 3 584 ms, contre environ 2 668 ms avec le bootstrap synchrone. Cette variante a donc été annulée. L'état final conserve les 15 scripts du bootstrap/Supabase synchrones dans leur ordre d'origine et ne diffère que les six modules fonctionnels non essentiels (assistant IA, documents, bons, achats, contrats, badges).
 
 ## 8. Déploiement et limites
 
