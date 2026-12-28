@@ -36,6 +36,8 @@ jobs:
         run: node scripts/test-frontend-performance.mjs
       - name: Test Phase 2 HTML extraction safeguards
         run: node scripts/test-phase2-extraction.mjs
+      - name: Test Supabase save deduplication safeguards
+        run: node scripts/test-supabase-save-deduplication.mjs
       - name: Test avatar settings shortcut
         run: node scripts/test-avatar-settings-shortcut.mjs
       - name: Test WhatsApp automation settings
