@@ -35,6 +35,7 @@ function checkHtmlScripts(relativePath) {
   let scriptCount = 0;
   while ((match = scriptTag.exec(html)) !== null) {
     const attrs = match[1] || "";
+    scriptCount += 1;
     if (/\bsrc\s*=/i.test(attrs)) continue;
     const typeMatch = attrs.match(/\btype\s*=\s*["']?([^\s"'>]+)/i);
     const type = typeMatch ? typeMatch[1].toLowerCase() : "text/javascript";
