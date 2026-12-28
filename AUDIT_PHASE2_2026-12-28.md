@@ -85,9 +85,22 @@ Sur le commit `9696ec9b54beb4d816f1304ac7f7810ff4899f55), les workflows GitHub s
 - Régressions sécurité statiques.
 - Analyse des secrets.
 
-Les tests supplémentaires de navigateur Chromium desktop/mobile et Firefox ont été ajoutés dans un workflow dédié, avec un aperçu Vercel comme cible. Les résultats de ce workflow doivent être ajoutés après son exécution. Les parcours authentifiés et les sauvegardes réelles avec un compte utilisateur ne sont pas simulés par ce smoke test.
+Les tests Playwright ont été exécutés sur un serveur HTTP local du commit de la branche, avec les vrais navigateurs Chromium desktop, mobile et tablette. La première exécution a réussi pour Chromium sur les quatre dimensions, mais Firefox a échoué à son lancement à cause du propriétaire du répertoire HOME du conteneur ; le workflow a été corrigé avec HOME=/root et une nouvelle exécution est en cours. Le smoke test remplit les champs de connexion avec des données fictives et ne soumet pas le formulaire ; il ne teste donc pas les sessions réelles ni les écritures métier.
 
-## 7. Déploiement et limites
+## 7. Mesures navigateur — exécution locale Chromium
+
+Mesures collectées par Playwright sur le serveur local de la branche (donc sans latence Internet/Vercel), avec la page de connexion et ses ressources. Pour les deux profils mobiles, le test a appliqué une limitation CPU 4×, 150 ms de latence, 1,6 Mbit/s descendant et 384 kbit/s montant.
+
+| Profil | TTFB local | FCP | LCP | CLS | Durée max des événements observés | DOMContentLoaded | Load |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Chromium desktop 1365×900 | 4,1 ms | 364 ms | 364 ms | 0,0405 | 672 ms | 297 ms | 305 ms |
+| Chromium mobile 390×844 (réseau/CPU limités) | 1,1 ms | 2 652 ms | 4 268 ms | 0,0414 | 280 ms | 4 315 ms | 4 366 ms |
+| Chromium mobile 360×844 (réseau/CPU limités) | 1,4 ms | 2 664 ms | 4 520 ms | 0,0413 | 288 ms | 4 252 ms | 4 336 ms |
+| Chromium tablette 768×1024 | 1,6 ms | 292 ms | 292 ms | 0,0410 | 488 ms | 246 ms | 255 ms |
+
+La durée maximale observée sur les événements est un indicateur d'interaction mesuré dans ce smoke test, pas une valeur INP officielle. Ces chiffres ne sont pas des mesures de production : TTFB reflète le serveur local, et les résultats dépendent de la machine GitHub Actions et des profils de simulation. Le test n'effectue pas de connexion authentifiée ni de sauvegarde réelle.
+
+## 8. Déploiement et limites
 
 - La production n'a pas été modifiée par cette PR.
 - Une prévisualisation Vercel `READY` existe pour le commit `57624b0a26d4dd79b7610b39db360f462f2b0ae0`, qui contient les mêmes fichiers applicatifs que la tête actuelle ; les commits suivants ont porté sur les tests et le workflow.
@@ -96,6 +109,6 @@ Les tests supplémentaires de navigateur Chromium desktop/mobile et Firefox ont 
 - Aucun score Lighthouse, LCP, INP, CLS, FCP ou TTFB utilisateur ne doit être annoncé avant la collecte du workflow navigateur.
 - Les tests ne couvrent pas encore la connexion authentifiée, les rôles réels, les écritures métier, l'impression ni les parcours de tous les modules.
 
-## 8. Décision de mise en production
+## 9. Décision de mise en production
 
 Ne pas fusionner ni déployer cette phase en production tant que le workflow navigateur dédié n'a pas terminé avec succès et que la prévisualisation correspondante n'a pas été vérifiée. La branche stable `main` reste intacte et constitue le retour arrière.
