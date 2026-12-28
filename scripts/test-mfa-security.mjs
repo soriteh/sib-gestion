@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const client = readFileSync("supabase-client.js", "utf8");
-const index = readFileSync("index.html", "utf8");
+const index = readFileSync("index.html", "utf8") + Array.from({ length: 11 }, (_, i) => readFileSync(`scripts/legacy-inline/inline-${String(i + 1).padStart(2, "0")}.js`, "utf8")).join("\n");
 const migration = readFileSync(
   "supabase/migrations/20261129002000_require_aal2_for_enrolled_mfa_users.sql",
   "utf8"
