@@ -50,7 +50,7 @@ console.log("Dedicated user profile persistence checks passed.");
 
 const pushMigration = readFileSync("supabase/migrations/20261025013352_push_notification_subscriptions.sql", "utf8");
 const serviceWorker = readFileSync("service-worker.js", "utf8");
-const app = readFileSync("index.html", "utf8");
+const app =readFileSync("index.html", "utf8") + Array.from({ length: 11 }, (_, i) => readFileSync(`scripts/legacy-inline/inline-${String(i + 1).padStart(2, "0")}.js`, "utf8")).join("\n");
 assert.match(app, /if\(window\.SIBCloud\.relationalSyncError\)\{toast\(/,
   "The app must visibly warn after sign-in when the relational mirror fails");
 assert.match(app, /Les données centrales restent enregistrées/,
