@@ -106,7 +106,9 @@ async function runBrowser(browserType, name, mobile = false, width = 390) {
 
 try {
   await runBrowser(chromium, "Chromium desktop");
-  await runBrowser(chromium, "Chromium mobile 390", true, 390);\n  await runBrowser(chromium, "Chromium mobile 360", true, 360);\n  await runBrowser(chromium, "Chromium tablet", false, 768);
+  await runBrowser(chromium, "Chromium mobile 390", true, 390);
+  await runBrowser(chromium, "Chromium mobile 360", true, 360);
+  await runBrowser(chromium, "Chromium tablet", false, 768);
   await runBrowser(firefox, "Firefox desktop");
 } catch (error) {
   console.error(error);
