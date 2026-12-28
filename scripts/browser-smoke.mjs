@@ -37,9 +37,9 @@ async function runBrowser(browserType, name, mobile = false, width = 390) {
   });
 
   let response;
-  for (let attempt = 1; attempt <= 4; attempt++) {
+  for (let attempt = 1; attempt <= 2; attempt++) {
     try {
-      response = await page.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: 60000 });
+      response = await page.goto(baseUrl, { waitUntil: "commit", timeout: 30000 });
       if (response && response.ok()) break;
     } catch (error) {
       if (attempt === 4) throw error;
@@ -47,8 +47,8 @@ async function runBrowser(browserType, name, mobile = false, width = 390) {
     }
   }
   assert.ok(response && response.ok(), name + ": preview must return HTTP 2xx");
-  await page.waitForSelector("#lbt", { state: "visible", timeout: 60000 });
-  await page.waitForFunction(() => document.querySelector("#lgn") && getComputedStyle(document.querySelector("#lgn")).display !== "none", { timeout: 20000 });
+  await page.waitForSelector("#lbt", { state: "visible", timeout: 30000 });
+  await page.waitForFunction(() => document.querySelector("#lgn") && getComputedStyle(document.querySelector("#lgn")).display !== "none", { timeout: 10000 });
   assert.equal(await page.title(), "SIB Gestion", name + ": document title");
   assert.ok(await page.locator("#llg").isVisible(), name + ": login identifier visible");
   assert.ok(await page.locator("#lpw").isVisible(), name + ": password field visible");
@@ -72,8 +72,8 @@ async function runBrowser(browserType, name, mobile = false, width = 390) {
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
     await cdp.send("Network.enable");
     await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 150, downloadThroughput: 1.6 * 1024 * 1024 / 8, uploadThroughput: 384 * 1024 / 8, connectionType: "cellular3g" });
-    await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
-    await page.waitForSelector("#lbt", { state: "visible", timeout: 60000 });
+    await page.reload({ waitUntil: "commit", timeout: 30000 });
+    await page.waitForSelector("#lbt", { state: "visible", timeout: 30000 });
   }
   await page.locator("#llg").click();
   await page.locator("#llg").fill("smoke@example.invalid");
